@@ -14,11 +14,12 @@
   // the food apps' tiles (Dec 17): our own art, never a company's logo (trademark; Kyson: "take them away"). A glyph for what
   // the app sells, in OUR colours (never the company's). The real iPhone app shows the person's own app icons through
   // Apple's app picker, so no logo file is ever part of the app. Light: colour tile + white glyph; dark: black tile + colour glyph
-  V.APP_ART = { 'DoorDash': ['shopping-bag', 'indigo'], 'Uber Eats': ['bike', 'orange'], "McDonald's": ['hamburger', 'blue'], 'Gopuff': ['package', 'pink'],
-    'Grubhub': ['utensils-crossed', 'teal'], 'Instacart': ['shopping-cart', 'purple'], "Domino's": ['pizza', 'orange'], 'Pizza Hut': ['pizza', 'indigo'],
-    'Taco Bell': ['flame', 'pink'], 'Burger King': ['hamburger', 'teal'], "Wendy's": ['cup-soda', 'blue'], 'Chick-fil-A': ['drumstick', 'gold'], 'Starbucks': ['coffee', 'orange'] };
+  // every food app gets a food tile (Kyson, Dec 17: no company logos, "just put them as different foods")
+  V.APP_ART = { 'DoorDash': ['ice-cream-cone', 'indigo'], 'Uber Eats': ['salad', 'orange'], "McDonald's": ['hamburger', 'blue'], 'Gopuff': ['popcorn', 'pink'],
+    'Grubhub': ['soup', 'teal'], 'Instacart': ['carrot', 'purple'], "Domino's": ['pizza', 'orange'], 'Pizza Hut': ['pizza', 'indigo'],
+    'Taco Bell': ['sandwich', 'pink'], 'Burger King': ['hamburger', 'teal'], "Wendy's": ['cup-soda', 'blue'], 'Chick-fil-A': ['drumstick', 'gold'], 'Starbucks': ['coffee', 'orange'] };
   V.art = (g, c, cls, style = '', attrs = '', inner = '') => `<span class="${cls} art" style="${style};--c:var(--${c})" ${attrs}>${svg(g, 2.2)}${inner}</span>`;
-  V.appArt = (n, cls, style = '', attrs = '', inner = '') => { const [g, c] = V.APP_ART[n] || ['utensils', 'orange']; return V.art(g, c, cls, style, attrs, inner); };
+  V.appArt = (n, cls, style = '', attrs = '', inner = '') => { const [g, c] = V.APP_ART[n] || ['cookie', 'orange']; return V.art(g, c, cls, style, attrs, inner); };
   V.PRESETS = [
     { id: 'afternoon', name: 'Afternoon', icon: 'sun', color: 'yellow', from: 900, to: 1020 },
     { id: 'evening', name: 'Evening', icon: 'sunset', color: 'orange', from: 1080, to: 1260 },

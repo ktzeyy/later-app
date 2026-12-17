@@ -143,13 +143,15 @@
 .o-row3 .o-n { font: 600 17px/22px "InterV", sans-serif; letter-spacing: -0.4px; }
 .o-row3 .o-v { margin-left: auto; font: 450 16px/20px "InterV", sans-serif; color: var(--sub); letter-spacing: -0.2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* O3 apps lock: real icons fade with a lock before the name; the time card's knob drags (app.js mountTime) */
-.o-grid6 { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 16px; padding: 20px 8px 18px; }
-.o3d .o-lk { display: flex; flex-direction: column; align-items: center; gap: 7px; }
-.o-lk .o-appi { width: 60px; height: 60px; border-radius: 14px; background-size: cover; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 4px 10px rgba(0, 0, 0, 0.08); transition: opacity 0.25s; }
+.o-grid6 { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 22px; padding: 24px 8px 24px; }
+.o3d .o-lk { position: relative; display: flex; justify-content: center; }
+.o-lk .o-appi { width: 72px; height: 72px; border-radius: 17px; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 4px 10px rgba(0, 0, 0, 0.08); transition: opacity 0.25s; }
 .o-lk.locked .o-appi { opacity: 0.38; }
-.o-lk .o-nm { display: flex; align-items: center; gap: 3px; font: 500 12px/16px "InterV", sans-serif; color: var(--sub); white-space: nowrap; }
-.o-lk .o-nm svg { width: 11px; height: 11px; }
-.o-lk:not(.locked) .o-nm svg { display: none; }
+/* no names under the tiles (Dec 17): a lock badge on the corner shows the tile is locked */
+.o-lk > b { position: absolute; left: calc(50% + 22px); top: 54px; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; color: #111111; display: grid; place-items: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22); opacity: 0; transform: scale(0.6); transition: opacity 0.25s, transform 0.25s; }
+.o-lk > b svg { width: 12px; height: 12px; }
+.o-lk.locked > b { opacity: 1; transform: none; }
 .o-tcard { padding: 18px 20px 16px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 .o-ttop { display: flex; align-items: center; justify-content: space-between; height: 44px; }
 .o-tbig { font: 800 34px/40px "InterV", sans-serif; letter-spacing: -1.4px; font-variant-numeric: tabular-nums; }

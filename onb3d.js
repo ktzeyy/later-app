@@ -14,10 +14,14 @@
   const app = (n, s, r, hide) => V.appArt(n, 'o-app', `width:${s}px;height:${s}px;border-radius:${r}px`, hide ? 'aria-hidden="true"' : `role="img" aria-label="${esc(n)}"`);
   // How it works 2 and 3 show example apps before the person picks theirs. Two versions for Kyson to pick from (board):
   // A = our tiles with the real names (names in plain text are fine), B = our tiles with food types and no names
-  V.HOW_STYLE = 'A';
-  const HOW_A = ['DoorDash', 'Uber Eats', "McDonald's", "Domino's", 'Grubhub', 'Taco Bell'].map((n) => [n, ...V.APP_ART[n]]);
-  const HOW_B = [['Delivery', 'shopping-bag', 'indigo'], ['Burgers', 'hamburger', 'blue'], ['Pizza', 'pizza', 'orange'], ['Chicken', 'drumstick', 'gold'], ['Coffee', 'coffee', 'teal'], ['Sweets', 'ice-cream-cone', 'pink']];
-  const howApps = () => (V.HOW_STYLE === 'B' ? HOW_B : HOW_A);
+  // How it works 2 + 3 show food tiles with no names (Kyson, Dec 17: "just put them as different foods").
+  // 'C' = our food icons, 'D' = food pictures on our tiles (img/snack-*.png). Both are on the board; the app shows C
+  V.HOW_STYLE = 'C';
+  const HOW_C = [['hamburger', 'blue'], ['pizza', 'orange'], ['sandwich', 'pink'], ['drumstick', 'gold'], ['cup-soda', 'teal'], ['ice-cream-cone', 'indigo']];
+  const HOW_D = [['fries', 'indigo'], ['donut', 'teal'], ['cookie', 'blue'], ['chip', 'purple'], ['soda', 'pink'], ['gummy', 'gold']];
+  const food = (i, cls, attrs = 'aria-hidden="true"', inner = '') => (V.HOW_STYLE === 'D'
+    ? `<span class="${cls} art pic" style="--c:var(--${HOW_D[i][1]})" ${attrs}><img src="img/snack-${HOW_D[i][0]}.png" alt="" draggable="false">${inner}</span>`
+    : V.art(HOW_C[i][0], HOW_C[i][1], cls, '', attrs, inner));
   const col = (c) => (c && c !== 'sub' ? `var(--${c})` : 'var(--gray)');
   const tile = (i, c) => `<div class="o-tile" style="--c:${c}">${ic(i)}</div>`;   // onb2 rows (light: colour tile, white glyph; dark: black tile, coloured glyph)
   const tl = (i, c) => `<span class="o-tl" style="--c:${c}">${ic(i, 2.2)}</span>`;   // index.html rows
@@ -67,10 +71,10 @@
 
   // ================================================================ O3 How it works 2: drag the time; from 6 PM the apps lock one by one (app.js mountTime)
   SC.how2 = (S, ui) => {
-    const apps = howApps(), H = V.HOW2;
+    const H = V.HOW2;
     const t = ui.how2 ?? H.start, P = V.how2Pos((t - H.from) / (H.to - H.from));
     return page('o-how2', pg(ui, 28, ['Food apps', 'get locked'], '', `
-      <div class="o-card3 o-grid6">${apps.map(([n, g, c], i) => `<div class="o-lk${t >= V.how2At(i) ? ' locked' : ''}">${V.art(g, c, 'o-appi', '', 'aria-hidden="true"')}<div class="o-nm">${ic('lock', 2.4)}${esc(n)}</div></div>`).join('')}</div>
+      <div class="o-card3 o-grid6" role="img" aria-label="Food apps">${[0, 1, 2, 3, 4, 5].map((i) => `<div class="o-lk${t >= V.how2At(i) ? ' locked' : ''}">${food(i, 'o-appi')}<b>${ic('lock', 2.6)}</b></div>`).join('')}</div>
       <div class="o-card3 o-tcard${t >= H.lock ? ' on' : ''}" data-tslide data-noswipe>
         <div class="o-ttop"><div class="o-tbig" data-live="tnow">${L.fmtTime(t, true)}</div>
           <div class="o-state"><span class="o-pill3 o-st-open">${ic('lock-open', 2.4)}Open</span><span class="o-pill3 o-st-lock">${ic('lock', 2.4)}Locked</span></div></div>
@@ -79,7 +83,7 @@
       </div>`, btn('Continue', 'go', 'how3')));
   };
 
-  // ================================================================ O4 How it works 3: the wait. A phone with DoorDash locked, then the three steps.
+  // ================================================================ O4 How it works 3: the wait. A phone with a food app locked, then the three steps.
   // The story plays by itself (app.js playDemo, data-step 0..5): the steps tick off in turn, the wait counts down on step 2
   SC.how3 = (S, ui) => {
     const now = L.at(L.dayStart(Date.now()), 912), opens = now + S.waitSec * 1000;   // the demo's "now" is 3:12 PM
@@ -87,11 +91,11 @@
     const done = `<span class="o-done">${ic('check', 3.2)}</span>`;
     return page('o-how3', pg(ui, 42, [`A ${V.waitAdj(S.waitSec)}`, 'wait to open'], '', `<div class="o-d3" data-step="0" style="display:contents">
       <div class="o-phw"><div class="o-phone3"><div class="o-scr3"><i class="o-isl3"></i>
-        ${V.art(howApps()[0][1], howApps()[0][2], 'o-dd', '', `role="img" aria-label="${esc(V.HOW_STYLE === 'B' ? 'Delivery app' : howApps()[0][0])}"`, `<b>${lock}${open}</b>`)}
-        <div class="o-big" data-live="d3left">${V.mm(S.waitSec)}</div><div class="o-cap">${V.HOW_STYLE === 'B' ? 'The app' : esc(howApps()[0][0])} opens at ${L.fmtClock(opens)}</div></div></div></div>
+        ${food(0, 'o-dd', 'role="img" aria-label="Food app"', `<b>${lock}${open}</b>`)}
+        <div class="o-big" data-live="d3left">${V.mm(S.waitSec)}</div><div class="o-cap">The app opens at ${L.fmtClock(opens)}</div></div></div></div>
       <div class="o-card3 o-steps"><div>${tl('lock', 'var(--orange)')}${done}<div class="o-n">Open a<br>locked app</div></div>
         <div>${tl('hourglass', 'var(--indigo)')}${done}<div class="o-n">Wait<br>${V.waitLong(S.waitSec)}</div></div>
-        <div>${V.art(howApps()[0][1], howApps()[0][2], 'o-appi', '', 'aria-hidden="true"')}${done}<div class="o-n">It<br>opens</div></div></div>
+        <div>${food(0, 'o-appi')}${done}<div class="o-n">It<br>opens</div></div></div>
     </div>`, btn('Continue', 'go', 'science')));
   };
   // the wait counts down while step 2 plays (as long as that step lasts); app.js playDemo calls this on each step
