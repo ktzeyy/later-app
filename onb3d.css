@@ -646,14 +646,15 @@
 @keyframes o-pk { 0% { transform: none; } 40% { transform: translateY(5px) scale(0.93); } 100% { transform: none; } }
 .o3d .o-nchips .o-lk.locked { animation: o-pk 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
 @media (prefers-reduced-motion: reduce) { .o3d .o-nchips .o-lk.locked { animation: none; } }
-/* the Pro page's art (V.PRO_WALL 'p1'..'p4', Dec 18 round 2, dark only for now: the same picture in both themes): a crowd of dark
-   3D things behind the icon. The box is 540 x 360 from 24 above the top, the picture runs off the top (in light mode too: a dark
-   band under the white status bar text) and its bottom fades out from 230, gone by 258, above the headline's ink (262). Each picture is sized and placed so its empty, glowing middle sits behind the
-   icon (box 270, 182 = canvas 195, 158); in p2 its glowing padlock takes the icon's place (no .o-lit) */
-.o-art { position: absolute; left: 50%; top: -24px; width: 540px; height: 360px; margin-left: -270px; background: no-repeat; pointer-events: none;
+/* the Pro page's art (V.PRO_WALL 'p1'..'p4', Dec 18 round 3): one generated object (matte padlock, blank app tile with a lock
+   badge, takeout bag with a padlock; p2 adds the glowing glass padlock) copied into a crowd in true perspective by a script, lit by the
+   glow behind the icon. Light and dark each have their own picture. The box is 540 x 360 from 24 above the top; the picture is made for
+   it (the icon's spot is box 270, 182); its bottom fades out from 230, gone by 258, above the headline's ink (262). In p2 the glowing
+   padlock takes the icon's place (no .o-lit) */
+.o-art { position: absolute; left: 50%; top: -24px; width: 540px; height: 360px; margin-left: -270px; background: 0 0 / 540px 360px no-repeat; pointer-events: none;
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 106px), transparent calc(100% - 78px));
   mask-image: linear-gradient(180deg, #000 calc(100% - 106px), transparent calc(100% - 78px)); }
-.o-art.o-p1 { background-image: url(img/pro-p1.webp); background-size: 690px 460px; background-position: -61px 12px; }
-.o-art.o-p2 { background-image: url(img/pro-p2.webp); background-size: 560px 373px; background-position: 4px 12px; }
-.o-art.o-p3 { background-image: url(img/pro-p3.webp); background-size: 700px 467px; background-position: -80px -14px; }
-.o-art.o-p4 { background-image: url(img/pro-p4.webp); background-size: 640px 427px; background-position: -37px 11px; }
+.o-art.o-p1 { background-image: url(img/pro-p1-light.webp); } .dark .o3d .o-art.o-p1 { background-image: url(img/pro-p1-dark.webp); }
+.o-art.o-p2 { background-image: url(img/pro-p2-light.webp); } .dark .o3d .o-art.o-p2 { background-image: url(img/pro-p2-dark.webp); }
+.o-art.o-p3 { background-image: url(img/pro-p3-light.webp); } .dark .o3d .o-art.o-p3 { background-image: url(img/pro-p3-dark.webp); }
+.o-art.o-p4 { background-image: url(img/pro-p4-light.webp); } .dark .o3d .o-art.o-p4 { background-image: url(img/pro-p4-dark.webp); }

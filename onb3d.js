@@ -277,9 +277,10 @@
   };
   // Dec 18, Kyson: keep the wall's tilt and layout, but the food icons are ugly and "don't fit our app anymore".
   // (pills / all locks / the app's own icons were tried next; he called them all horrible). V.PRO_WALL: 'food' (live)
-  // | 'p1'..'p4' (Dec 18 round 2, ElevenLabs, dark only for now; art1-4 scenes were "too off topic"): a crowd of dark matte 3D things
-  // behind the icon, 1 padlocks, 2 padlocks with one glowing padlock in front that takes the icon's place, 3 blank app tiles with lock
-  // badges, 4 plain takeout bags with locks; img/pro-pN.webp as a CSS background
+  // | 'p1'..'p4' (Dec 18 rounds 2-3, ElevenLabs; art1-4 scenes were "too off topic"): a crowd of matte 3D things
+  // behind the icon (round 3: one generated object copied into a perspective crowd by a script), 1 padlocks, 2 padlocks with one
+  // glowing padlock in front that takes the icon's place, 3 blank app tiles with lock
+  // badges, 4 plain takeout bags with locks; img/pro-pN-light|dark.webp as a CSS background
   V.PRO_WALL = 'food';
   const proWall = () => Array.from({ length: 48 }, (_, i) => { const [g, c] = WALL[(i * 5 + Math.floor(i / 8) * 3) % WALL.length]; return V.art(g, c, 'o-app'); }).join('');
   SC.pro = (S, ui) => {
