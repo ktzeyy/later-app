@@ -257,8 +257,6 @@
     ['See progress', `<div class="o-ci"><span class="o-bars">${[42, 64, 52, 100].map((h, i) => `<i class="${i < 3 ? 'o-dim' : ''}" style="height:${h}%"></i>`).join('')}</span></div>`],
   ];
   V.O3D_ITEMS = ITEMS().map(([t]) => t);
-  // "Locked until 9 PM": the end of the snack time that ends last in the day (the evening one when it's picked)
-  const lockedUntil = (S) => { const p = S.times.filter((t) => t.picked); if (!p.length) return '9 PM'; const t = p.reduce((a, b) => ((b.to - 240 + 1440) % 1440 > (a.to - 240 + 1440) % 1440 ? b : a)); return clock(t.to); };
   const AUTO = 'Renews automatically unless you cancel in iPhone Settings at least 24 hours before it renews.';
   const proBits = (yearly) => ({
     cta: yearly ? 'Start free trial' : 'Continue',
@@ -269,7 +267,7 @@
       <div class="o-plan o-band${yearly ? ' on' : ''}" data-act="plan-pick" data-arg="yearly"><div class="o-tag">${tag}</div><div class="o-in"><div class="o-nm">Yearly</div>${yearPr}</div></div></div>`;
   // Dec 18, Kyson: the carousel's icons "make sense to me because I've seen the beta, but they don't make sense to other users".
   // V.PRO_FEAT: 'car' = the carousel (live), 'cols' = three icons with a plain label under each, 'rows' = three rows in a card
-  V.PRO_FEAT = 'cols';   // live since Dec 18 (Kyson picked 1)
+  V.PRO_FEAT = 'car';   // Dec 18: he wants the original carousel kept (cols was a misread)
   const FEAT = [['lock', 'pink', 'Locks<br>food apps', 'Food apps lock at your snack times'], ['hourglass', 'indigo', '5-minute<br>wait', 'A 5-minute wait before one opens'],
     ['flame', 'orange', 'Daily<br>streaks', 'Streaks and weekly progress']];
   const proFeat = () => {
@@ -278,23 +276,17 @@
     return `<div class="o-car" data-car data-noswipe>${ITEMS().map(([, h]) => `<div class="o-it">${h}</div>`).join('')}</div><div class="o-clab" data-clab></div>`;
   };
   // Dec 18, Kyson: keep the wall's tilt and layout, but the food icons are ugly and "don't fit our app anymore".
-  // V.PRO_WALL: 'food' (the old one) | 'pills' (the food apps page's locked name pills) | 'locks' (every tile a lock) | 'app' (the app's own icons)
+  // (pills / all locks / the app's own icons were tried next; he called them all horrible). V.PRO_WALL: 'food' (live)
+  // | 'art1'..'art4' (Dec 18: an illustrated night scene behind the icon, ElevenLabs: 1 sleeping dragon + chest, 2 night-guard owl + key,
+  // 3 padlock over a sleeping city, 4 moon hourglass; img/pro-artN-light|dark.webp, the theme's one loads as a CSS background)
   V.PRO_WALL = 'food';
-  const WALL_APP = [['lock', 'pink'], ['hourglass', 'indigo'], ['flame', 'orange'], ['clock', 'teal'], ['chart-column', 'blue'], ['timer', 'pink'],
-    ['calendar', 'indigo'], ['shield-check', 'teal'], ['bell', 'gold']];
-  const proWall = () => {
-    const tiles = (set) => Array.from({ length: 48 }, (_, i) => { const [g, c] = set[(i * 5 + Math.floor(i / 8) * 3) % set.length]; return V.art(g, c, 'o-app'); }).join('');
-    if (V.PRO_WALL === 'pills') return Array.from({ length: 32 }, (_, i) => `<span class="o-wp">${ic('lock', 2.6)}<b>${esc(HOW2_NAMES[(i + Math.floor(i / 4) * 3) % HOW2_NAMES.length])}</b></span>`).join('');
-    if (V.PRO_WALL === 'locks') return tiles([['lock', 'blue']]);
-    return tiles(V.PRO_WALL === 'app' ? WALL_APP : WALL);
-  };
+  const proWall = () => Array.from({ length: 48 }, (_, i) => { const [g, c] = WALL[(i * 5 + Math.floor(i / 8) * 3) % WALL.length]; return V.art(g, c, 'o-app'); }).join('');
   SC.pro = (S, ui) => {
     const yearly = (ui.plan || 'yearly') === 'yearly', b = proBits(yearly);
-    const wall = proWall();
+    const wall = /^art/.test(V.PRO_WALL) ? '' : proWall();
     return page('o-pro', `${S.dealSeen ? '' : `<div class="back o-close o-pwc" data-act="pw-close" aria-label="Close">${ic('x', 2.2)}</div>`}
-      <div class="o-wall" aria-hidden="true"><div class="o-plane${V.PRO_WALL === 'pills' ? ' o-plane-p' : ''}">${wall}</div></div><i class="o-spot"></i>
+      ${/^art[1-4]$/.test(V.PRO_WALL) ? `<div class="o-art o-${V.PRO_WALL}" aria-hidden="true"></div>` : `<div class="o-wall" aria-hidden="true"><div class="o-plane">${wall}</div></div><i class="o-spot"></i>`}
       <div class="o-lit"><img class="o-app o-icon" src="icon/icon-512.png" alt="Later app icon" draggable="false"><span class="o-badge">${ic('lock', 2.6)}</span></div>
-      <div class="o-pill o-glass">${ic('lock', 2.6)}Locked until ${lockedUntil(S)}</div>
       <div class="o-hl"><div class="o-l1">Open apps</div><div class="o-l2"><b>57%</b> <span class="o-m">less</span></div></div>
       ${proFeat()}
       ${plans(yearly, 'POPULAR', `<div class="o-pr">${V.PRICES.yearly}</div><div class="o-mo">${V.PRICES.yearlyMo}/mo</div>`)}
