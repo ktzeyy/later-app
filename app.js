@@ -391,7 +391,8 @@
     const H = V.HOW2, now = card.querySelector('[data-live="tnow"]'), tiles = [...card.parentElement.querySelectorAll('.o-lk')];
     // Continue stays off until every pill has locked once (Kyson, Dec 18: "you can't continue until it's done"); once seen, it stays on
     const go = () => { ui.how2Seen = true; const b = card.closest('.scr') && card.closest('.scr').querySelector('.btn.off[data-act="go"]'); if (b) b.classList.remove('off'); };
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { now.textContent = L.fmtTime(H.lock, true); card.classList.add('on'); tiles.forEach((tl) => tl.classList.add('locked')); go(); return; }   // no motion: 6:00 PM, all locked
+    // reduced motion (Kyson's PC has Windows animations off, Dec 18: "it did not work"): the same story still plays, since only the
+    // time and the colours change; the press-down movement is the part the reduced-motion CSS drops
     const gone = () => !card.isConnected || card.closest('.leaving');
     const at = (m) => { now.textContent = L.fmtTime(m, true); card.classList.toggle('on', m >= H.lock); };
     const run = () => {
