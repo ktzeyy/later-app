@@ -353,6 +353,7 @@
     const hm = [root, ...root.querySelectorAll('.scr.hm')].find((x) => x.matches && x.matches('.scr.hm') && !x.closest('.mirror')); if (hm) mountHome(hm);
     if (ui.route === 'wait') updateWait();
     const ts = root.querySelector('[data-tslide]'); if (ts) mountTime(ts);
+    const au = root.querySelector('[data-how2auto]'); if (au && !au.closest('.mirror, .leaving') && !au.dataset.on) { au.dataset.on = '1'; playHow2(au); }
   }
   // How it works 2: drag the time; at 6 PM the apps lock one by one, before it they unlock
   function mountTime(box) {
@@ -385,6 +386,24 @@
   // opacity). 0 locked, 1 opened, 2 the track fills (3 s, as long as its CSS transition), 3 waited, 4 open, held, 5 fades
   // back, then again. Reduced motion: the end, still. V.D3_MS is the timeline (capture-app and the tests read it).
   V.D3_MS = [900, 600, 3000, 500, 3200, 600];   // how long each step lasts, 0..5
+  // How it works 2 with no slider (V.HOW2_AUTO): 5:57, 5:58, 5:59, 6:00 PM, then the apps lock one by one, hold, unlock, again
+  function playHow2(card) {
+    const H = V.HOW2, now = card.querySelector('[data-live="tnow"]'), tiles = [...card.parentElement.querySelectorAll('.o-lk')];
+    // Continue stays off until every pill has locked once (Kyson, Dec 18: "you can't continue until it's done"); once seen, it stays on
+    const go = () => { ui.how2Seen = true; const b = card.closest('.scr') && card.closest('.scr').querySelector('.btn.off[data-act="go"]'); if (b) b.classList.remove('off'); };
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { now.textContent = L.fmtTime(H.lock, true); card.classList.add('on'); tiles.forEach((tl) => tl.classList.add('locked')); go(); return; }   // no motion: 6:00 PM, all locked
+    const gone = () => !card.isConnected || card.closest('.leaving');
+    const at = (m) => { now.textContent = L.fmtTime(m, true); card.classList.toggle('on', m >= H.lock); };
+    const run = () => {
+      if (gone()) return;
+      tiles.forEach((tl) => tl.classList.remove('locked')); at(H.lock - 3);
+      [2, 1].forEach((k, n) => setTimeout(() => { if (!gone()) at(H.lock - k); }, 800 * (n + 1)));
+      setTimeout(() => { if (gone()) return; at(H.lock); tiles.forEach((tl, i) => setTimeout(() => { if (!gone()) tl.classList.add('locked'); }, 300 + 380 * i)); }, 2400);   // one at a time (Kyson, Dec 18)
+      if (!ui.how2Seen) setTimeout(() => { if (!gone()) go(); }, 2400 + 300 + 380 * tiles.length + 250);   // just after the last one locks
+      setTimeout(run, 7800);
+    };
+    setTimeout(run, 500);
+  }
   function playDemo(box) {
     const on = (n) => { box.dataset.step = String(n); if (V.onDemoStep) V.onDemoStep(box, n); };
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { on(4); return; }

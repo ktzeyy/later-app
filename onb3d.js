@@ -12,16 +12,10 @@
   const UP = '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>';   // lucide arrow-up (ISC)
   // the food apps are our own tiles (V.appArt), never a company's logo (Dec 17)
   const app = (n, s, r, hide) => V.appArt(n, 'o-app', `width:${s}px;height:${s}px;border-radius:${r}px`, hide ? 'aria-hidden="true"' : `role="img" aria-label="${esc(n)}"`);
-  // How it works 2 and 3 show example apps before the person picks theirs. Two versions for Kyson to pick from (board):
-  // A = our tiles with the real names (names in plain text are fine), B = our tiles with food types and no names
-  // How it works 2 + 3 show food tiles with no names (Kyson, Dec 17: "just put them as different foods").
-  // 'C' = our food icons, 'D' = food pictures on our tiles (img/snack-*.webp). Both are on the board; the app shows C
-  V.HOW_STYLE = 'C';
+  // How it works 3 shows one example app as our food tile (no logos, no names: Kyson, Dec 17). The picture styles (3D, cute,
+  // asleep) were tried on the board the same night and turned down ("even worse"), so only the icon tiles are left
   const HOW_C = [['hamburger', 'blue'], ['pizza', 'orange'], ['sandwich', 'pink'], ['drumstick', 'gold'], ['cup-soda', 'teal'], ['ice-cream-cone', 'indigo']];
-  const HOW_D = [['fries', 'indigo'], ['donut', 'teal'], ['cookie', 'blue'], ['chip', 'purple'], ['soda', 'pink'], ['gummy', 'gold']];
-  const food = (i, cls, attrs = 'aria-hidden="true"', inner = '') => (V.HOW_STYLE === 'D'
-    ? `<span class="${cls} art pic" style="--c:var(--${HOW_D[i][1]})" ${attrs}><img src="img/snack-${HOW_D[i][0]}.webp" alt="" draggable="false">${inner}</span>`
-    : V.art(HOW_C[i][0], HOW_C[i][1], cls, '', attrs, inner));
+  const food = (i, cls, attrs = 'aria-hidden="true"', inner = '') => V.art(HOW_C[i][0], HOW_C[i][1], cls, '', attrs, inner);
   const col = (c) => (c && c !== 'sub' ? `var(--${c})` : 'var(--gray)');
   const tile = (i, c) => `<div class="o-tile" style="--c:${c}">${ic(i)}</div>`;   // onb2 rows (light: colour tile, white glyph; dark: black tile, coloured glyph)
   const tl = (i, c) => `<span class="o-tl" style="--c:${c}">${ic(i, 2.2)}</span>`;   // index.html rows
@@ -73,17 +67,28 @@
   btn('Continue', 'go', 'how2')));
 
   // ================================================================ O3 How it works 2: drag the time; from 6 PM the apps lock one by one (app.js mountTime)
+  // How it works 2 (Kyson, Dec 18): the app names as even pills (no pictures: logos aren't allowed and the food art didn't work).
+  // V.HOW2_LAYOUT 'chips' (live) or 'grid' (the old food tiles). V.HOW2_AUTO (live): no slider; the clock ticks 5:57 to 6:00 PM
+  // and the pills press down and lock one at a time (app.js playHow2); Continue waits until they've all locked once
+  V.HOW2_LAYOUT = 'chips';
+  V.HOW2_AUTO = true;
+  const HOW2_NAMES = ['DoorDash', 'Uber Eats', 'Grubhub', 'Instacart', 'Gopuff', "Domino's"];
+  const lk2 = (t, i) => `o-lk${!V.HOW2_AUTO && t >= V.how2At(i) ? ' locked' : ''}`;   // the self-playing one starts open
+  const how2Top = (t) => (V.HOW2_LAYOUT === 'chips'
+    ? `<div class="o-card3 o-nchips" role="img" aria-label="Food apps: ${HOW2_NAMES.join(', ')}">${HOW2_NAMES.map((n, i) => `<div class="${lk2(t, i)} o-npill">${ic('lock', 2.6)}<span>${esc(n)}</span></div>`).join('')}</div>`
+    : `<div class="o-card3 o-grid6" role="img" aria-label="Food apps">${[0, 1, 2, 3, 4, 5].map((i) => `<div class="${lk2(t, i)}">${food(i, 'o-appi')}<b>${ic('lock', 2.6)}</b></div>`).join('')}</div>`);
   SC.how2 = (S, ui) => {
     const H = V.HOW2;
     const t = ui.how2 ?? H.start, P = V.how2Pos((t - H.from) / (H.to - H.from));
     return page('o-how2', pg(ui, 28, ['Food apps', 'get locked'], '', `
-      <div class="o-card3 o-grid6" role="img" aria-label="Food apps">${[0, 1, 2, 3, 4, 5].map((i) => `<div class="o-lk${t >= V.how2At(i) ? ' locked' : ''}">${food(i, 'o-appi')}<b>${ic('lock', 2.6)}</b></div>`).join('')}</div>
-      <div class="o-card3 o-tcard${t >= H.lock ? ' on' : ''}" data-tslide data-noswipe>
+      ${how2Top(t)}
+      ${V.HOW2_AUTO ? `<div class="o-card3 o-tcard o-auto" data-how2auto><div class="o-ttop"><div class="o-tbig" data-live="tnow">${L.fmtTime(H.lock - 3, true)}</div>
+          <div class="o-state"><span class="o-pill3 o-st-open">${ic('lock-open', 2.4)}Open</span><span class="o-pill3 o-st-lock">${ic('lock', 2.4)}Locked</span></div></div></div>` : `<div class="o-card3 o-tcard${t >= H.lock ? ' on' : ''}" data-tslide data-noswipe>
         <div class="o-ttop"><div class="o-tbig" data-live="tnow">${L.fmtTime(t, true)}</div>
           <div class="o-state"><span class="o-pill3 o-st-open">${ic('lock-open', 2.4)}Open</span><span class="o-pill3 o-st-lock">${ic('lock', 2.4)}Locked</span></div></div>
         <div class="o-trk"><i class="o-clip"><i class="o-fill" data-fill style="transform:${P.fill}"></i></i><div class="o-rail" data-rail style="transform:${P.rail}"><div class="o-knob" data-knob></div></div></div>
         <div class="o-tl3 o-lab"><span style="left:0">${clock(H.from)}</span><span style="left:${P.lock}"><b>${ic('lock', 2.4)}${clock(H.lock)}</b></span><span style="left:100%">${clock(H.to)}</span></div>
-      </div>`, btn('Continue', 'go', 'how3')));
+      </div>`}`, btn('Continue', 'go', 'how3', V.HOW2_AUTO && !ui.how2Seen ? 'off' : '')));
   };
 
   // ================================================================ O4 How it works 3: the wait. A phone with a food app locked, then the three steps.
@@ -262,6 +267,16 @@
   const plans = (yearly, tag, yearPr, cls = '') => `<div class="o-plans ${cls}">
       <div class="o-plan${yearly ? '' : ' on'}" data-act="plan-pick" data-arg="monthly"><div class="o-in"><div class="o-nm">Monthly</div><div class="o-pr">${V.PRICES.monthly}${cls ? '<span>/mo</span>' : ''}</div></div></div>
       <div class="o-plan o-band${yearly ? ' on' : ''}" data-act="plan-pick" data-arg="yearly"><div class="o-tag">${tag}</div><div class="o-in"><div class="o-nm">Yearly</div>${yearPr}</div></div></div>`;
+  // Dec 18, Kyson: the carousel's icons "make sense to me because I've seen the beta, but they don't make sense to other users".
+  // V.PRO_FEAT: 'car' = the carousel (live), 'cols' = three icons with a plain label under each, 'rows' = three rows in a card
+  V.PRO_FEAT = 'car';
+  const FEAT = [['lock', 'pink', 'Locks<br>food apps', 'Food apps lock at your snack times'], ['hourglass', 'indigo', '5-minute<br>wait', 'A 5-minute wait before one opens'],
+    ['flame', 'orange', 'Daily<br>streaks', 'Streaks and weekly progress']];
+  const proFeat = () => {
+    if (V.PRO_FEAT === 'cols') return `<div class="o-fcols">${FEAT.map(([g, c, l]) => `<div class="o-fc">${V.art(g, c, 'o-ft')}<div class="o-fl2">${l}</div></div>`).join('')}</div>`;
+    if (V.PRO_FEAT === 'rows') return `<div class="o-frows o-glass">${FEAT.map(([g, c, , l]) => `<div class="o-fr">${V.art(g, c, 'o-ft')}<div class="o-fl2">${l}</div></div>`).join('')}</div>`;
+    return `<div class="o-car" data-car data-noswipe>${ITEMS().map(([, h]) => `<div class="o-it">${h}</div>`).join('')}</div><div class="o-clab" data-clab></div>`;
+  };
   SC.pro = (S, ui) => {
     const yearly = (ui.plan || 'yearly') === 'yearly', b = proBits(yearly);
     const wall = Array.from({ length: 48 }, (_, i) => { const [g, c] = WALL[(i * 5 + Math.floor(i / 8) * 3) % WALL.length]; return V.art(g, c, 'o-app'); }).join('');
@@ -270,7 +285,7 @@
       <div class="o-lit"><img class="o-app o-icon" src="icon/icon-512.png" alt="Later app icon" draggable="false"><span class="o-badge">${ic('lock', 2.6)}</span></div>
       <div class="o-pill o-glass">${ic('lock', 2.6)}Locked until ${lockedUntil(S)}</div>
       <div class="o-hl"><div class="o-l1">Open apps</div><div class="o-l2"><b>57%</b> <span class="o-m">less</span></div></div>
-      <div class="o-car" data-car data-noswipe>${ITEMS().map(([, h]) => `<div class="o-it">${h}</div>`).join('')}</div><div class="o-clab" data-clab></div>
+      ${proFeat()}
       ${plans(yearly, 'POPULAR', `<div class="o-pr">${V.PRICES.yearly}</div><div class="o-mo">${V.PRICES.yearlyMo}/mo</div>`)}
       <div class="o-pnote" data-live="pnote">${b.note}</div>
       <div class="o-cta">${btn(b.cta, 'go', 'trial', 'o-pcta')}</div>

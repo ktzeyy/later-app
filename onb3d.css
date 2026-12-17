@@ -153,6 +153,17 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22); opacity: 0; transform: scale(0.6); transition: opacity 0.25s, transform 0.25s; }
 .o-lk > b svg { width: 12px; height: 12px; }
 .o-lk.locked > b { opacity: 1; transform: none; }
+/* chips: the names as pills, all the same size in two even columns (Kyson, Dec 17: "make everything look even") */
+.o-nchips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px; }
+.o3d .o-nchips .o-lk { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 25px; font: 600 17px/20px "InterV", sans-serif; letter-spacing: -0.3px;
+  background: rgba(20, 20, 40, 0.06); color: #15140F; }   /* the colour snaps; the press-down (transform) carries the moment */
+.dark .o3d .o-nchips .o-lk { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+.o-nchips .o-lk svg { width: 15px; height: 15px; flex: none; }
+.o3d .o-nchips .o-lk:not(.locked) svg { opacity: 0.35; }
+.o3d .o-nchips .o-lk.locked { background: #15140F; color: #FFFFFF; }
+.dark .o3d .o-nchips .o-lk.locked { background: #FFFFFF; color: #0B0C18; }
+/* V.HOW2_AUTO: no slider; the time ticks to 6 PM by itself and the pills lock (app.js playHow2) */
+.o-tcard.o-auto { cursor: default; }
 .o-tcard { padding: 18px 20px 16px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 .o-ttop { display: flex; align-items: center; justify-content: space-between; height: 44px; }
 .o-tbig { font: 800 34px/40px "InterV", sans-serif; letter-spacing: -1.4px; font-variant-numeric: tabular-nums; }
@@ -621,3 +632,17 @@
 .o-ci.o-ci-icon > img { grid-area: 1 / 1; display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .o-ci.o-ci-icon > i { grid-area: 1 / 1; }
 .o-ci.o-ci-icon > i { right: -5px; bottom: -5px; }   /* the lock on the icon's corner, off the word */
+
+/* Pro features, Dec 18 (V.PRO_FEAT 'cols' | 'rows'): plain labels instead of the icon carousel */
+.o-fcols { position: absolute; left: 20px; right: 20px; top: 401px; display: grid; grid-template-columns: repeat(3, 1fr); z-index: 2; }
+.o-fc { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.o-ft { width: 48px; height: 48px; border-radius: 14px; }
+.o-fcols .o-fl2 { text-align: center; font: 600 15px/19px "InterV", sans-serif; letter-spacing: -0.2px; }
+.o-frows { position: absolute; left: 24px; right: 24px; top: 383px; padding: 6px 16px; border-radius: 22px; z-index: 2; }
+.o-fr { display: flex; align-items: center; gap: 12px; height: 40px; }
+.o-fr .o-ft { width: 32px; height: 32px; border-radius: 9px; flex: none; }
+.o-frows .o-fl2 { font: 600 15px/19px "InterV", sans-serif; letter-spacing: -0.2px; }
+/* the food apps pills: each one presses down as it locks (Kyson, Dec 18) */
+@keyframes o-pk { 0% { transform: none; } 40% { transform: translateY(5px) scale(0.93); } 100% { transform: none; } }
+.o3d .o-nchips .o-lk.locked { animation: o-pk 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@media (prefers-reduced-motion: reduce) { .o3d .o-nchips .o-lk.locked { animation: none; } }
