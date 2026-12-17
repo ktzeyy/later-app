@@ -506,14 +506,33 @@ body.mobile .status.global { display: none; }
 .pc-rm { left: -9px; top: -9px; }
 .pc-sz { right: -9px; bottom: -9px; }   /* bottom right: clear of the next card's minus */
 .editing .pc-rm, .editing .pc-sz { opacity: 1; transform: none; pointer-events: auto; }
-/* the iPhone home screen's jiggle (Kyson, Dec 17: "Apple's shaking is pretty fast"): about 0.14 s a sway, a small turn
-   plus a tiny shift, every card out of step (its own start --jd, and every other card a second, slightly slower beat).
-   Full-width cards turn less, so their far edges move about as much as a half card's. Transform only */
-.editing .pc-j { --jr: 1.2deg; animation: pg-jig 0.28s ease-in-out var(--jd, 0s) infinite; }
-.editing .pc.full .pc-j { --jr: 0.55deg; }
-.editing .pc:nth-child(even) .pc-j { animation-name: pg-jig2; animation-duration: 0.3s; }
+/* the iPhone home screen's jiggle, 3 takes behind a flag (Dec 17; Kyson on r70: "the shaking ... is not the best").
+   #device.jig-a|b|c (localStorage 'later-jig' picks one for testing; the default is set in app.js). Every card starts
+   at its own point (--jd). --jk scales the turn: 1 for half cards, small for full ones, which move mostly by shifting
+   (iOS widgets barely turn). Transform properties only (rotate / translate / transform) */
+.editing .pc-j { --jk: 1; }
+.editing .pc.full .pc-j { --jk: 0.16; }
+/* A: r70, a smooth sway (kept to compare) */
+.jig-a .editing .pc-j { --jr: 1.2deg; animation: pg-jig 0.28s ease-in-out var(--jd, 0s) infinite; }
+.jig-a .editing .pc.full .pc-j { --jr: 0.55deg; }
+.jig-a .editing .pc:nth-child(even) .pc-j { animation-name: pg-jig2; animation-duration: 0.3s; }
 @keyframes pg-jig { 0%, 100% { transform: rotate(calc(var(--jr) * -1)) translate(0, 0); } 50% { transform: rotate(var(--jr)) translate(0.4px, -0.4px); } }
 @keyframes pg-jig2 { 0%, 100% { transform: rotate(var(--jr)) translate(0, -0.3px); } 50% { transform: rotate(calc(var(--jr) * -1)) translate(-0.4px, 0.3px); } }
+/* B: like iOS's two animations: a quick turn and a bob on their own beats (0.25 s / 0.18 s), so the sum never repeats
+   cleanly; full cards drift in a small loop instead of turning */
+.jig-b .editing .pc-j { animation: jb-r 0.125s ease-in-out var(--jd, 0s) infinite alternate, jb-y 0.09s ease-in-out calc(var(--jd, 0s) * 1.7) infinite alternate; }
+.jig-b .editing .pc.full .pc-j { animation: jb-r 0.125s ease-in-out var(--jd, 0s) infinite alternate, jb-f 0.36s linear calc(var(--jd, 0s) * 1.7) infinite; }
+@keyframes jb-r { from { rotate: calc(var(--jk) * -1.6deg); } to { rotate: calc(var(--jk) * 1.6deg); } }
+@keyframes jb-y { from { translate: 0 -0.6px; } to { translate: 0 0.6px; } }
+@keyframes jb-f { 0%, 100% { translate: -0.9px 0; } 25% { translate: 0 -0.7px; } 50% { translate: 0.9px 0; } 75% { translate: 0 0.7px; } }
+/* C: an uneven wobble: unequal swings (straight lines between, about 0.08 s each) and an uneven bob */
+.jig-c .editing .pc-j { animation: jc-r 0.5s linear var(--jd, 0s) infinite, jc-y 0.37s linear calc(var(--jd, 0s) * 1.7) infinite; }
+.jig-c .editing .pc.full .pc-j { animation: jc-r 0.5s linear var(--jd, 0s) infinite, jc-f 0.43s linear calc(var(--jd, 0s) * 1.7) infinite; }
+@keyframes jc-r { 0%, 100% { rotate: calc(var(--jk) * -1.5deg); } 17% { rotate: calc(var(--jk) * 1.7deg); } 33% { rotate: calc(var(--jk) * -1.1deg); } 50% { rotate: calc(var(--jk) * 1.4deg); } 67% { rotate: calc(var(--jk) * -1.8deg); } 83% { rotate: calc(var(--jk) * 1.2deg); } }
+@keyframes jc-y { 0%, 100% { translate: 0 0; } 25% { translate: 0 -0.7px; } 50% { translate: 0 0.2px; } 75% { translate: 0 -0.4px; } }
+@keyframes jc-f { 0%, 100% { translate: -0.8px 0.2px; } 20% { translate: 0.6px -0.6px; } 40% { translate: -0.3px 0.5px; } 60% { translate: 0.9px 0; } 80% { translate: -0.5px -0.5px; } }
+/* a held, dragged or resized card holds still, whichever take */
+.editing .pc.held .pc-j, .editing .pc.lifted .pc-j, .editing .pc.sizing .pc-j { animation: none !important; }
 /* drag the size badge sideways (Dec 17): a frame shows the size it will be; past 40% of the way it snaps (a tick) */
 .pc-sz { touch-action: none; }
 .pc.sizing { z-index: 4; }
@@ -545,7 +564,7 @@ body.mobile .status.global { display: none; }
 .navbar > .pg-nb.pg-reset { right: calc(var(--pad) + 80px); }
 .editing .navbar > .pg-nb { display: flex; }
 @media (prefers-reduced-motion: reduce) {
-  .editing .pc-j, .editing .pc:nth-child(even) .pc-j { animation: none; }
+  .editing .pc-j, .editing .pc:nth-child(even) .pc-j, .editing .pc.full .pc-j { animation: none !important; }
   .pc-rm, .pc-sz, .pg-x { transition: opacity 0.15s; transform: none; }
 }
 /* grouped rows: a flat hairline that starts at the text, like iOS (no colour-mixed shadow) */

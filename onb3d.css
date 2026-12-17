@@ -94,7 +94,8 @@
 .o3d .ic { display: block; }
 
 /* ------------------------------------------------------------------ launch screen: the wordmark lands, then fades into the page */
-.o-splash { position: absolute; z-index: 70; inset: 0; display: grid; place-items: center; pointer-events: none; background: linear-gradient(180deg, #F6EEDF 0%, #F9F0E6 30%, #FBE9E6 60%, #FCE0E6 82%, #FFD9E4 100%); animation: o-splash-out 300ms ease 1400ms forwards; }
+.o-splash { position: absolute; z-index: 70; inset: 0; display: grid; place-items: center; pointer-events: none; background: linear-gradient(180deg, #F6EEDF 0%, #F9F0E6 30%, #FBE9E6 60%, #FCE0E6 82%, #FFD9E4 100%); }
+.o-splash.go { animation: o-splash-out 300ms ease forwards; }   /* added once the first page's pictures are ready (onb3d.js o3dSplash) */
 .dark .o-splash { background: linear-gradient(180deg, #1A1C38 0%, #121429 22%, #0B0C1A 46%, #06070F 64%, #020204 82%, #000000 100%); }
 .o-splash .o-wm-pos { transform: translateX(-2px); }
 .o-splash .o-wm { font: 800 56px/1 "InterV", sans-serif; letter-spacing: -2px; color: #15140F; white-space: nowrap; animation: o-wm-in 650ms cubic-bezier(0.2, 0.9, 0.25, 1) 300ms both; }
@@ -569,23 +570,10 @@
 .o-tl-row + .o-tl-row { margin-top: 16px; }
 .o-trial .o-chk { bottom: 176px; }
 .o-plans.o-p2 { top: min(492px, calc(var(--o3h, 844px) - 334px)); }
-/* Save your progress: bigger text, the plan on a glass card in the middle with snacks round it, four buttons closer */
+/* Save your progress: bigger text, four buttons closer (the plan card in the middle came out again, Dec 17) */
 .o-save .o-sv-mid { top: 110px; bottom: 368px; left: 0; right: 0; justify-content: center; }
 .o-save .o-sv-h { font-size: 72px; line-height: 64px; }
 .o-save .o-sv-sub { margin-top: 12px; max-width: none; font-size: 19px; line-height: 25px; }
-.o-sv-cw { position: relative; width: 318px; margin-top: 26px; }
-.o-sv-cw .o-snk { z-index: 0; }
-.o-sv-card { position: relative; z-index: 1; border-radius: 26px; padding: 0 18px; text-align: left; }
-.o-sv-r { display: flex; align-items: center; gap: 12px; height: 58px; }
-.o-sv-r + .o-sv-r { box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--ink) 12%, transparent); }
-.o-sv-r .o-n { font: 600 18px/22px "InterV", sans-serif; letter-spacing: -0.45px; white-space: nowrap; }
-.o-sv-ic { display: flex; gap: 6px; flex: none; }
-.o-sv-ic .o-tl { width: 38px; height: 38px; border-radius: 11px; }
-.o-sv-ic .o-tl svg, .o-sv-ic .o-tl .ic { width: 21px; height: 21px; }
-.o-sv-apps { gap: 0; }
-.o-sv-apps .o-app { box-shadow: 0 0 0 2px var(--card-ring, #FFFFFF); }
-.dark .o3d .o-sv-apps .o-app { --card-ring: #16172A; }
-.o-sv-apps .o-app + .o-app { margin-left: -6px; }
 .o-save .o-sv-terms { top: auto; bottom: 320px; }
 .o-save .o-sv-foot { gap: 10px; }
 .o-save .o-sv-foot .sv-skip { height: 46px; }
@@ -627,3 +615,9 @@
 .o-scratch .o-tk-sub { margin-top: 6px; font-size: 20px; line-height: 24px; }
 .o-deal .o-row-t { justify-content: center; }
 .o-deal .o-row-t .o-t { font-size: 22px; line-height: 26px; letter-spacing: -0.5px; }
+/* Pro (Dec 17): our own app icon in the middle and in the carousel, not a food glyph */
+.o-lit .o-icon { object-fit: cover; }
+.o-ci.o-ci-icon { overflow: visible; }
+.o-ci.o-ci-icon > img { grid-area: 1 / 1; display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.o-ci.o-ci-icon > i { grid-area: 1 / 1; }
+.o-ci.o-ci-icon > i { right: -5px; bottom: -5px; }   /* the lock on the icon's corner, off the word */

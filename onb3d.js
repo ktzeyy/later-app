@@ -15,12 +15,12 @@
   // How it works 2 and 3 show example apps before the person picks theirs. Two versions for Kyson to pick from (board):
   // A = our tiles with the real names (names in plain text are fine), B = our tiles with food types and no names
   // How it works 2 + 3 show food tiles with no names (Kyson, Dec 17: "just put them as different foods").
-  // 'C' = our food icons, 'D' = food pictures on our tiles (img/snack-*.png). Both are on the board; the app shows C
+  // 'C' = our food icons, 'D' = food pictures on our tiles (img/snack-*.webp). Both are on the board; the app shows C
   V.HOW_STYLE = 'C';
   const HOW_C = [['hamburger', 'blue'], ['pizza', 'orange'], ['sandwich', 'pink'], ['drumstick', 'gold'], ['cup-soda', 'teal'], ['ice-cream-cone', 'indigo']];
   const HOW_D = [['fries', 'indigo'], ['donut', 'teal'], ['cookie', 'blue'], ['chip', 'purple'], ['soda', 'pink'], ['gummy', 'gold']];
   const food = (i, cls, attrs = 'aria-hidden="true"', inner = '') => (V.HOW_STYLE === 'D'
-    ? `<span class="${cls} art pic" style="--c:var(--${HOW_D[i][1]})" ${attrs}><img src="img/snack-${HOW_D[i][0]}.png" alt="" draggable="false">${inner}</span>`
+    ? `<span class="${cls} art pic" style="--c:var(--${HOW_D[i][1]})" ${attrs}><img src="img/snack-${HOW_D[i][0]}.webp" alt="" draggable="false">${inner}</span>`
     : V.art(HOW_C[i][0], HOW_C[i][1], cls, '', attrs, inner));
   const col = (c) => (c && c !== 'sub' ? `var(--${c})` : 'var(--gray)');
   const tile = (i, c) => `<div class="o-tile" style="--c:${c}">${ic(i)}</div>`;   // onb2 rows (light: colour tile, white glyph; dark: black tile, coloured glyph)
@@ -45,17 +45,20 @@
   const HRS = [['12 AM', 0], ['6 AM', 25], ['12 PM', 50], ['6 PM', 75]];
 
   // ================================================================ launch screen (on every open): the wordmark lands, then fades into the page
-  V.o3dSplash = (layer) => {
+  // it stays until the first page's pictures are ready (ready: a promise), so nothing pops in behind it (Kyson, Dec 17); 1.4 s at least, 3.5 s at most
+  V.o3dSplash = (layer, ready) => {
     const el = document.createElement('div'); el.className = 'o-splash'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML = '<div class="o-wm-pos"><div class="o-wm">Later</div></div>';
-    layer.appendChild(el); setTimeout(() => el.remove(), 1800);
+    layer.appendChild(el);
+    const t0 = Date.now(), cap = new Promise((ok) => setTimeout(ok, 3500));
+    Promise.race([ready || Promise.resolve(), cap]).then(() => setTimeout(() => { el.classList.add('go'); setTimeout(() => el.remove(), 320); }, Math.max(0, 1400 - (Date.now() - t0))));
   };
 
   // ================================================================ O1 Welcome (welcome-a)
   const HERO = [['soda', 284, 74, 96, 12, 0, -1.2], ['chip', 4, 112, 150, 9, 0, -3.1], ['gummy', 160, 64, 46, -14, 1.5, -0.4], ['donut', 112, 150, 186, -9, 0, -2.2],
     ['fries', 36, 288, 112, -11, 0, -4.0], ['cookie', 236, 306, 124, 10, 0, -0.9], ['chip', 320, 404, 48, -24, 1.5, -2.7]];
   const place = ([k, x, y, w, r, b, d]) => `<i class="o-shadow o-fl-sh" style="left:${x + w * 0.18}px;top:${y + w * 0.95 + 26}px;width:${w * 0.64}px;height:${Math.max(8, w * 0.12)}px;animation-delay:${d}s;${b ? 'opacity:.5' : ''}"></i>
-    <div class="o-fl" style="left:${x}px;top:${y}px;width:${w}px;animation-delay:${d}s"><img src="img/snack-${k}.png" alt="" style="width:100%;transform:rotate(${r}deg);${b ? `filter:blur(${b}px)` : ''}"></div>`;
+    <div class="o-fl" style="left:${x}px;top:${y}px;width:${w}px;animation-delay:${d}s"><img src="img/snack-${k}.webp" alt="" style="width:100%;transform:rotate(${r}deg);${b ? `filter:blur(${b}px)` : ''}"></div>`;
   SC.welcome = () => page('o-welcome', `${HERO.map(place).join('')}
 
     <div class="o-w-low"><h1 class="o-h1">Snack less<span class="o-m">without trying harder.</span></h1>
@@ -225,18 +228,13 @@
       </div></div>${foot(btn('Start', 'start'))}`);
   };
 
-  // ================================================================ P1 Save your progress: the headline, their plan on a glass card with snacks round it,
-  // terms, Apple / Google / email / Skip (Kyson, Dec 17: bigger text, less spread out, something in the middle, sign in with email)
-  const SNK = [['fries', -58, 'bottom:54px', 160, -12], ['cookie', 276, 'bottom:50px', 160, 14]];   // the bottom two hang from the canvas bottom
-  const SVS = [['donut', -52, 10, 96, -14], ['soda', 268, -34, 70, 16], ['chip', 270, 78, 64, -12]];   // peeking out from behind the card (its own coordinates)
+  // ================================================================ P1 Save your progress: the headline, snacks round it,
+  // terms, Apple / Google / email / Skip (Kyson, Dec 17: bigger text, less spread out, sign in with email; the plan card in the middle came out again: "that made it 10 times worse")
+  const SNK = [['donut', -80, 34, 196, -14], ['soda', 302, 26, 110, 16], ['fries', -58, 'bottom:54px', 160, -12], ['cookie', 276, 'bottom:50px', 160, 14]];   // the top two back with the card gone (as in r64)   // the bottom two hang from the canvas bottom
   SC.save = (S, ui) => {
-    const ts = S.times.filter((t) => t.picked), tms = (ts.length ? ts : V.PRESETS).slice(0, 3), aps = (S.apps.length ? S.apps : ['DoorDash', 'Uber Eats', "McDonald's"]);
-    const nT = ts.length || tms.length, nA = S.apps.length || aps.length, snk = ([k, x, y, w, r]) => `<div class="o-snk" style="left:${x}px;${typeof y === 'string' ? y : `top:${y}px`};width:${w}px;transform:rotate(${r}deg)"><img src="img/snack-${k}.png" alt=""></div>`;
+    const snk = ([k, x, y, w, r]) => `<div class="o-snk" style="left:${x}px;${typeof y === 'string' ? y : `top:${y}px`};width:${w}px;transform:rotate(${r}deg)"><img src="img/snack-${k}.webp" alt=""></div>`;
     return page('o-save', `${SNK.map(snk).join('')}
-    ${top(ui, 100)}<div class="o-sv-mid"><div class="o-sv-h">Save your<span class="o-m">progress</span></div><p class="o-sv-sub">Keep your plan and history.</p>
-      <div class="o-sv-cw">${SVS.map(snk).join('')}<div class="o-sv-card o-glass">
-        <div class="o-sv-r"><span class="o-sv-ic">${tms.map((t) => tl(t.icon, col(t.color))).join('')}</span><div class="o-n">${nT} snack time${nT === 1 ? '' : 's'}</div></div>
-        <div class="o-sv-r"><span class="o-sv-ic o-sv-apps">${aps.slice(0, 4).map((n) => app(n, 38, 11)).join('')}</span><div class="o-n">${nA} app${nA === 1 ? '' : 's'} locked</div></div></div></div></div>
+    ${top(ui, 100)}<div class="o-sv-mid"><div class="o-sv-h">Save your<span class="o-m">progress</span></div><p class="o-sv-sub">Keep your plan and history.</p></div>
     <p class="o-sv-terms">By continuing, you agree to Later’s <a data-act="terms">Terms</a> and <a data-act="privacy">Privacy Policy</a>.</p>
     ${foot(`<div class="btn" data-act="signin">${V.APPLE_LOGO}Sign in with Apple</div><div class="btn o-sec" data-act="signin">${V.GOOGLE_G}Sign in with Google</div><div class="btn o-sec" data-act="signin">${ic('mail', 2)}Sign in with email</div>${btn('Skip', 'signin', '', 'o-text sv-skip')}`, 'o-sv-foot')}`);
   };
@@ -249,7 +247,7 @@
   const ITEMS = () => [
     ['Snack times', `<div class="o-ci" style="--c:var(--orange)">${ic('clock', 2.2).replace('<svg', '<svg class="o-g"')}</div>`],
     ['5-minute wait', `<div class="o-ci">${ring(0.7)}<span class="o-t5">5:00</span></div>`],
-    ['Locks food apps', `<div class="o-ci o-ci-food" style="--c:var(--orange)">${ic('hamburger', 2.2).replace('<svg', '<svg class="o-g"')}<i>${ic('lock', 3)}</i></div>`],
+    ['Locks food apps', `<div class="o-ci o-ci-food o-ci-icon"><img src="icon/icon-180.png" alt="" draggable="false"><i>${ic('lock', 3)}</i></div>`],   // our own app icon (Kyson, Dec 17)
     ['Streaks', `<div class="o-ci"><span class="o-st">${V.flame(18)}<b>12</b></span></div>`],
     ['See progress', `<div class="o-ci"><span class="o-bars">${[42, 64, 52, 100].map((h, i) => `<i class="${i < 3 ? 'o-dim' : ''}" style="height:${h}%"></i>`).join('')}</span></div>`],
   ];
@@ -269,7 +267,7 @@
     const wall = Array.from({ length: 48 }, (_, i) => { const [g, c] = WALL[(i * 5 + Math.floor(i / 8) * 3) % WALL.length]; return V.art(g, c, 'o-app'); }).join('');
     return page('o-pro', `${S.dealSeen ? '' : `<div class="back o-close o-pwc" data-act="pw-close" aria-label="Close">${ic('x', 2.2)}</div>`}
       <div class="o-wall" aria-hidden="true"><div class="o-plane">${wall}</div></div><i class="o-spot"></i>
-      <div class="o-lit">${V.art('hamburger', 'orange', 'o-app', '', 'role="img" aria-label="Food app"')}<span class="o-badge">${ic('lock', 2.6)}</span></div>
+      <div class="o-lit"><img class="o-app o-icon" src="icon/icon-512.png" alt="Later app icon" draggable="false"><span class="o-badge">${ic('lock', 2.6)}</span></div>
       <div class="o-pill o-glass">${ic('lock', 2.6)}Locked until ${lockedUntil(S)}</div>
       <div class="o-hl"><div class="o-l1">Open apps</div><div class="o-l2"><b>57%</b> <span class="o-m">less</span></div></div>
       <div class="o-car" data-car data-noswipe>${ITEMS().map(([, h]) => `<div class="o-it">${h}</div>`).join('')}</div><div class="o-clab" data-clab></div>

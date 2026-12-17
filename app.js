@@ -719,8 +719,9 @@
       ui.lastPct = 0; ui.how2 = null; ui.how3 = false; layer.querySelectorAll('.toast, .banner, .lockpop').forEach((x) => x.remove());
       closeSheet(); reset('welcome');
     },
-    // Start over asks first, the iOS way (Dec 12): an alert with Cancel and a destructive Start over
-    'wipe-ask': () => openAlert('Start over', 'Deletes your snack times, apps and progress.', [['Cancel', 'alert-close'], ['Start over', 'wipe', 'danger']]),
+    // Log out asks first, the iOS way (Dec 12): an alert with Cancel and a destructive Log out. It was "Start over" until Dec 17 (Kyson: "just change it to log out");
+    // with no accounts yet it still clears this phone and goes back to Welcome
+    'wipe-ask': () => openAlert('Log out', 'Deletes your snack times, apps and progress.', [['Cancel', 'alert-close'], ['Log out', 'wipe', 'danger']]),
     'alert-close': () => closeAlert(),
     wipe: () => { closeAlert(true); if (refuseUnlock(null)) { closeSheet(); return; } try { localStorage.removeItem(KEY); } catch (e) { /* */ } S = fresh(); applyTheme(); ui.lastPct = 0; ui.how2 = null; ui.how3 = false; closeSheet(); reset('welcome'); },   // applyTheme: the theme goes back to Auto (bug hunt, Dec 12)
 
@@ -908,7 +909,7 @@
   }
 
   // ---------------------------------------------------------------- scratch card
-  // gold foil (Kyson, Dec 11): metal bands, brushed streaks and grain, drawn once; "SCRATCH HERE" pressed into it
+  // gold foil (Kyson, Dec 11): metal bands, brushed streaks and grain, drawn once; "Scratch to reveal" on it
   function goldFoil(g, W, H, dark, low) {
     const lg = g.createLinearGradient(0, 0, W, H * 0.9);
     [[0, '#A97A22'], [0.16, '#E6BF5C'], [0.3, '#FFF0BE'], [0.43, '#D8AC48'], [0.58, '#B5872B'], [0.72, '#F2D485'], [0.86, '#FFF2C8'], [1, '#BF902E']].forEach(([o, c]) => lg.addColorStop(o, c));
@@ -920,10 +921,11 @@
     for (let i = 0; i < 1400; i++) { g.fillStyle = Math.random() < 0.6 ? `rgba(255,250,230,${Math.random() * 0.16})` : `rgba(90,60,10,${Math.random() * 0.12})`; g.fillRect(Math.random() * W, Math.random() * H, 1, 1); }   // grain
     if (dark) { g.fillStyle = 'rgba(24,14,0,0.12)'; g.fillRect(0, 0, W, H); }
     g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(0, 0, W, 1);   // the top edge catches the light
-    g.font = low ? '800 22px "InterV", system-ui' : '800 22px "General Sans", system-ui'; g.textBaseline = 'middle';   // bigger (Kyson, Dec 17)
-    const word = 'SCRATCH HERE', sp = 4, widths = [...word].map((ch) => g.measureText(ch).width);
-    const x0 = (W - (widths.reduce((a, b) => a + b, 0) + sp * (word.length - 1))) / 2;
-    [['rgba(255,246,214,0.8)', 0.8], ['rgba(104,70,12,0.72)', 0]].forEach(([c, dy]) => { g.fillStyle = c; let x = x0; [...word].forEach((ch, i) => { g.fillText(ch, x, (low ? H * 0.78 : H / 2) + dy); x += widths[i] + sp; }); });   // pressed in: a light lip under dark letters
+    // the words: clean and centred (Kyson, Dec 17: the spaced-out pressed-in caps looked bad)
+    g.font = '750 26px "InterV", system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (g.letterSpacing !== undefined) g.letterSpacing = '-0.4px';
+    g.fillStyle = 'rgba(255,248,224,0.75)'; g.fillText('Scratch to reveal', W / 2, H / 2 + 1);
+    g.fillStyle = 'rgba(92,60,8,0.82)'; g.fillText('Scratch to reveal', W / 2, H / 2);
   }
   function mountScratch(cv) {
     const W = cv.offsetWidth, H = cv.offsetHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1021,6 +1023,9 @@
     };
     requestAnimationFrame(step);
   }
+  // the Edit jiggle's take (app.css .jig-a|b|c); localStorage 'later-jig' picks another one for testing
+  const JIG = (() => { let v = null; try { v = localStorage.getItem('later-jig'); } catch (e) { /* */ } return /^[abc]$/.test(v || '') ? v : 'b'; })();
+  device.classList.add('jig-' + JIG);
   const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
   function setProgEdit(on) {
     if (on && !ui.progEdit) haptic();   // Edit starts with a tick, like the iPhone's jiggle mode (Kyson, Dec 17)
@@ -1345,10 +1350,15 @@
   document.getElementById('gstatus').innerHTML = V.statusBar();
   document.addEventListener('touchstart', () => {}, { passive: true });
   applySize(); applyTheme();
-  if (V.o3dSplash) V.o3dSplash(layer);   // the launch screen, on every open (r52): the wordmark lands, then the page shows
   // fonts used only on later pages (Save's Barlow heading) load up front too, so they never flash in a stand-in (Dec 17)
   if (document.fonts && document.fonts.load) ['700 20px "Barlow Condensed"', '600 20px "InterV"', '800 20px "InterV"'].forEach((f) => document.fonts.load(f).catch(() => {}));
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { render(); tick(); setInterval(tick, 250); warmIcons(); if (ui.route === 'welcome') warmScreens(['how1', 'how2', 'how3']); else if (S.stage === 'app') warmTabs(); });
+  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  // every picture the onboarding shows is fetched and decoded while the launch screen is up, so none of them pops in (Kyson, Dec 17).
+  // The Image objects stay referenced so the decoded pictures stay cached
+  window.__laterPics = ['chip', 'cookie', 'donut', 'fries', 'gummy', 'soda'].map((k) => `img/snack-${k}.webp`).concat(['icon/icon-512.png', 'icon/icon-180.png']).map((src) => { const im = new Image(); im.src = src; return im; });
+  const picsReady = Promise.all(window.__laterPics.map((im) => (im.decode ? im.decode() : Promise.resolve()).catch(() => {})));
+  if (V.o3dSplash) V.o3dSplash(layer, Promise.all([fontsReady, picsReady]));   // the launch screen, on every open (r52): the wordmark lands, then the page shows
+  fontsReady.then(() => { render(); tick(); setInterval(tick, 250); warmIcons(); if (ui.route === 'welcome') warmScreens(['how1', 'how2', 'how3']); else if (S.stage === 'app') warmTabs(); });
   // The first visit to a screen costs more than later ones (new text sizes, icons, layout). While Welcome is
   // up, lay the next screens out once, hidden, one per frame, so tapping through starts warm.
   function warmScreens(list) {

@@ -360,7 +360,7 @@
           ${srow('bell', 'Show heads-up', null, 'demo-heads', null, '', 'var(--red)')}
           <div class="srow" data-act="demo-sample">${ic('chart-column', 20, '--c:var(--cyan)')}<div class="t">Sample history</div><div class="sw sm ${S.sample ? 'on' : ''}"></div></div>
           ${srow('sun-moon', 'Appearance', theme, 'sheet', 'theme', '', 'var(--blue)')}
-          <div class="srow danger" data-act="wipe-ask">${ic('rotate-ccw', 20, '--c:var(--red)')}<div class="t">Start over</div></div>
+          <div class="srow danger" data-act="wipe-ask">${ic('log-out', 20, '--c:var(--red)')}<div class="t">Log out</div></div>
         </div>
         <p class="label" style="margin-top:18px;text-align:center;color:var(--muted)">Version 1.0</p>
       </div></div>
