@@ -243,13 +243,13 @@
 
   // ================================================================ P2 the paywall: our own locked bag render with snacks round it (no other company's logos: Dec 17 launch pass), the claim and its study, a
   // carousel of what Pro does, the two plans, Start free trial. The X shows until the exit offer has been seen once
-  // snacks round the bag (blurred: further away)
-  const PWS = [['donut', -50, 112, 112, -14, 1.5], ['soda', 304, 34, 84, 14, 1.2], ['chip', 300, 160, 66, 18, 0]];
+  // the wall behind: our own food tiles, greyed out (Kyson, Dec 17: the first Pro design back, with our pictures instead of logos)
+  const WALL = [['hamburger', 'blue'], ['pizza', 'orange'], ['drumstick', 'gold'], ['cup-soda', 'teal'], ['sandwich', 'pink'], ['ice-cream-cone', 'indigo'], ['coffee', 'orange'], ['popcorn', 'pink'], ['soup', 'teal']];
   const ring = (frac) => { const r = 19, c = 2 * Math.PI * r; return `<svg class="o-rg" viewBox="0 0 44 44"><circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--track)" stroke-width="3.5"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--indigo)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${c * frac} ${c}" transform="rotate(-90 22 22)"/></svg>`; };
   const ITEMS = () => [
     ['Snack times', `<div class="o-ci" style="--c:var(--orange)">${ic('clock', 2.2).replace('<svg', '<svg class="o-g"')}</div>`],
     ['5-minute wait', `<div class="o-ci">${ring(0.7)}<span class="o-t5">5:00</span></div>`],
-    ['Locks food apps', `<div class="o-ci o-ci-food" style="--c:var(--orange)">${ic('utensils', 2.2).replace('<svg', '<svg class="o-g"')}<i>${ic('lock', 3)}</i></div>`],
+    ['Locks food apps', `<div class="o-ci o-ci-food" style="--c:var(--orange)">${ic('hamburger', 2.2).replace('<svg', '<svg class="o-g"')}<i>${ic('lock', 3)}</i></div>`],
     ['Streaks', `<div class="o-ci"><span class="o-st">${V.flame(18)}<b>12</b></span></div>`],
     ['See progress', `<div class="o-ci"><span class="o-bars">${[42, 64, 52, 100].map((h, i) => `<i class="${i < 3 ? 'o-dim' : ''}" style="height:${h}%"></i>`).join('')}</span></div>`],
   ];
@@ -265,18 +265,18 @@
       <div class="o-plan${yearly ? '' : ' on'}" data-act="plan-pick" data-arg="monthly"><div class="o-in"><div class="o-nm">Monthly</div><div class="o-pr">${V.PRICES.monthly}${cls ? '<span>/mo</span>' : ''}</div></div></div>
       <div class="o-plan o-band${yearly ? ' on' : ''}" data-act="plan-pick" data-arg="yearly"><div class="o-tag">${tag}</div><div class="o-in"><div class="o-nm">Yearly</div>${yearPr}</div></div></div>`;
   SC.pro = (S, ui) => {
-    const yearly = (ui.plan || 'yearly') === 'yearly', b = proBits(yearly), snk = ([k, x, y, w, r, bl]) => `<div class="o-snk o-pw-snk" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg)${bl ? `;filter:blur(${bl}px)` : ''}"><img src="img/snack-${k}.png" alt=""></div>`;
+    const yearly = (ui.plan || 'yearly') === 'yearly', b = proBits(yearly);
+    const wall = Array.from({ length: 48 }, (_, i) => { const [g, c] = WALL[(i * 5 + Math.floor(i / 8) * 3) % WALL.length]; return V.art(g, c, 'o-app'); }).join('');
     return page('o-pro', `${S.dealSeen ? '' : `<div class="back o-close o-pwc" data-act="pw-close" aria-label="Close">${ic('x', 2.2)}</div>`}
-      <div aria-hidden="true">${PWS.map(snk).join('')}</div>${glow(40, 380, 250, 'o-bagglow')}
-      <div class="o-bag"><img src="img/hero-bag.png" alt=""></div>
+      <div class="o-wall" aria-hidden="true"><div class="o-plane">${wall}</div></div><i class="o-spot"></i>
+      <div class="o-lit">${V.art('hamburger', 'orange', 'o-app', '', 'role="img" aria-label="Food app"')}<span class="o-badge">${ic('lock', 2.6)}</span></div>
       <div class="o-pill o-glass">${ic('lock', 2.6)}Locked until ${lockedUntil(S)}</div>
-      <div class="o-hl"><div class="o-l1">Pause first, open apps</div><div class="o-l2"><b>57%</b> <span class="o-m">less</span></div>
-        <a class="o-src" href="https://doi.org/10.1073/pnas.2213114120" target="_blank" rel="noopener">6-week study · PNAS, 2023</a></div>
+      <div class="o-hl"><div class="o-l1">Open apps</div><div class="o-l2"><b>57%</b> <span class="o-m">less</span></div></div>
       <div class="o-car" data-car data-noswipe>${ITEMS().map(([, h]) => `<div class="o-it">${h}</div>`).join('')}</div><div class="o-clab" data-clab></div>
       ${plans(yearly, 'POPULAR', `<div class="o-pr">${V.PRICES.yearly}</div><div class="o-mo">${V.PRICES.yearlyMo}/mo</div>`)}
       <div class="o-pnote" data-live="pnote">${b.note}</div>
       <div class="o-cta">${btn(b.cta, 'go', 'trial', 'o-pcta')}</div>
-      <div class="o-links"><a data-act="restore">Restore</a><span>·</span><a data-act="terms">Terms</a><span>·</span><a data-act="privacy">Privacy</a></div>`);
+      <div class="o-links"><a data-act="restore">Restore</a><span>·</span><a data-act="terms">Terms</a><span>·</span><a data-act="privacy">Privacy</a><span>·</span><a href="https://doi.org/10.1073/pnas.2213114120" target="_blank" rel="noopener" aria-label="The 57% study (PNAS, 2023)">Study</a></div>`);
   };
 
   // a soft light behind the middle (its colour follows the theme: --glow)
@@ -326,9 +326,9 @@
     <div class="o-deal-mid"><div class="o-pcard o-glass"><div class="o-pc-h">Yearly plan</div>
       <div class="o-was"><s>${V.PRICES.yearly}</s><span class="o-offtag">50% off</span></div>
       <div class="o-pbig">${V.PRICES.deal}</div><div class="o-per">a year · ${V.PRICES.dealMo}/mo</div>
-      <div class="o-row-t"><span class="o-tile" style="--c:var(--green)">${ic('gift', 2.2)}</span><div class="o-t">3 days free</div><span class="o-inc">${ic('check', 3)}Included</span></div></div></div>
+      <div class="o-row-t"><div class="o-t">3 days free</div></div></div></div>
     <div class="o-cta2">${btn('Claim deal', 'deal-claim')}</div>
-    <div class="o-fnote">3 days free, then ${V.PRICES.deal} a year.<br>${AUTO}</div>`);
+    <div class="o-fnote">3 days free, then ${V.PRICES.deal} a year.<br>Renews until you cancel.</div>`);
 
   // ================================================================ after a page is drawn (app.js mount calls this)
   // the bar's newly lit segments fill in (transform), the paywall's carousel

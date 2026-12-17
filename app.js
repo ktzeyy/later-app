@@ -727,7 +727,7 @@
     // edit progress: in place on Progress (jiggle mode, Dec 12), the old Edit Progress list still works the same
     'prog-edit': () => setProgEdit(true),
     'prog-done': () => setProgEdit(false),
-    'prog-edit-open': () => { ui.progEdit = true; ACT.tab('progress'); },   // Settings > Edit Progress
+    'prog-edit-open': () => { if (!ui.progEdit) haptic(); ui.progEdit = true; ACT.tab('progress'); },   // Settings > Edit Progress
     'card-hide': (id) => cardChange(() => { const i = S.cards.findIndex((c) => c.id === id); const [c] = S.cards.splice(i, 1); c.shown = false; S.cards.push(c); }, id),
     'card-show': (id) => {
       closeSheet();
@@ -920,8 +920,8 @@
     for (let i = 0; i < 1400; i++) { g.fillStyle = Math.random() < 0.6 ? `rgba(255,250,230,${Math.random() * 0.16})` : `rgba(90,60,10,${Math.random() * 0.12})`; g.fillRect(Math.random() * W, Math.random() * H, 1, 1); }   // grain
     if (dark) { g.fillStyle = 'rgba(24,14,0,0.12)'; g.fillRect(0, 0, W, H); }
     g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(0, 0, W, 1);   // the top edge catches the light
-    g.font = low ? '700 13px "InterV", system-ui' : '700 13px "General Sans", system-ui'; g.textBaseline = 'middle';
-    const word = 'SCRATCH HERE', sp = 3, widths = [...word].map((ch) => g.measureText(ch).width);
+    g.font = low ? '800 22px "InterV", system-ui' : '800 22px "General Sans", system-ui'; g.textBaseline = 'middle';   // bigger (Kyson, Dec 17)
+    const word = 'SCRATCH HERE', sp = 4, widths = [...word].map((ch) => g.measureText(ch).width);
     const x0 = (W - (widths.reduce((a, b) => a + b, 0) + sp * (word.length - 1))) / 2;
     [['rgba(255,246,214,0.8)', 0.8], ['rgba(104,70,12,0.72)', 0]].forEach(([c, dy]) => { g.fillStyle = c; let x = x0; [...word].forEach((ch, i) => { g.fillText(ch, x, (low ? H * 0.78 : H / 2) + dy); x += widths[i] + sp; }); });   // pressed in: a light lip under dark letters
   }
@@ -1023,6 +1023,7 @@
   }
   const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
   function setProgEdit(on) {
+    if (on && !ui.progEdit) haptic();   // Edit starts with a tick, like the iPhone's jiggle mode (Kyson, Dec 17)
     ui.progEdit = on; const scr = liveScr(); if (scr && scr.classList.contains('prog')) scr.classList.toggle('editing', on);
     busy(200);
   }
@@ -1063,7 +1064,9 @@
   // drag a card: mouse right away, touch after a short hold (a quick swipe still scrolls the page)
   function mountCardDrag(grid) {
     grid.addEventListener('pointerdown', (e) => {
-      if (!ui.progEdit || ui.dragging || e.button > 0 || performance.now() < busyUntil) return;
+      if (e.button > 0 || ui.dragging || performance.now() < busyUntil) return;
+      if (!ui.progEdit) { holdToEdit(grid, e); return; }
+      const sz = e.target.closest('.pc-sz'); if (sz) { dragSize(grid, sz, e); return; }
       const pc = e.target.closest('.pc'); if (!pc || e.target.closest('[data-act]')) return;
       const touch = e.pointerType === 'touch', x0 = e.clientX, y0 = e.clientY, id = e.pointerId;
       let d = null, held = !touch;
@@ -1089,6 +1092,59 @@
       window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
       document.addEventListener('touchmove', block, { passive: false });
     });
+  }
+  // out of Edit: hold a card still for half a second and Edit starts (with its tick), as on the iPhone home screen
+  function holdToEdit(grid, e) {
+    const pc = e.target.closest('.pc'); if (!pc) return;
+    const x0 = e.clientX, y0 = e.clientY, id = e.pointerId; let fired = false;
+    const timer = setTimeout(() => { fired = true; setProgEdit(true); }, 500);
+    const move = (ev) => { if (ev.pointerId === id && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) end(); };
+    const end = (ev) => {
+      if (ev && ev.pointerId !== undefined && ev.pointerId !== id) return;
+      clearTimeout(timer); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
+      if (fired && ev && ev.type === 'pointerup') busy(250);   // the hold's own release isn't a tap on the card
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  }
+  // the size badge: a tap switches half / full (its data-act); dragging it sideways shows the new size as a frame from the
+  // card's fixed edge (left column: its left edge, right column: its right edge). Past 40% of the way it snaps, with a
+  // tick; let go there and the card changes size (cardChange, the usual slide), short of it the frame shrinks back. The
+  // drag never scrolls the page (touch-action none, touchmove blocked) or swipes back (the badge is data-noswipe)
+  function dragSize(grid, sz, e) {
+    const pc = sz.closest('.pc'), id = pc.dataset.card, x0 = e.clientX, pid = e.pointerId;
+    const k = grid.getBoundingClientRect().width / grid.offsetWidth || 1, gw = grid.offsetWidth, full = pc.classList.contains('full');
+    const h = grid.querySelector('.pc:not(.full)'), half = h ? h.offsetWidth : (gw - 12) / 2;
+    const right = !full && pc.offsetLeft > gw / 3, w0 = pc.offsetWidth, w1 = full ? half : gw, gap = Math.max(1, Math.abs(w1 - w0));
+    let ghost = null, snap = false;
+    const block = (ev) => { if (ghost) ev.preventDefault(); };
+    const move = (ev) => {
+      if (ev.pointerId !== pid) return;
+      const dx = (ev.clientX - x0) / k;
+      if (!ghost) {
+        if (Math.abs(dx) < 6) return;
+        ui.dragging = true; pc.classList.add('sizing'); sz.style.transition = 'none';
+        ghost = document.createElement('i'); ghost.className = 'pc-ghost';
+        ghost.style.width = gw + 'px'; ghost.style[right ? 'right' : 'left'] = '0'; ghost.style.transformOrigin = (right ? '100%' : '0') + ' 50%';
+        pc.appendChild(ghost);
+      }
+      const grow = right ? -dx : dx, toward = full ? -grow : grow;   // how far the finger went toward the other size
+      const t = Math.max(0, Math.min(1, toward / gap)), w = w0 + (w1 - w0) * t;
+      ghost.style.transform = 'scaleX(' + (w / gw).toFixed(4) + ')';
+      if (!right) sz.style.transform = 'translateX(' + (w - w0).toFixed(1) + 'px)';   // the badge rides the frame's moving edge
+      const s = t >= 0.4; if (s !== snap) { snap = s; ghost.classList.toggle('snap', s); haptic(); }
+    };
+    const end = (ev) => {
+      if (ev && ev.pointerId !== undefined && ev.pointerId !== pid) return;
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
+      document.removeEventListener('touchmove', block);
+      if (!ghost) return;   // no drag: the tap's click does the switch
+      const g = ghost; ghost = null; ui.dragging = false; pc.classList.remove('sizing'); sz.style.transition = ''; sz.style.transform = '';
+      if (snap && ev && ev.type === 'pointerup') { g.remove(); ACT['card-size'](id); }
+      else g.animate([{ transform: g.style.transform, opacity: 1 }, { transform: 'scaleX(' + (w0 / gw).toFixed(4) + ')', opacity: 0 }], { duration: 200, easing: EASE }).onfinish = () => g.remove();
+      busy(320);   // the release's click must not switch it (again)
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+    document.addEventListener('touchmove', block, { passive: false });
   }
   function dragCard(grid, pc, x0, y0) {
     ui.dragging = true;

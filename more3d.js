@@ -101,7 +101,7 @@
       const flip = two && V.cardLayout(shown.map((y) => (y === x ? { ...y, size: y.size === 'full' ? 'half' : 'full' } : y)))[i] !== full;
       const jd = ([...x.id].reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7) % 32) / 100;
       return `<div class="pc${full ? ' full' : ''}" data-card="${x.id}" data-sig="${full ? 1 : 0}${flip ? 1 : 0}" style="--jd:-${jd.toFixed(2)}s"><div class="pc-j">${CARD[x.id](st, S, c, full)}
-        <div class="pc-rm" data-act="card-hide" data-arg="${x.id}" aria-label="Hide ${esc(V.cardName(x.id))}">${V.ic('minus', 14, '', 3)}</div>${flip ? `<div class="pc-sz" data-act="card-size" data-arg="${x.id}" aria-label="${full ? 'Half' : 'Full'} width">${V.ic(full ? 'minimize-2' : 'maximize-2', 13, '', 2.5)}</div>` : ''}</div></div>`;
+        <div class="pc-rm" data-act="card-hide" data-arg="${x.id}" aria-label="Hide ${esc(V.cardName(x.id))}">${V.ic('minus', 14, '', 3)}</div>${flip ? `<div class="pc-sz" data-act="card-size" data-noswipe data-arg="${x.id}" aria-label="${full ? 'Half' : 'Full'} width">${V.ic(full ? 'minimize-2' : 'maximize-2', 13, '', 2.5)}</div>` : ''}</div></div>`;
     }).join('');
     const first = !ui.progGrown; ui.progGrown = true;   // bars grow, coins pop and numbers count up on the first open only
     const x = (cls, act, arg, inner) => `<div class="press ${cls}" data-act="${act}"${arg ? ` data-arg="${arg}"` : ''}>${inner}</div>`;

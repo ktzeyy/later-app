@@ -592,18 +592,22 @@
 
 /* ------------------------------------------------------------------ Dec 17 launch pass (2ND CLAUDE): no other company's logos to sell
    the app, the 57% with its study, the plan's renewal words */
-.o-bag { position: absolute; left: 50%; top: 54px; width: 160px; margin-left: -80px; z-index: 1; }
-.o-bag img { display: block; width: 100%; filter: drop-shadow(0 18px 26px rgba(70, 40, 20, 0.26)); }
-.dark .o3d .o-bag img { filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.65)); }
-.o3d .o-bagglow { --glow: rgba(255, 200, 140, 0.45); }
-.dark .o3d .o-bagglow { --glow: rgba(108, 123, 255, 0.24); }
-.o-pw-snk img { filter: drop-shadow(0 10px 14px rgba(70, 40, 20, 0.18)); }
-.dark .o3d .o-pw-snk img { filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.6)); }
-.o-pro .o-pill { top: 214px; }
-.o-pro .o-hl { top: 256px; }
-.o-hl .o-l1 { font-size: 20px; line-height: 26px; letter-spacing: -0.5px; }
-.o-hl .o-l2 { font-size: 54px; line-height: 58px; margin-top: 4px; letter-spacing: -2.6px; }   /* its glyph box clear of the lines round it */
-.o-hl .o-src { display: inline-block; margin-top: 4px; font: 500 13px/18px "InterV", sans-serif; letter-spacing: -0.1px; color: var(--sub); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+/* the first Pro design back (Kyson, Dec 17: "it was my favorite page"): the greyed wall, the lit tile, its glow, now with our own food tiles */
+.o-wall { position: absolute; left: -60px; right: -60px; top: 0; height: 330px; perspective: 380px; perspective-origin: 50% 0%; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 8%, #000 40%, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, transparent 8%, #000 40%, #000 60%, transparent 100%); }
+.o-plane { position: absolute; left: 50%; bottom: -40px; width: 640px; margin-left: -320px; transform: rotateX(62deg); transform-origin: 50% 100%; display: grid; grid-template-columns: repeat(8, 62px); gap: 18px; justify-content: center; }
+.o-plane .o-app { width: 62px; height: 62px; border-radius: 15px; filter: grayscale(1) brightness(0.34) contrast(1.1); }
+.device:not(.dark) .o3d .o-plane .o-app { filter: grayscale(1) brightness(1.05) contrast(0.8); opacity: 0.32; }
+.o-spot { position: absolute; left: 50%; top: 214px; width: 260px; height: 60px; margin-left: -130px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 70, 40, 0.30), transparent); }
+.device:not(.dark) .o3d .o-spot { background: radial-gradient(closest-side, rgba(255, 70, 40, 0.18), transparent); }
+.o-lit { position: absolute; left: 50%; top: 104px; width: 108px; margin-left: -54px; z-index: 2; }
+.o-lit .o-app { display: block; width: 108px; height: 108px; border-radius: 25px; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 18px 50px rgba(255, 60, 30, 0.45), 0 0 90px rgba(255, 60, 30, 0.35); }
+.device:not(.dark) .o3d .o-lit .o-app { box-shadow: 0 18px 40px rgba(255, 60, 30, 0.30), 0 6px 14px rgba(60, 30, 10, 0.18); }
+.o-lit .o-badge { position: absolute; right: -10px; bottom: -10px; width: 38px; height: 38px; border-radius: 50%; background: #FFFFFF; color: #15140F; display: grid; place-items: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
+.dark .o3d .o-lit .o-badge { background: #000000; color: #FFFFFF; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); }
+.o-lit .o-badge svg { width: 19px; height: 19px; }
+.o-pro .o-pill { top: 232px; }
+.o-pro .o-hl { top: 284px; }
 .o-ci.o-ci-food .o-g { width: 26px; height: 26px; margin: 0 4px 4px 0; }
 .o-ci.o-ci-food > i { place-self: end; position: relative; right: 7px; bottom: 7px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #15140F; color: #FFFFFF; box-shadow: 0 0 0 2px #FFFFFF; }
 .dark .o3d .o-ci.o-ci-food > i { background: #FFFFFF; color: #000000; box-shadow: 0 0 0 2px #000000; }
@@ -617,3 +621,9 @@
 .o-trial .o-chk { bottom: 171px; }
 .o-plans.o-p2 { top: min(492px, calc(var(--o3h, 844px) - 329px)); }
 .o-science .o-src a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }   /* the study, a real link (Dec 17) */
+
+/* Dec 17 (Kyson): Scratch your card's words bigger; the deal's 3 free days are just words */
+.o-scratch .o-pct { font-size: 66px; line-height: 68px; letter-spacing: -2.8px; }
+.o-scratch .o-tk-sub { margin-top: 6px; font-size: 20px; line-height: 24px; }
+.o-deal .o-row-t { justify-content: center; }
+.o-deal .o-row-t .o-t { font-size: 22px; line-height: 26px; letter-spacing: -0.5px; }

@@ -506,8 +506,21 @@ body.mobile .status.global { display: none; }
 .pc-rm { left: -9px; top: -9px; }
 .pc-sz { right: -9px; bottom: -9px; }   /* bottom right: clear of the next card's minus */
 .editing .pc-rm, .editing .pc-sz { opacity: 1; transform: none; pointer-events: auto; }
-.editing .pc-j { animation: pg-jig 0.3s ease-in-out var(--jd, 0s) infinite alternate; }
-@keyframes pg-jig { from { transform: rotate(-0.5deg); } to { transform: rotate(0.5deg); } }
+/* the iPhone home screen's jiggle (Kyson, Dec 17: "Apple's shaking is pretty fast"): about 0.14 s a sway, a small turn
+   plus a tiny shift, every card out of step (its own start --jd, and every other card a second, slightly slower beat).
+   Full-width cards turn less, so their far edges move about as much as a half card's. Transform only */
+.editing .pc-j { --jr: 1.2deg; animation: pg-jig 0.28s ease-in-out var(--jd, 0s) infinite; }
+.editing .pc.full .pc-j { --jr: 0.55deg; }
+.editing .pc:nth-child(even) .pc-j { animation-name: pg-jig2; animation-duration: 0.3s; }
+@keyframes pg-jig { 0%, 100% { transform: rotate(calc(var(--jr) * -1)) translate(0, 0); } 50% { transform: rotate(var(--jr)) translate(0.4px, -0.4px); } }
+@keyframes pg-jig2 { 0%, 100% { transform: rotate(var(--jr)) translate(0, -0.3px); } 50% { transform: rotate(calc(var(--jr) * -1)) translate(-0.4px, 0.3px); } }
+/* drag the size badge sideways (Dec 17): a frame shows the size it will be; past 40% of the way it snaps (a tick) */
+.pc-sz { touch-action: none; }
+.pc.sizing { z-index: 4; }
+.pc.sizing .pc-j { animation: none; }
+.pc-ghost { position: absolute; z-index: 3; top: 0; bottom: 0; border-radius: 26px; pointer-events: none; background: color-mix(in srgb, var(--text, #15140F) 6%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--text, #15140F) 22%, transparent); transition: box-shadow 0.15s, background-color 0.15s; }
+.pc-ghost.snap { background: color-mix(in srgb, var(--text, #15140F) 10%, transparent); box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--text, #15140F) 55%, transparent); }
 .editing .pc { touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .pc.held .pc-j, .pc.lifted .pc-j { animation: none; }
 .pc.lifted { z-index: 5; cursor: grabbing; }
@@ -532,7 +545,7 @@ body.mobile .status.global { display: none; }
 .navbar > .pg-nb.pg-reset { right: calc(var(--pad) + 80px); }
 .editing .navbar > .pg-nb { display: flex; }
 @media (prefers-reduced-motion: reduce) {
-  .editing .pc-j { animation: none; }
+  .editing .pc-j, .editing .pc:nth-child(even) .pc-j { animation: none; }
   .pc-rm, .pc-sz, .pg-x { transition: opacity 0.15s; transform: none; }
 }
 /* grouped rows: a flat hairline that starts at the text, like iOS (no colour-mixed shadow) */
@@ -1030,7 +1043,7 @@ body.mobile .lf-num { font-size: 58px; line-height: 64px; }
 
 /* the food apps' tiles (Dec 17): our own art, no company logos. Light: colour tile + white glyph. Dark: black tile + colour glyph */
 .art { background: var(--c) !important; color: #FFFFFF; }
-.art > svg { display: block; width: 56%; height: 56%; margin: 22% auto 0; }
+.art > svg { display: block; position: relative; top: 22%; width: 56%; height: 56%; margin: 0 auto; }   /* top, not a margin: a margin slid out of display:block tiles (Pro's big tile sat 24px low) */
 .device.dark .art { background: #000000 !important; color: var(--c); }
-.art.pic > img { display: block; width: 78%; height: 78%; margin: 11% auto 0; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25)); pointer-events: none; }   /* D: a food picture on our tile */
+.art.pic > img { display: block; position: relative; top: 11%; width: 78%; height: 78%; margin: 0 auto; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25)); pointer-events: none; }   /* D: a food picture on our tile */
 .device.dark .o-dd.art { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 20px rgba(0, 0, 0, 0.5); }   /* a black tile on the phone's black screen */
