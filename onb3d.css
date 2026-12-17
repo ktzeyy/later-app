@@ -597,6 +597,13 @@
 .o-plane { position: absolute; left: 50%; bottom: -40px; width: 640px; margin-left: -320px; transform: rotateX(62deg); transform-origin: 50% 100%; display: grid; grid-template-columns: repeat(8, 62px); gap: 18px; justify-content: center; }
 .o-plane .o-app { width: 62px; height: 62px; border-radius: 15px; filter: grayscale(1) brightness(0.34) contrast(1.1); }
 .device:not(.dark) .o3d .o-plane .o-app { filter: grayscale(1) brightness(1.05) contrast(0.8); opacity: 0.32; }
+/* V.PRO_WALL 'pills' (Dec 18): the same tilted plane, filled with the food apps page's locked name pills */
+.o-plane-p { grid-template-columns: repeat(4, 140px); gap: 18px 16px; }
+.o-plane-p .o-wp { display: flex; align-items: center; justify-content: center; gap: 7px; height: 52px; border-radius: 26px; background: #15140F; color: #FFFFFF;
+  font: 600 17px/1 var(--font, inherit); white-space: nowrap; filter: brightness(0.5); }
+.o-plane-p .o-wp svg { width: 16px; height: 16px; flex: none; }
+.dark .o3d .o-plane-p .o-wp { background: #000000; color: #FFFFFF; filter: brightness(0.34); }   /* like the dark tiles: black, the words dim */
+.device:not(.dark) .o3d .o-plane-p .o-wp { opacity: 0.3; filter: none; }
 .o-spot { position: absolute; left: 50%; top: 214px; width: 260px; height: 60px; margin-left: -130px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 70, 40, 0.30), transparent); }
 .device:not(.dark) .o3d .o-spot { background: radial-gradient(closest-side, rgba(255, 70, 40, 0.18), transparent); }
 .o-lit { position: absolute; left: 50%; top: 104px; width: 108px; margin-left: -54px; z-index: 2; }

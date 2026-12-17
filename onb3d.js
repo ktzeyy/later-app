@@ -269,7 +269,7 @@
       <div class="o-plan o-band${yearly ? ' on' : ''}" data-act="plan-pick" data-arg="yearly"><div class="o-tag">${tag}</div><div class="o-in"><div class="o-nm">Yearly</div>${yearPr}</div></div></div>`;
   // Dec 18, Kyson: the carousel's icons "make sense to me because I've seen the beta, but they don't make sense to other users".
   // V.PRO_FEAT: 'car' = the carousel (live), 'cols' = three icons with a plain label under each, 'rows' = three rows in a card
-  V.PRO_FEAT = 'car';
+  V.PRO_FEAT = 'cols';   // live since Dec 18 (Kyson picked 1)
   const FEAT = [['lock', 'pink', 'Locks<br>food apps', 'Food apps lock at your snack times'], ['hourglass', 'indigo', '5-minute<br>wait', 'A 5-minute wait before one opens'],
     ['flame', 'orange', 'Daily<br>streaks', 'Streaks and weekly progress']];
   const proFeat = () => {
@@ -277,11 +277,22 @@
     if (V.PRO_FEAT === 'rows') return `<div class="o-frows o-glass">${FEAT.map(([g, c, , l]) => `<div class="o-fr">${V.art(g, c, 'o-ft')}<div class="o-fl2">${l}</div></div>`).join('')}</div>`;
     return `<div class="o-car" data-car data-noswipe>${ITEMS().map(([, h]) => `<div class="o-it">${h}</div>`).join('')}</div><div class="o-clab" data-clab></div>`;
   };
+  // Dec 18, Kyson: keep the wall's tilt and layout, but the food icons are ugly and "don't fit our app anymore".
+  // V.PRO_WALL: 'food' (the old one) | 'pills' (the food apps page's locked name pills) | 'locks' (every tile a lock) | 'app' (the app's own icons)
+  V.PRO_WALL = 'food';
+  const WALL_APP = [['lock', 'pink'], ['hourglass', 'indigo'], ['flame', 'orange'], ['clock', 'teal'], ['chart-column', 'blue'], ['timer', 'pink'],
+    ['calendar', 'indigo'], ['shield-check', 'teal'], ['bell', 'gold']];
+  const proWall = () => {
+    const tiles = (set) => Array.from({ length: 48 }, (_, i) => { const [g, c] = set[(i * 5 + Math.floor(i / 8) * 3) % set.length]; return V.art(g, c, 'o-app'); }).join('');
+    if (V.PRO_WALL === 'pills') return Array.from({ length: 32 }, (_, i) => `<span class="o-wp">${ic('lock', 2.6)}<b>${esc(HOW2_NAMES[(i + Math.floor(i / 4) * 3) % HOW2_NAMES.length])}</b></span>`).join('');
+    if (V.PRO_WALL === 'locks') return tiles([['lock', 'blue']]);
+    return tiles(V.PRO_WALL === 'app' ? WALL_APP : WALL);
+  };
   SC.pro = (S, ui) => {
     const yearly = (ui.plan || 'yearly') === 'yearly', b = proBits(yearly);
-    const wall = Array.from({ length: 48 }, (_, i) => { const [g, c] = WALL[(i * 5 + Math.floor(i / 8) * 3) % WALL.length]; return V.art(g, c, 'o-app'); }).join('');
+    const wall = proWall();
     return page('o-pro', `${S.dealSeen ? '' : `<div class="back o-close o-pwc" data-act="pw-close" aria-label="Close">${ic('x', 2.2)}</div>`}
-      <div class="o-wall" aria-hidden="true"><div class="o-plane">${wall}</div></div><i class="o-spot"></i>
+      <div class="o-wall" aria-hidden="true"><div class="o-plane${V.PRO_WALL === 'pills' ? ' o-plane-p' : ''}">${wall}</div></div><i class="o-spot"></i>
       <div class="o-lit"><img class="o-app o-icon" src="icon/icon-512.png" alt="Later app icon" draggable="false"><span class="o-badge">${ic('lock', 2.6)}</span></div>
       <div class="o-pill o-glass">${ic('lock', 2.6)}Locked until ${lockedUntil(S)}</div>
       <div class="o-hl"><div class="o-l1">Open apps</div><div class="o-l2"><b>57%</b> <span class="o-m">less</span></div></div>
