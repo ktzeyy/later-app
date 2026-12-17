@@ -1,0 +1,247 @@
+/* Later app: the 3D app (r55, Dec 17; 3RD CLAUDE). Home, the week coins, the lock flow (shield, wait, held off) and the
+   tab bar, from the board's App 3D v2 (screens/3d/app3d.html) with Kyson's fixes: no timer ring, no confetti, no seal,
+   glossier sky objects. Pages are fluid (the phone's width), scoped to .k3d (any 3D app page: 2ND's more3d.css uses the
+   same tokens) or prefixed h3-. Light and dark follow the phone (.device.dark). Motion: transform and opacity only. */
+
+/* ------------------------------------------------------------------ tokens: the onboarding's kit + the v2 shared set */
+.k3d {
+  --ink: #15140F; --sub: #6F6D66; --faint: #A9A7A0; --on-btn: #FFFFFF;
+  --card: rgba(255, 255, 255, 0.78); --card-line: rgba(255, 255, 255, 0.9); --track: rgba(21, 20, 15, 0.1);
+  --h2: #8593B8; --yellow: #FFCC00; --orange: #FF9500; --red: #FF3B30; --blue: #007AFF; --green: #34C759; --gray: #8E8E93; --cyan: #32ADE6; --indigo: #5856D6; --purple: #AF52DE; --coral: #FF5A5F; --gold: #E09A00;
+  --ink-v: linear-gradient(180deg, #4A5480, #2F3657); --ink-h: linear-gradient(90deg, #4A5480, #2F3657);
+  --bar-hi: linear-gradient(180deg, #7C89B3, #343C63); --bar-lo: color-mix(in srgb, var(--h2) 42%, transparent);
+  --gloss-ink: linear-gradient(180deg, #5B6594 0%, #3A4270 48%, #2B3155 100%); --on-gloss: #FFFFFF;
+  --gloss-edge: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(0, 0, 0, 0.25), 0 6px 14px rgba(47, 54, 87, 0.28);
+  --bg: linear-gradient(180deg, #F6EEDF 0%, #F9F0E6 30%, #FBE9E6 60%, #FCE0E6 82%, #FFD9E4 100%);
+  --text: var(--ink); --muted: var(--sub);
+  background: var(--bg); color: var(--ink); font-family: -apple-system, "SF Pro Text", "InterV", system-ui, sans-serif;
+}
+.dark .k3d {
+  --ink: #FFFFFF; --sub: #9A9BA6; --faint: #5C5E6B; --on-btn: #111110;
+  --card: rgba(30, 31, 42, 0.72); --card-line: rgba(255, 255, 255, 0.08); --track: rgba(255, 255, 255, 0.14);
+  --h2: #8C9AC4; --yellow: #FFD60A; --orange: #FF9F0A; --red: #FF453A; --blue: #0A84FF; --green: #30D158; --cyan: #64D2FF; --indigo: #5E5CE6; --purple: #BF5AF2; --gold: #FFC72C;
+  --ink-v: linear-gradient(180deg, #E4E8F7, #B4BEDF); --ink-h: linear-gradient(90deg, #E4E8F7, #B4BEDF);
+  --bar-hi: linear-gradient(180deg, #E4E8F7, #8C9AC4);
+  --gloss-ink: linear-gradient(180deg, #FFFFFF 0%, #EEF0F7 48%, #CDD3E6 100%); --on-gloss: #15172A;
+  --gloss-edge: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 6px 16px rgba(0, 0, 0, 0.5);
+  --bg: linear-gradient(180deg, #1A1C38 0%, #121429 22%, #0B0C1A 46%, #06070F 64%, #020204 82%, #000000 100%);
+}
+.k3d::before { content: ""; position: absolute; z-index: 0; inset: 0; background: radial-gradient(120% 60% at 10% 0%, rgba(255, 255, 255, 0.55), transparent 60%); pointer-events: none; }
+.dark .k3d::before { background: radial-gradient(120% 60% at 10% 0%, rgba(130, 145, 255, 0.10), transparent 60%); }
+.k3d .navbar { background: rgba(247, 238, 226, 0.86); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: 0 0.5px 0 rgba(21, 20, 15, 0.12); }
+.dark .k3d .navbar { background: rgba(22, 24, 46, 0.86); box-shadow: 0 0.5px 0 rgba(255, 255, 255, 0.10); }
+.k3d .navbar > div { font: 650 17px/1 "InterV", sans-serif; letter-spacing: -0.3px; }
+.h3-glass { background: var(--card); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 0.5px var(--card-line), 0 8px 22px rgba(60, 50, 30, 0.07); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); }
+.dark .h3-glass { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 0 0 0.5px var(--card-line); }
+.h3-lab { font: 500 13px/16px "InterV", sans-serif; color: var(--sub); letter-spacing: -0.05px; font-variant-numeric: tabular-nums; }
+.h3-tn { font-variant-numeric: tabular-nums; }
+/* icon tiles: light = solid colour + white glyph, dark = black tile + coloured glyph (Kyson, 3x) */
+.h3-tile { flex: none; display: grid; place-items: center; color: #FFFFFF; background: var(--c); width: 34px; height: 34px; border-radius: 10px; }
+.dark .h3-tile { background: #000000; color: var(--c); }
+.h3-tile svg { width: 19px; height: 19px; }
+.h3-tile.s26 { width: 26px; height: 26px; border-radius: 8px; } .h3-tile.s26 svg { width: 15px; height: 15px; }
+.h3-app { display: block; flex: none; background-size: cover; background-position: center; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08); }
+/* the app's primary pills on these pages: glossy soft navy in light (not black), white gloss in dark */
+.k3d .btn { position: relative; overflow: hidden; height: 62px; border-radius: 31px; font: 650 18px/1 "InterV", sans-serif; letter-spacing: -0.3px; color: #FFFFFF;
+  background: linear-gradient(180deg, #4E5884 0%, #343C63 52%, #272D4B 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 12px 28px rgba(47, 54, 87, 0.28); }
+.k3d .btn::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0)); pointer-events: none; }
+.dark .k3d .btn { color: #0B0B0F; background: linear-gradient(180deg, #FFFFFF 0%, #F0F0F3 48%, #D9D9DF 100%); box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 10px 28px rgba(0, 0, 0, 0.5); }
+.k3d .btn.text { background: none; box-shadow: none; color: var(--ink); height: 50px; }
+.k3d .btn.text::before { display: none; }
+.k3d .btn.off { opacity: 0.32; box-shadow: none; }
+.k3d .foot { background: none; }
+
+/* ------------------------------------------------------------------ the tab bar (every tab page): glass pill, the picked tab a glossy navy capsule */
+.device .tabs { background: rgba(255, 255, 255, 0.84); box-shadow: inset 0 1px 0 #FFFFFF, inset 0 0 0 0.5px rgba(255, 255, 255, 0.9), 0 14px 34px rgba(60, 40, 30, 0.16), 0 1px 3px rgba(0, 0, 0, 0.05); }
+.device.dark .tabs { background: rgba(26, 27, 40, 0.86); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 0.5px rgba(255, 255, 255, 0.10), 0 14px 34px rgba(0, 0, 0, 0.6); }
+.device .tab-pill::before { background: linear-gradient(180deg, #5B6594 0%, #3A4270 48%, #2B3155 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(0, 0, 0, 0.25), 0 6px 14px rgba(47, 54, 87, 0.28); }
+.device.dark .tab-pill::before { background: linear-gradient(180deg, #FFFFFF 0%, #EEF0F7 48%, #CDD3E6 100%); box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 6px 16px rgba(0, 0, 0, 0.5); }
+.device .tab-pill::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50%; border-radius: 999px 999px 0 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)); pointer-events: none; }
+.device .tab { color: #8A8992; transition: color 0.2s; }
+.device.dark .tab { color: #8D8E9C; }
+.device .tab.on, .device .tab.hot { color: #FFFFFF; }
+.device.dark .tab.on, .device.dark .tab.hot { color: #15172A; }
+.device .tab .ic { width: 26px; height: 26px; }
+
+/* ------------------------------------------------------------------ Home */
+.h3 .hm-head { position: relative; z-index: 1; padding: 10px var(--pad) 0; }
+.h3-h1 { font: 800 42px/44px "InterV", sans-serif; letter-spacing: -1.6px; }
+.h3-h1 .m { display: block; color: var(--h2); }
+.h3-side { position: absolute; right: var(--pad); top: 14px; display: flex; align-items: center; gap: 8px; }
+.h3 .hm-streak { height: 36px; padding: 0 14px 0 12px; border-radius: 18px; display: flex; align-items: center; gap: 6px; font: 650 15px/1 "InterV", sans-serif; letter-spacing: -0.2px; white-space: nowrap; color: var(--ink); }
+.h3 .hm-streak.zero { color: var(--sub); }
+.h3 .hm-streak svg { width: 17px; height: 17px; }
+
+/* the pass: the snack time as a wallet pass, tinted by its time of day; a perforated stub at the foot */
+.h3-passw { position: relative; z-index: 1; margin: 16px var(--pad) 0; filter: drop-shadow(0 14px 22px var(--p-shadow, rgba(60, 50, 30, 0.12))) drop-shadow(0 2px 3px rgba(60, 30, 20, 0.06)); }
+.dark .h3-passw { filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.55)); }
+.h3 .h3-passw.chunk { background: none; box-shadow: none; padding: 0; border-radius: 0; }
+.h3-pass { position: relative; height: 250px; border-radius: 30px; overflow: hidden; background: var(--p-bg); color: var(--ink); --sub: rgba(21, 20, 15, 0.66);
+  -webkit-mask: radial-gradient(circle at 0 188px, transparent 10px, #000 10.5px), radial-gradient(circle at 100% 188px, transparent 10px, #000 10.5px);
+  -webkit-mask-composite: source-in; mask: radial-gradient(circle at 0 188px, transparent 10px, #000 10.5px), radial-gradient(circle at 100% 188px, transparent 10px, #000 10.5px); mask-composite: intersect; }
+.dark .h3-pass { --sub: rgba(255, 255, 255, 0.66); }
+.h3-pass::before { content: ""; position: absolute; inset: 0; border-radius: 30px; pointer-events: none; z-index: 2;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 38%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 0.5px rgba(255, 255, 255, 0.7); }
+.dark .h3-pass::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 38%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
+/* the tints (light: the time's colour, soft; dark: the navy card, the time only as a glow round its object, no brown) */
+.p-eve { --p-bg: linear-gradient(158deg, #FFF3E6 0%, #FFDDBE 52%, #FFC39C 100%); --p-shadow: rgba(232, 120, 60, 0.22); --p-ink: #A3461A; }
+.p-aft { --p-bg: linear-gradient(158deg, #FFFBEA 0%, #FFF0B8 52%, #FFE08A 100%); --p-shadow: rgba(214, 160, 20, 0.22); --p-ink: #765400; }
+.p-night { --p-bg: linear-gradient(158deg, #F1F5FF 0%, #DCE6FF 52%, #C3D4FF 100%); --p-shadow: rgba(60, 100, 220, 0.20); --p-ink: #2C4AA0; }
+.p-none { --p-bg: linear-gradient(158deg, #FFFFFF 0%, #F6F2F4 55%, #ECE7EE 100%); --p-shadow: rgba(60, 50, 80, 0.14); --p-ink: #3A4268; }
+.dark .h3-passw { --navy: linear-gradient(158deg, #24263C 0%, #1C1E31 55%, #16182A 100%); }
+.dark .p-eve { --p-bg: radial-gradient(120px 90px at 80% 42%, rgba(255, 140, 50, 0.15), transparent 70%), var(--navy); --p-ink: #FFB27A; }
+.dark .p-aft { --p-bg: radial-gradient(120px 90px at 80% 36%, rgba(255, 205, 50, 0.15), transparent 70%), var(--navy); --p-ink: #FFD95E; }
+.dark .p-night { --p-bg: radial-gradient(120px 90px at 80% 40%, rgba(110, 150, 255, 0.16), transparent 70%), linear-gradient(158deg, #19274A 0%, #141C38 55%, #0E1228 100%); --p-ink: #A9C1FF; }
+.dark .p-none { --p-bg: var(--navy); --p-ink: #C9D0EA; }
+.h3-sky { position: absolute; right: 12px; top: 50px; width: 132px; height: 96px; z-index: 1; overflow: visible; }
+.h3-in { position: relative; z-index: 3; height: 188px; padding: 18px 20px 0; }
+.h3-tt { display: flex; align-items: center; gap: 10px; height: 36px; }
+.h3-tt .n { font: 750 18px/21px "InterV", sans-serif; letter-spacing: -0.4px; white-space: nowrap; }
+.h3-tt .r { font: 550 13px/16px "InterV", sans-serif; color: var(--sub); white-space: nowrap; }
+/* Lock now / Locked: a soft glass capsule tinted to the pass, its label in the pass's deep tint (Kyson: the navy pill was ugly) */
+.h3-cap { margin-left: auto; height: 36px; padding: 0 16px; border-radius: 18px; display: flex; align-items: center; gap: 6px; font: 650 15px/1 "InterV", sans-serif; letter-spacing: -0.2px; white-space: nowrap; color: var(--p-ink);
+  background: rgba(255, 255, 255, 0.58); box-shadow: inset 0 1px 0 #FFFFFF, inset 0 0 0 0.5px rgba(255, 255, 255, 0.9), 0 4px 12px var(--p-shadow); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); transition: transform 0.12s; }
+.dark .h3-cap { background: rgba(255, 255, 255, 0.09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
+.h3-cap svg { width: 15px; height: 15px; }
+.h3-cap:active { transform: scale(0.96); }
+.h3-big { margin-top: 12px; font: 800 56px/56px "InterV", sans-serif; letter-spacing: -2.6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.h3-big.long { font-size: 46px; letter-spacing: -2px; padding-top: 6px; line-height: 50px; }
+.h3-line { margin-top: 4px; font: 550 15px/20px "InterV", sans-serif; color: var(--sub); letter-spacing: -0.2px; white-space: nowrap; }
+.h3-trk { position: relative; height: 8px; margin-top: 16px; width: 62%; border-radius: 4px; background: rgba(21, 20, 15, 0.10); overflow: hidden; }
+.dark .h3-trk { background: rgba(255, 255, 255, 0.14); }
+.h3-trk i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--ink-h); }
+.h3-perf { position: absolute; z-index: 3; left: 18px; right: 18px; top: 187px; height: 0; border-top: 1.5px dashed rgba(21, 20, 15, 0.16); }
+.dark .h3-perf { border-top-color: rgba(255, 255, 255, 0.16); }
+.h3-stub { position: relative; z-index: 3; height: 62px; padding: 0 20px; display: flex; align-items: center; gap: 8px; font: 650 15px/1 "InterV", sans-serif; letter-spacing: -0.2px; white-space: nowrap; }
+.h3-stack { display: flex; flex: none; }
+.h3-stack .h3-app { width: 30px; height: 30px; border-radius: 9px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.92), 0 3px 6px rgba(60, 30, 20, 0.14); }
+.dark .h3-stack .h3-app { box-shadow: 0 0 0 2px #1E2033, 0 3px 6px rgba(0, 0, 0, 0.4); }
+.h3-stack > * + * { margin-left: -5px; }
+.h3-stub .ins { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.h3-stub .ins span { overflow: hidden; text-overflow: ellipsis; }
+/* locked: frosted, the sky asleep */
+.h3-pass.locked .h3-sky { opacity: 0.5; }
+.h3-pass.locked::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(158deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.12)); }
+.dark .h3-pass.locked::after { background: linear-gradient(158deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)); }
+
+/* the two widgets under the pass: a number, a label, one small glossy object */
+.h3-tiles { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px var(--pad) 0; }
+.h3-wt { position: relative; overflow: hidden; padding: 14px 16px 13px; border-radius: 24px; min-width: 0; }
+.h3-wt::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0)); pointer-events: none; }
+.dark .h3-wt::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0)); }
+.h3-wt .h3-tl { position: relative; font: 600 14px/18px "InterV", sans-serif; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h3-wt .h3-tv { position: relative; margin-top: 6px; font: 800 30px/32px "InterV", sans-serif; letter-spacing: -1.2px; white-space: nowrap; }
+.h3-wt .h3-tv small { font: 600 16px/1 "InterV", sans-serif; letter-spacing: -0.3px; color: var(--sub); margin-left: 3px; }
+.h3-wt .h3-ts { position: relative; margin-top: 6px; height: 16px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
+.h3-wt .h3-obj { position: absolute; right: 14px; top: 14px; }
+.h3-coin { border-radius: 50%; display: grid; place-items: center; position: relative; overflow: hidden; flex: none; color: var(--on-gloss); background: var(--gloss-ink); box-shadow: var(--gloss-edge); width: 30px; height: 30px; }
+.h3-coin::before { content: ""; position: absolute; left: 12%; right: 12%; top: 4%; height: 44%; border-radius: 50%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0)); }
+.h3-coin svg { position: relative; width: 15px; height: 15px; }
+.h3-coin.cor { color: #FFFFFF; background: linear-gradient(180deg, #FF9A9C 0%, #FF6E72 50%, #F2555A 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 5px 12px rgba(242, 85, 90, 0.28); }
+.dark .h3-coin.cor { background: #000000; color: var(--coral); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--coral) 60%, transparent); }
+.dark .h3-coin.cor::before { display: none; }
+.h3-coin.ok { color: #FFFFFF; background: linear-gradient(180deg, #5EDB7E 0%, #34C759 50%, #27A84A 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 5px 12px rgba(39, 168, 74, 0.25); }
+.dark .h3-coin.ok { background: #000000; color: var(--green); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--green) 55%, transparent); }
+.dark .h3-coin.ok::before { display: none; }
+.h3-pips { display: flex; gap: 5px; }
+.h3-pip { width: 14px; height: 14px; border-radius: 7px; background: var(--c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.08); flex: none; }
+.dark .h3-pip { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.h3-pip.next { background: none; box-shadow: inset 0 0 0 1.5px var(--c); opacity: 0.75; }
+.h3-pip.fill { animation: h3-pip 520ms cubic-bezier(0.2, 0.9, 0.25, 1) 600ms both; }
+@keyframes h3-pip { from { transform: scale(0.3); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } to { transform: none; opacity: 1; } }
+
+/* This week: a glossy coin a day (Kyson's pick, option 1) */
+.h3-week { position: relative; z-index: 1; margin: 12px var(--pad) 0; padding: 14px 18px 14px; border-radius: 28px; }
+.h3-wh { display: flex; justify-content: space-between; align-items: baseline; }
+.h3-wh .h { font: 650 17px/22px "InterV", sans-serif; letter-spacing: -0.4px; }
+.h3-wh .tot { font: 800 24px/24px "InterV", sans-serif; letter-spacing: -0.8px; font-variant-numeric: tabular-nums; }
+.h3-wh .tot small { font: 550 14px/1 "InterV", sans-serif; color: var(--sub); letter-spacing: -0.1px; margin-left: 4px; }
+.h3-coins { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 14px; }
+.h3-coins .d { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.h3-coins .h3-coin { width: 36px; height: 36px; }
+.h3-coins .h3-coin svg { width: 17px; height: 17px; }
+.h3-coins .fut { width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--track); }
+.h3-coins .today { box-shadow: var(--gloss-edge), 0 0 0 3px var(--ring-gap, #FFF6F2), 0 0 0 5px var(--h2); }
+.h3-coins .fut.today { box-shadow: inset 0 0 0 1.5px var(--track), 0 0 0 3px var(--ring-gap, #FFF6F2), 0 0 0 5px var(--h2); }
+.dark .h3-coins .today { --ring-gap: #1C1D29; }
+.h3-coins .lt { text-align: center; font: 600 12px/14px "InterV", sans-serif; color: var(--sub); }
+.h3-coins .lt.on { color: var(--ink); font-weight: 750; }
+.h3-coins .popin { animation: h3-pop 460ms cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+@keyframes h3-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); } }
+.hm .nogrow .popin, .hm .nogrow .h3-pip.fill { animation: none; }
+
+/* ------------------------------------------------------------------ the lock flow */
+.h3-mid { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); top: var(--top); bottom: calc(var(--home) + 124px); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.h3-mt { margin-top: 26px; font: 800 34px/38px "InterV", sans-serif; letter-spacing: -1.2px; }
+.h3-ms { margin-top: 8px; font: 450 17px/23px "InterV", sans-serif; color: var(--sub); letter-spacing: -0.2px; }
+/* the shield: the app on a soft halo of its snack time's colour, a frosted lock badge */
+.h3-halo { position: relative; width: 250px; height: 250px; display: grid; place-items: center; }
+.h3-halo::before { content: ""; position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(closest-side, var(--glow, rgba(255, 150, 70, 0.30)), transparent); }
+.dark .h3-halo { --glow: rgba(255, 140, 50, 0.18); }
+.h3-halo .rg { position: absolute; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 8px 24px rgba(200, 110, 60, 0.08); background: rgba(255, 255, 255, 0.18); }
+.dark .h3-halo .rg { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); background: rgba(255, 255, 255, 0.025); }
+.h3-bigapp { position: relative; width: 108px; height: 108px; }
+.h3-bigapp .h3-app { width: 108px; height: 108px; border-radius: 27px; box-shadow: 0 16px 32px rgba(60, 30, 20, 0.24), inset 0 0 0 0.5px rgba(0, 0, 0, 0.08); }
+.dark .h3-bigapp .h3-app { box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6); }
+.h3-badge { position: absolute; right: -12px; bottom: -12px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink);
+  background: rgba(255, 255, 255, 0.82); box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 16px rgba(60, 30, 20, 0.18); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.dark .h3-badge { background: rgba(44, 46, 62, 0.9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 16px rgba(0, 0, 0, 0.5); }
+.h3-badge svg { width: 20px; height: 20px; }
+/* the wait and held off: the Home pass, used as a card in the middle of the page */
+.h3-mid .h3-passw { align-self: stretch; margin: 0; }
+.h3-mid .h3-in { text-align: left; }
+.h3-wnum { margin-top: 14px; font: 800 64px/64px "InterV", sans-serif; letter-spacing: -3px; font-variant-numeric: tabular-nums; }
+.h3-drain { position: relative; height: 10px; margin-top: 18px; border-radius: 5px; background: rgba(21, 20, 15, 0.10); overflow: hidden; }
+.dark .h3-drain { background: rgba(255, 255, 255, 0.14); }
+.h3-drain i { position: absolute; inset: 0; border-radius: 5px; background: linear-gradient(90deg, #8583F0, #4B49C8); transform-origin: 0 50%; transition: transform 1s linear; }
+.dark .h3-drain i { background: linear-gradient(90deg, #9D9BFF, #5E5CE6); }
+.h3-pass.ready .h3-drain i { background: linear-gradient(90deg, #5EDB7E, #2DB84F); }
+.dark .h3-pass.ready .h3-drain i { background: linear-gradient(90deg, #7BE495, #30D158); }
+.h3-wsub { margin-top: 10px; font: 550 15px/20px "InterV", sans-serif; color: var(--sub); letter-spacing: -0.2px; }
+.h3-hot { margin-top: 12px; font: 800 38px/42px "InterV", sans-serif; letter-spacing: -1.4px; }
+.h3-hot-s { margin-top: 6px; font: 550 15px/20px "InterV", sans-serif; color: var(--sub); letter-spacing: -0.2px; }
+.h3-ins { align-self: stretch; margin-top: 14px; height: 64px; border-radius: 32px; padding: 0 20px 0 14px; display: flex; align-items: center; gap: 14px; text-align: left; }
+.h3-ins .t { font: 650 17px/21px "InterV", sans-serif; letter-spacing: -0.3px; margin-top: 1px; }
+.h3-rise { animation: h3-rise 460ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both; }
+@keyframes h3-rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .h3-coins .popin, .h3-pip.fill, .h3-rise { animation: none; }
+  .h3-drain i { transition: none; }
+}
+
+/* app.js parts on these pages: the Lock now pop-up drops onto the pass (16 under the title, as the pass sits); toasts sit
+   above the tab bar (Home has no floating Lock now any more) */
+.scr.hm.h3, body.mobile #root > .scr.hm.h3 { --hm-gap: 16px; }
+.toast.low-fab { bottom: calc(var(--home) + 76px); }
+.lf.one .h3-mid { bottom: calc(var(--home) + 60px); }   /* one button (Done): centred on the space above it */
+
+/* small phones (320 wide): the widgets drop their object and tighten so the labels stay whole; the stub shows 3 apps, no count */
+.h3-tiles, .h3-passw { container-type: inline-size; }
+@container (max-width: 300px) {
+  .h3-wt { padding: 13px 12px 12px; }
+  .h3-wt .h3-tl { font-size: 13px; }
+  .h3-wt .h3-obj { display: none; }
+  .h3-stub .napps { display: none; }
+  .h3-stack > :nth-child(n+4) { display: none; }
+}
+/* a long Instead stays one line on the wait and held off cards */
+.h3-ins > div { min-width: 0; }
+.h3-ins .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* the Locked until pop-up (app.js lockPop, in #layer so outside .k3d): the pass's card and a glossy navy coin (white in
+   dark), the same objects as the week coins; Inter type. The lock closes inside the coin as before */
+.device .lockpop { background: linear-gradient(158deg, #FFFFFF 0%, #F8F4F5 55%, #F0EBF0 100%); box-shadow: inset 0 1px 0 #FFFFFF, inset 0 0 0 0.5px rgba(255, 255, 255, 0.9), 0 18px 40px rgba(60, 50, 80, 0.18), 0 2px 4px rgba(60, 30, 20, 0.06); }
+.device.dark .lockpop { background: linear-gradient(158deg, #24263C 0%, #1C1E31 55%, #16182A 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.6); }
+.device .lp-tile, .ios.dark .lp-tile { width: 60px; height: 60px; border-radius: 50%; overflow: hidden; color: #FFFFFF !important; background: linear-gradient(180deg, #5B6594 0%, #3A4270 48%, #2B3155 100%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(0, 0, 0, 0.25), 0 8px 18px rgba(47, 54, 87, 0.30) !important; }
+.device.dark .lp-tile, .ios.dark .lp-tile { color: #15172A !important; background: linear-gradient(180deg, #FFFFFF 0%, #EEF0F7 48%, #CDD3E6 100%) !important; box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 8px 18px rgba(0, 0, 0, 0.5) !important; }
+.device .lp-tile::before { content: ""; position: absolute; left: 12%; right: 12%; top: 4%; height: 44%; border-radius: 50%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.40), rgba(255, 255, 255, 0)); }
+.device .lp-t { font: 750 22px/28px "InterV", sans-serif; letter-spacing: -0.5px; }
+.device .lp-apps .app, .device .lp-apps > * { border-radius: 9px; }
+
+/* Open while the wait runs: a quiet filled capsule, its label readable (not a see-through navy) */
+.k3d .btn.off { opacity: 1; background: rgba(21, 20, 15, 0.07); color: rgba(21, 20, 15, 0.36); box-shadow: none; }
+.dark .k3d .btn.off { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.36); }
+.k3d .btn.off::before { display: none; }
+/* a countdown with hours ("17h 36m"): the sky object steps down a size, from its top right corner, so the digits have room */
+.h3-pass:has(.h3-big.long) .h3-sky { transform: scale(0.8); transform-origin: 100% 0; }

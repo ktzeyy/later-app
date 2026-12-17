@@ -1,0 +1,234 @@
+/* Later app: Progress, Settings and every sheet in the 3D style (r55, Dec 17; 2ND CLAUDE). From the board's
+   screens/3d/app3d-more.html v3. 3RD's home3d.css gives the tokens and the page background (.k3d), the glass (.h3-glass),
+   the widget tiles (.h3-wt), the coins (.h3-coin, .h3-coins), the icon tiles (.h3-tile) and the tab bar; this file adds
+   Progress, Settings and the sheets, prefixed m3-. Light and dark follow the phone (.device.dark).
+   Motion: transform and opacity only, none under reduced motion. */
+.m3, .m3-sheet { --navy: #4A5480; --row-line: color-mix(in srgb, var(--ink) 10%, transparent); --good: #157A37;
+  --hi-h: linear-gradient(90deg, #7C89B3, #343C63); --held: color-mix(in srgb, var(--h2) 18%, transparent);
+  --depth: 0 10px 26px rgba(70, 50, 30, 0.08), 0 1px 2px rgba(70, 50, 30, 0.05); }
+.dark .m3, .dark .m3-sheet { --navy: #A3B0D6; --good: #30D158; --hi-h: linear-gradient(90deg, #8C9AC4, #E4E8F7); --depth: 0 10px 28px rgba(0, 0, 0, 0.45); }
+.m3 .page > div { z-index: 1; }
+.m3 .page.scroll > div::before { display: none; }   /* app.css's grey Settings wash: the 3D page has its own background */
+.m3-chev { width: 18px; height: 18px; color: var(--faint); flex: none; }
+
+/* the page heads: two lines, the second in the soft navy (Home's "Today / December 16"); Progress's Edit pill on the right */
+.m3-head { position: relative; padding: 10px var(--pad) 0; }
+.m3 .pg-head { position: relative; padding: 0; display: block; }
+.m3 .pg-edit { position: absolute; right: var(--pad); top: 14px; height: 36px; padding: 0 16px; border-radius: 18px; display: grid; place-items: center;
+  font: 650 15px/1 "InterV", sans-serif !important; letter-spacing: -0.2px; color: var(--ink); background: var(--card) !important; }
+.ios .m3 .pg-edit { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 0.5px var(--card-line), 0 8px 22px rgba(60, 50, 30, 0.07) !important; }
+.ios.dark .m3 .pg-edit { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 0 0 0.5px var(--card-line) !important; }
+/* edit mode: Add, Reset and Done take the title row (app.css .pg-x / .pg-nb), in the 3D pills */
+.m3 .pg-x { top: 14px; height: 36px; border-radius: 18px; }
+.m3 .h3-h1, .m3 .pg-edit { transition: opacity 0.2s; }
+.m3.editing .h3-h1, .m3.editing .pg-edit { opacity: 0; pointer-events: none; }
+.ios .m3 .pg-add, .ios .m3 .pg-reset { background: var(--card) !important; color: var(--ink); font: 650 15px/1 "InterV", sans-serif !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 0.5px var(--card-line), 0 8px 22px rgba(60, 50, 30, 0.07) !important; }
+.ios.dark .m3 .pg-add, .ios.dark .m3 .pg-reset { background: rgba(44, 45, 60, 0.9) !important; box-shadow: inset 0 0 0 0.5px var(--card-line) !important; }
+.m3 .pg-done { overflow: hidden; color: var(--on-gloss); background: var(--gloss-ink); box-shadow: var(--gloss-edge); font: 650 15px/1 "InterV", sans-serif; }
+.m3 .pg-add svg, .m3 .pg-reset svg { width: 16px; height: 16px; }
+.m3 .navbar > .pg-nb { bottom: 4px; height: 36px; border-radius: 18px; }
+
+/* ---- Progress: the cards grid (app.js drags and reflows .pc in [data-cards]) */
+.m3-cards { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px var(--pad) 0; }
+.m3-empty { grid-column: span 2; text-align: center; margin-top: 40px; }
+.m3 .pc.full .h3-wt { min-height: 0; }
+.m3 .h3-wt .h3-obj .h3-app, .m3 .h3-wt .h3-obj .h3-tile { box-shadow: 0 4px 10px rgba(40, 30, 10, 0.12); }
+.m3-card { border-radius: 26px; padding: 15px 18px 14px; min-width: 0; }
+.m3-ch { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px; }
+.m3-ch .h { font: 700 17px/22px "InterV", sans-serif; letter-spacing: -0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.m3-ch .r { white-space: nowrap; flex: none; }
+.m3-ch b { color: var(--ink); font-weight: 650; }
+.m3-dn { color: var(--good); font-weight: 650; }
+.m3-key { display: flex; align-items: center; gap: 6px; }
+.m3-key i { width: 8px; height: 8px; border-radius: 4px; background: var(--coral); flex: none; }
+.m3-key i.ring { background: none; box-shadow: inset 0 0 0 2px var(--coral); width: 10px; height: 10px; border-radius: 5px; }
+.m3-foot { margin-top: 12px; min-height: 0; }
+.m3-none { margin-top: 10px; }
+/* the kept bar under "Snack times kept": glossy navy, like Home's pass track */
+.m3-gbar { display: block; width: 100%; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.m3-gbar i { display: block; height: 100%; border-radius: 4px; background: var(--gloss-ink); box-shadow: var(--gloss-edge); }
+/* the bars grow on the first open: their size is a transform */
+.m3-gx { transform-origin: 0 50%; transform: scaleX(var(--s, 1)); }
+.m3-gy { transform-origin: 50% 100%; }
+.m3-first:not(.m3-go) .m3-gx { transform: scaleX(0); }
+.m3-first:not(.m3-go) .m3-gy { transform: scaleY(0); }
+.m3-first .m3-gx, .m3-first .m3-gy { transition: transform 800ms cubic-bezier(0.2, 0.9, 0.25, 1) var(--dl, 100ms); }
+.m3 .nogrow .popin, .m3 .nogrow .m3-pop { animation: none; }
+.m3 .m3-pop { animation: m3-pop 520ms cubic-bezier(0.2, 0.9, 0.25, 1.2) 150ms both; }
+@keyframes m3-pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+/* bars across: lead, name, bar, count */
+.m3-hbs { display: grid; grid-template-columns: 30px minmax(0, max-content) 1fr 26px; align-items: center; gap: 12px; margin-top: 14px; }
+.m3-hbs.nolead { grid-template-columns: max-content 1fr 26px; }
+.m3-hbs .n { font: 600 15px/19px "InterV", sans-serif; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.m3-hbs .t { height: 10px; border-radius: 5px; background: var(--track); overflow: hidden; }
+.m3-hbs .t i { display: block; height: 100%; border-radius: 5px; background: var(--bar-lo); }
+.m3-hbs .t i.hi { background: var(--hi-h); }
+.m3-hbs .v { font: 700 15px/19px "InterV", sans-serif; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+.m3-t30.h3-tile { width: 30px; height: 30px; border-radius: 9px; } .m3-t30.h3-tile svg { width: 17px; height: 17px; }
+.m3-t36.h3-tile { width: 36px; height: 36px; border-radius: 10px; } .m3-t36.h3-tile svg { width: 20px; height: 20px; }
+.device:not(.dark) .m3 .h3-tile, .device:not(.dark) .m3-sheet .h3-tile { box-shadow: 0 4px 10px color-mix(in srgb, var(--c) 30%, transparent); }
+/* the coin row (3RD's .h3-coins), inside a card */
+.m3-coins { margin-top: 14px; }
+/* All time: 2 x 2, hairlines between, the streak with its flame */
+.m3-at { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; }
+.m3-at > div { padding: 11px 0 9px; min-width: 0; }
+.m3-at > div:nth-child(odd) { padding-right: 14px; box-shadow: inset -0.5px 0 0 var(--row-line); }
+.m3-at > div:nth-child(even) { padding-left: 16px; }
+.m3-at > div:nth-child(n+3) { box-shadow: inset 0 0.5px 0 var(--row-line); }
+.m3-at > div:nth-child(3) { box-shadow: inset 0 0.5px 0 var(--row-line), inset -0.5px 0 0 var(--row-line); }
+.m3-at .h3-lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m3-at .v { margin-top: 4px; display: flex; align-items: center; gap: 5px; font: 800 28px/32px "InterV", sans-serif; letter-spacing: -1.1px; color: var(--ink); white-space: nowrap; }
+.m3-at .v small { font: 700 15px/1 "InterV", sans-serif; color: var(--h2); letter-spacing: -0.3px; }
+/* the month, calm: held days a soft navy wash, a day with a miss a thin coral ring, today an ink ring */
+.m3-cal { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; margin-top: 12px; }
+.m3-cal .h { text-align: center; font: 600 12px/16px "InterV", sans-serif; color: var(--sub); }
+.m3-cal .c { display: grid; place-items: center; height: 36px; }
+.m3-cal .c span { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 600 14px/1 "InterV", sans-serif; font-variant-numeric: tabular-nums; color: var(--ink); }
+.m3-cal .held span { background: var(--held); }
+.m3-cal .miss span { box-shadow: inset 0 0 0 1.5px var(--coral); }
+.m3-cal .today span { box-shadow: inset 0 0 0 2px var(--ink); font-weight: 800; }
+.m3-cal .fut span { color: var(--faint); font-weight: 500; }
+/* tries by weekday: soft bars, the top day deep, its letter bold */
+.m3-vb { display: flex; justify-content: space-between; align-items: flex-end; height: 112px; margin-top: 14px; padding: 0 2px; }
+.m3-vb .d { width: 36px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.m3-vbar { width: 30px; border-radius: 9px 9px 4px 4px; background: var(--bar-lo); }
+.m3-vbar.hi { background: var(--bar-hi); }
+.m3-vb .lt { font: 600 12px/14px "InterV", sans-serif; color: var(--sub); } .m3-vb .lt.on { color: var(--ink); font-weight: 750; }
+.m3-vb .n { font: 700 13px/1 "InterV", sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+/* edit mode: lifted card shadow on the 3D cards */
+.ios .m3 .pc.lifted .h3-glass { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08); }
+.ios.dark .m3 .pc.lifted .h3-glass { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+
+/* ---- Settings: the membership card, glass groups, group labels over them */
+.m3-member { position: relative; margin: 18px var(--pad) 0; height: 132px; border-radius: 26px; padding: 18px; overflow: hidden; color: #2A1E05;
+  background: linear-gradient(135deg, #FFF3D6 0%, #FBE3A6 46%, #F3CC74 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 0.5px rgba(160, 110, 20, 0.25), 0 14px 30px rgba(170, 110, 20, 0.22);
+  -webkit-mask: radial-gradient(circle 9px at 0 86px, transparent 8.5px, #000 9px), radial-gradient(circle 9px at 100% 86px, transparent 8.5px, #000 9px);
+  -webkit-mask-composite: source-in; mask: radial-gradient(circle 9px at 0 86px, transparent 8.5px, #000 9px), radial-gradient(circle 9px at 100% 86px, transparent 8.5px, #000 9px); mask-composite: intersect; }
+.m3-member.nofoot { height: 80px; -webkit-mask: none; mask: none; }
+.m3-member::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.55) 44%, rgba(255, 255, 255, 0) 58%); pointer-events: none; }
+.dark .m3-member { color: #FFFFFF; background: linear-gradient(135deg, #2B2C36 0%, #17181F 55%, #0D0E13 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 199, 44, 0.35), 0 16px 34px rgba(0, 0, 0, 0.6); }
+.dark .m3-member::before { background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 220, 140, 0.12) 44%, rgba(255, 255, 255, 0) 58%); }
+.m3-member .r1 { position: relative; display: flex; align-items: center; gap: 12px; }
+.m3-member .r1 > div { flex: 1; min-width: 0; }
+.m3-member .crown { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; flex: none; color: #FFFFFF;
+  background: linear-gradient(180deg, #F5B400, #D08A00); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 14px rgba(170, 110, 0, 0.35); }
+.dark .m3-member .crown { background: #000000; color: var(--gold); box-shadow: none; }
+.m3-member .crown svg { width: 22px; height: 22px; }
+.m3-member .n { font: 800 22px/26px "InterV", sans-serif; letter-spacing: -0.7px; }
+.m3-member .s { margin-top: 2px; font: 500 13px/16px "InterV", sans-serif; opacity: 0.7; }
+.m3-member .m3-chev { color: rgba(42, 30, 5, 0.45); } .dark .m3-member .m3-chev { color: var(--faint); }
+.m3-member .perf { position: absolute; left: 12px; right: 12px; top: 86px; border-top: 1.5px dashed rgba(120, 80, 10, 0.22); }
+.dark .m3-member .perf { border-top-color: rgba(255, 199, 44, 0.22); }
+.m3-member .r2 { position: absolute; left: 18px; right: 18px; bottom: 13px; display: flex; justify-content: space-between; gap: 10px; font: 600 14px/18px "InterV", sans-serif; letter-spacing: -0.2px; white-space: nowrap; }
+.m3-member .r2 span:last-child { color: rgba(42, 30, 5, 0.62); font-weight: 500; overflow: hidden; text-overflow: ellipsis; } .dark .m3-member .r2 span:last-child { color: var(--sub); }
+.m3-grp { position: relative; margin: 24px var(--pad) 8px calc(var(--pad) + 18px); }
+.m3-sg { position: relative; margin: 0 var(--pad); border-radius: 26px; padding: 0 16px; }
+.m3-sr { display: flex; align-items: center; gap: 12px; min-height: 58px; position: relative; color: var(--ink); }
+.m3-sr + .m3-sr::before { content: ""; position: absolute; left: 42px; right: 0; top: 0; height: 0.5px; background: var(--row-line); }
+.m3-sr:not(:has(> .h3-tile, > .h3-app, > .m3-logos)) + .m3-sr::before, .m3-sr + .m3-sr:not(:has(> .h3-tile, > .h3-app, > .m3-logos))::before { left: 0; }
+.m3-sr[data-act] { cursor: pointer; }
+.m3-sr[data-act]:active { opacity: 0.7; }
+.m3-sr .t { flex: 1; min-width: 0; font: 600 16px/20px "InterV", sans-serif; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m3-sr .s { margin-top: 2px; display: flex; min-width: 0; white-space: nowrap; }
+.m3-sr .s-days { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.m3-sr .t-n { overflow: hidden; text-overflow: ellipsis; }
+.m3-sr.two { min-height: 64px; }
+.m3-sr .e { display: flex; align-items: center; gap: 4px; font: 500 16px/20px "InterV", sans-serif; color: var(--sub); white-space: nowrap; flex: none; max-width: 60%; }
+.m3-sr .e .end-v { overflow: hidden; text-overflow: ellipsis; }
+.m3-sr:has(> .e > .end-v) > .t { flex: 1 0 auto; }
+.m3-sr .e:has(> .end-v) { flex: 0 1 auto; min-width: 0; padding-left: 8px; }
+.m3-sr.danger .t { color: var(--ink); }   /* no red text: the red tile says it */
+.m3-on { display: flex; align-items: center; gap: 6px; }
+.m3-dot { width: 8px; height: 8px; border-radius: 4px; background: var(--green); } .m3-dot.off { background: var(--red); }
+.m3-logos { display: flex; flex: none; } .m3-logos .h3-app { box-shadow: 0 0 0 2px var(--ring, #FFF8F2), inset 0 0 0 0.5px rgba(0, 0, 0, 0.08); }
+.m3-logos .h3-app + .h3-app, .m3-logos .more { margin-left: -6px; } .dark .m3-logos .h3-app { --ring: #1E1F2A; }
+.m3-logos .more { height: 32px; min-width: 32px; padding: 0 8px; border-radius: 16px; display: grid; place-items: center; font: 650 13px/1 "InterV", sans-serif; color: var(--sub); background: var(--track); box-shadow: 0 0 0 2px var(--ring, #FFF8F2); }
+.dark .m3-logos .more { --ring: #1E1F2A; }
+.m3-sw { margin-left: auto; }
+.m3-ver { margin-top: 18px; text-align: center; }
+
+/* ---- sheets: float 8 in, a glossy top, big choices as glass tiles (2 x 2), a live preview where it helps */
+.scrim.m3-scrim { background: rgba(30, 18, 12, 0.3); }
+.device.dark .scrim.m3-scrim { background: rgba(0, 0, 0, 0.6); }
+.sheet.m3-sheet { left: 8px; right: 8px; bottom: 8px; max-height: calc(100% - var(--top) - 16px); border-radius: 42px; padding: 10px 0 max(22px, calc(var(--home) - 8px)); overflow: hidden; color: var(--ink);
+  background: linear-gradient(180deg, #FFFDFB 0%, #FFF6F1 100%); box-shadow: inset 0 1px 0 #FFFFFF, 0 -12px 40px rgba(60, 30, 20, 0.18); }
+.device.dark .sheet.m3-sheet { background: linear-gradient(180deg, #1D1E2A 0%, #13141C 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 -12px 40px rgba(0, 0, 0, 0.5); }
+.sheet.m3-sheet::before { display: none; }
+.m3-sheet .grab { width: 38px; height: 5px; border-radius: 3px; margin: 0 auto; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.m3-sheet .sh-head { display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 16px 24px 0; }
+.ios .m3-sheet .sh-head .h, .m3-sheet .sh-head .h { font: 800 24px/28px "InterV", sans-serif !important; letter-spacing: -0.8px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ios .m3-sheet .sh-head .done, .m3-sheet .sh-head .done { margin-left: auto; height: 36px; padding: 0 16px; border-radius: 18px; display: grid; place-items: center; flex: none; font: 650 15px/1 "InterV", sans-serif; letter-spacing: -0.2px; background: var(--track); color: var(--ink); }
+.ios .m3-sheet .sh-sub, .m3-sheet .sh-sub { padding: 6px 24px 0; font: 450 16px/21px "InterV", sans-serif; letter-spacing: -0.1px; color: var(--sub); }
+.m3-sheet .sh-body { padding-bottom: 2px; }
+.m3-ch4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 20px 0; }
+.m3-cho { position: relative; height: 68px; border-radius: 24px; padding: 18px 16px; background: color-mix(in srgb, var(--ink) 5%, transparent); cursor: pointer; }
+.m3-cho .v { font: 800 30px/32px "InterV", sans-serif; letter-spacing: -1.2px; font-variant-numeric: tabular-nums; }
+.m3-cho .v small { font: 700 16px/1 "InterV", sans-serif; color: var(--h2); letter-spacing: -0.3px; margin-left: 3px; }
+.m3-cho.on { background: var(--card); box-shadow: inset 0 0 0 2px var(--ink), var(--depth); }
+.m3-tick { position: absolute; right: 14px; top: 14px; width: 26px; height: 26px; border-radius: 13px; display: grid; place-items: center; background: var(--gloss-ink); color: var(--on-gloss); box-shadow: var(--gloss-edge); }
+.m3-tick svg { width: 14px; height: 14px; }
+.m3-sr > .m3-tick { position: static; flex: none; }
+.m3-sg.m3-in { margin: 16px 20px 0; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.m3-btnw { padding: 18px 20px 0; }
+.m3-sheet .btn { height: 58px; border-radius: 29px; }
+/* heads-up: the banner it sends, as iOS shows it */
+.m3-ban { margin: 18px 20px 0; border-radius: 24px; padding: 13px 15px; display: flex; gap: 12px; align-items: center; background: var(--card); box-shadow: inset 0 0 0 0.5px var(--card-line), var(--depth); transition: opacity 0.2s; }
+.m3-ban.off { opacity: 0.45; }
+.m3-ban .mk { width: 38px; height: 38px; border-radius: 10px; background: #16150F; color: #FFFFFF; display: grid; place-items: center; flex: none; }
+.dark .m3-ban .mk { background: #000000; color: var(--orange); }
+.m3-ban .mk svg { width: 22px; height: 22px; }
+.m3-ban .bt { display: flex; align-items: baseline; font: 650 15px/20px "InterV", sans-serif; letter-spacing: -0.2px; }
+.m3-ban .bt span { margin-left: auto; font: 450 13px/1 "InterV", sans-serif; color: var(--sub); }
+.m3-ban .bb { font: 450 15px/20px "InterV", sans-serif; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* appearance: three small phones (built from UI), the picked one ringed */
+.m3-thm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 20px 4px; }
+.m3-thm .o { display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; }
+.m3-mini { position: relative; width: 84px; height: 160px; border-radius: 20px; padding: 4px; background: linear-gradient(150deg, #9A9CA3, #E4E5E8 18%, #A9ABB2 40%, #74767E 70%, #CDCED3); box-shadow: 0 10px 22px rgba(60, 40, 30, 0.18); }
+.dark .m3-mini { background: linear-gradient(150deg, #3E4047, #73767E 15%, #2C2E33 36%, #17181C 68%, #4C4E55); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5); }
+.m3-mini .s { position: absolute; inset: 4px; border-radius: 16px; overflow: hidden; padding: 18px 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.m3-mini .s.l { background: linear-gradient(180deg, #F6EEDF, #FFD9E4); } .m3-mini .s.d { background: linear-gradient(180deg, #1A1C38, #000000); }
+.m3-mini .s.a { background: linear-gradient(90deg, #F6EEDF 0 50%, #10111F 50% 100%); }
+.m3-mini .s i { display: block; height: 10px; border-radius: 4px; }
+.m3-mini .s .k { width: 70%; height: 12px; } .m3-mini .s.l i, .m3-mini .s.a i:nth-child(odd) { background: rgba(21, 20, 15, 0.16); } .m3-mini .s.d i, .m3-mini .s.a i:nth-child(even) { background: rgba(255, 255, 255, 0.22); }
+.m3-mini .s .c { height: 34px; border-radius: 8px; }
+.m3-mini .isl { position: absolute; left: 50%; top: 9px; width: 26px; height: 7px; margin-left: -13px; border-radius: 4px; background: #000; z-index: 2; }
+.m3-thm .o.on .m3-mini { box-shadow: 0 0 0 3px var(--bgc, #FFF8F2), 0 0 0 5px var(--ink), 0 10px 22px rgba(60, 40, 30, 0.18); }
+.dark .m3-thm .o.on .m3-mini { --bgc: #181922; }
+.m3-thm .t { font: 650 15px/19px "InterV", sans-serif; letter-spacing: -0.2px; }
+/* Screen Time: Later + Screen Time, joined (the onboarding's pair) */
+.m3-pair { margin-top: 22px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.m3-pair .appic { width: 68px; height: 68px; border-radius: 17px; display: grid; place-items: center; flex: none; box-shadow: 0 10px 24px rgba(40, 30, 10, 0.16); }
+.dark .m3-pair .appic { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); }
+.m3-pair .appic svg { width: 34px; height: 34px; }
+.m3-pair .later { background: #16150F; color: #FFFFFF; } .dark .m3-pair .later { background: #000000; color: var(--orange); }
+.m3-pair .st { background: linear-gradient(180deg, #A35CFF 0%, #6A2FE0 100%); color: #FFFFFF; } .dark .m3-pair .st { background: #000000; color: #B57BFF; }
+.m3-pair .joint { display: flex; align-items: center; gap: 6px; color: var(--faint); }
+.m3-pair .joint i { width: 6px; height: 6px; border-radius: 3px; background: currentColor; opacity: 0.6; }
+.m3-pair .joint span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--green); background: color-mix(in srgb, var(--green) 16%, transparent); }
+.m3-pair .joint.off span { color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
+.m3-pair .joint svg { width: 17px; height: 17px; }
+.m3-shmem .m3-member { margin: 18px 20px 0; }
+
+/* small phones: nothing cut ("…" never shows), like app.css's own small-phone rules */
+@media (max-width: 374px) {
+  .m3-sr .t, .m3-sr .e { font-size: 15px; letter-spacing: -0.24px; }
+  .m3-member .r2 { font-size: 13px; letter-spacing: -0.2px; }
+}
+@media (max-width: 359px) {
+  .m3-sr .e { font-size: 0; gap: 0; }   /* the values go, the chevrons and the On / Off dot stay */
+  .m3-sr .e .end-v { display: none; }
+  .m3-member .r2 span:last-child { display: none; }   /* "Member since" goes; the renewal stays */
+  .m3-cards .pc { grid-column: span 2; }   /* tiles one a row: their labels stay whole */
+  .m3-card { padding-left: 14px; padding-right: 14px; }
+  .m3-at .h3-lab { font-size: 12px; letter-spacing: -0.2px; }
+  .m3-hbs { gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3 .m3-pop, .m3 .popin { animation: none; }
+  .m3-first .m3-gx, .m3-first .m3-gy { transition: none; }
+  .m3 .h3-h1, .m3 .pg-edit, .m3-ban { transition: none; }
+}

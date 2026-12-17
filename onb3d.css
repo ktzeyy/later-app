@@ -1,0 +1,617 @@
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/BarlowCondensed-700.woff2") format("woff2"); }
+/* Later app: the 3D style onboarding and paywall (r52, Dec 16; 2ND CLAUDE). Ported 1:1 from the board's sketches
+   (screens/3d/index.html, onb2.html, paywall.html, paywall2.html, kit2.css; design A, board v 1797399560-080f).
+   Every page is the board's own 390 x 844 layout (.o-cv), scaled to the phone by --o3k (app.js applySize), so it matches
+   the board exactly in the laptop frame and fills an iPhone. Everything is scoped to .o3d (the page) or prefixed o-, so
+   Home, Progress and Settings don't change. Light and dark follow the phone (.device.dark). Motion: transform and opacity. */
+
+/* ------------------------------------------------------------------ the page and its tokens */
+.o3d {
+  --ink: #15140F; --sub: #6F6D66; --faint: #A9A7A0; --dot: #CFCDC6; --on-btn: #FFFFFF;
+  --card: rgba(255, 255, 255, 0.78); --card-line: rgba(255, 255, 255, 0.9); --track: rgba(21, 20, 15, 0.1);
+  --accent: #E8457F; --ios-blue: #007AFF; --h2: #8593B8;
+  --yellow: #FFCC00; --orange: #FF9500; --red: #FF3B30; --blue: #007AFF; --green: #34C759; --gray: #8E8E93; --cyan: #32ADE6; --indigo: #5856D6; --purple: #AF52DE;
+  --gold: #E09A00; --bellred: #FF3B30; --pink: #E8457F;
+  --bg: linear-gradient(180deg, #F6EEDF 0%, #F9F0E6 30%, #FBE9E6 60%, #FCE0E6 82%, #FFD9E4 100%);
+  background: var(--bg); color: var(--ink); font-family: -apple-system, "SF Pro Text", "InterV", system-ui, sans-serif; letter-spacing: 0; font-variant-numeric: normal;
+}
+.dark .o3d {
+  --ink: #FFFFFF; --sub: #9A9BA6; --faint: #5C5E6B; --dot: #383A44; --on-btn: #111110;
+  --card: rgba(30, 31, 42, 0.72); --card-line: rgba(255, 255, 255, 0.08); --track: rgba(255, 255, 255, 0.14);
+  --accent: #6C7BFF; --ios-blue: #0A84FF; --h2: #8C9AC4;
+  --yellow: #FFD60A; --orange: #FF9F0A; --red: #FF453A; --blue: #0A84FF; --green: #30D158; --cyan: #64D2FF; --indigo: #5E5CE6; --purple: #BF5AF2;
+  --gold: #FFC72C; --bellred: #FF453A; --pink: #FF6B9D;
+  --bg: linear-gradient(180deg, #1A1C38 0%, #121429 22%, #0B0C1A 46%, #06070F 64%, #020204 82%, #000000 100%);
+}
+.o3d.o-save:not(.o-photo) { --bg: linear-gradient(180deg, #FFC9DA 0%, #FFB3CC 55%, #FF9EBE 100%); --sub: #5E3442; }
+.dark .o3d.o-save { --bg: linear-gradient(180deg, #1A1C38 0%, #121429 22%, #0B0C1A 46%, #06070F 64%, #020204 82%, #000000 100%); --sub: #9A9BA6; }
+/* a soft light from the top left */
+.o3d::before { content: ""; position: absolute; z-index: 0; inset: 0; background: radial-gradient(120% 60% at 10% 0%, rgba(255, 255, 255, 0.55), transparent 60%); pointer-events: none; }
+.dark .o3d::before { background: radial-gradient(120% 60% at 10% 0%, rgba(130, 145, 255, 0.10), transparent 60%); }
+.o3d.o-save::before { display: none; }
+/* the board's 390 x 844 page; on a phone it fills the width and its height follows the screen (app.js applySize, r58) */
+.o3d > .o-cv { position: absolute; z-index: 1; left: 50%; top: var(--o3y, 0px); width: 390px; height: var(--o3h, 844px); margin-left: -195px; transform: scale(var(--o3k, 1)); transform-origin: 50% 0; }
+.o3d h1 { margin: 0; }
+
+/* ------------------------------------------------------------------ shared parts (kit2 + index.html) */
+.o-top { position: absolute; top: 54px; left: 0; right: 0; height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 24px; z-index: 2; }
+.o3d .back, .o3d .o-close { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 0.5px var(--card-line); display: grid; place-items: center; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: var(--ink); }
+.o3d .back .ic, .o3d .back svg { width: 22px; height: 22px; }
+.o3d .o-close .ic, .o3d .o-close svg { width: 20px; height: 20px; }
+.o-del { margin-left: auto; font: 600 16px/1 "InterV", sans-serif; letter-spacing: -0.2px; color: var(--ink); padding: 14px 0 14px 14px; }
+/* after setup, Delete on Edit is a round trash button in the glass (r55): a delete, so the glyph is red */
+.o3d .o-del.o-rnd { width: 44px; height: 44px; padding: 0; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--red); background: var(--card); box-shadow: inset 0 0 0 0.5px var(--card-line); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.o3d .o-del.o-rnd svg { width: 21px; height: 21px; }
+/* segmented progress: 7 pills, lit = ceil(pct x 7 / 100); a newly lit one fills from the left (transform) */
+.o-seg { flex: 1; display: flex; gap: 6px; }
+.o-seg i { position: relative; flex: 1; height: 5px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.o-seg i::after { content: ""; position: absolute; inset: 0; border-radius: 3px; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.36s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.o-seg i.on::after { transform: none; }
+.o-seg i.on.now::after { transition: none; }
+/* two-tone headings, left-aligned: line 1 bright, line 2 muted blue-grey */
+.o-head { text-align: left; flex: none; }
+.o-h1 { font: 800 42px/44px "InterV", sans-serif; letter-spacing: -1.6px; text-wrap: balance; }
+.o-h1 .o-m { display: block; color: var(--h2); }
+.o-h1.o-hbig { font-size: 48px; line-height: 50px; letter-spacing: -1.9px; }   /* no subline: a bigger heading (Dec 17) */
+.o-subl { margin-top: 10px; font: 450 17px/23px "InterV", sans-serif; letter-spacing: -0.2px; color: var(--sub); text-wrap: pretty; }
+.o-foot { position: absolute; left: 24px; right: 24px; bottom: 46px; display: flex; flex-direction: column; align-items: center; z-index: 2; }
+/* the glossy primary pill (light: ink, dark: white) and the second pill (light: white, dark: graphite) */
+.o3d .btn { position: relative; overflow: hidden; align-self: stretch; flex: none; height: 62px; border-radius: 31px; margin: 0; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font: 650 18px/1 "InterV", sans-serif; letter-spacing: -0.3px;
+  background: linear-gradient(180deg, #3A3A42 0%, #1A1A20 52%, #0B0B0F 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.4), 0 12px 28px rgba(22, 21, 15, 0.24); transition: transform 0.12s, opacity 0.2s; }
+.o3d .btn::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0)); pointer-events: none; }
+.dark .o3d .btn { color: #0B0B0F; background: linear-gradient(180deg, #FFFFFF 0%, #F0F0F3 48%, #D9D9DF 100%); box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 10px 28px rgba(0, 0, 0, 0.5); }
+.dark .o3d .btn::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0)); }
+.o3d .btn.o-sec { color: var(--ink); background: rgba(255, 255, 255, 0.78); box-shadow: inset 0 1px 0 #FFFFFF, inset 0 0 0 0.5px rgba(21, 20, 15, 0.08), 0 6px 18px rgba(60, 50, 30, 0.06); }
+.dark .o3d .btn.o-sec { color: #FFFFFF; background: #222228; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 0.5px rgba(255, 255, 255, 0.06); }
+.o3d .btn.o-sec::before, .o3d .btn.o-text::before { display: none; }
+.o3d .btn.o-text { background: none; box-shadow: none; color: var(--ink); height: 50px; }
+.o3d .btn.off { opacity: 0.32; box-shadow: none; pointer-events: none; }
+.o3d .btn svg, .o3d .btn .ic { width: 20px; height: 20px; }
+.o3d .btn:active { transform: scale(0.98); }
+/* glass pieces */
+.o-glass { background: var(--card); box-shadow: inset 0 0 0 0.5px var(--card-line), 0 6px 18px rgba(60, 50, 30, 0.06); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); }
+.dark .o3d .o-glass { box-shadow: inset 0 0 0 0.5px var(--card-line); }
+.o3d .o-ring { box-shadow: inset 0 0 0 2px var(--ink), 0 6px 18px rgba(60, 50, 30, 0.06); }
+.dark .o3d .o-ring { box-shadow: inset 0 0 0 2px var(--ink); }
+/* the picked option and the picked end (From / To) get the ink ring */
+.o3d .o-opt.on, .o3d .o-end.on { box-shadow: inset 0 0 0 2px var(--ink), 0 6px 18px rgba(60, 50, 30, 0.06); }
+.dark .o3d .o-opt.on, .dark .o3d .o-end.on { box-shadow: inset 0 0 0 2px var(--ink); }
+.o3d .tick { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 25%, transparent); display: grid; place-items: center; flex: none; background: none; color: var(--on-btn); }
+.o3d .on .tick { background: var(--ink); box-shadow: none; }
+.o3d .tick .ic, .o3d .tick svg { width: 14px; height: 14px; }
+.o3d .o-hide-off:not(.on) .tick > * { opacity: 0; }
+.o-chev { margin-left: auto; color: var(--faint); flex: none; width: 18px; height: 18px; }
+/* icon tiles: light = a solid tile of the colour, white glyph; dark = pure black, no rim, the coloured glyph */
+.o-tile { width: 44px; height: 44px; border-radius: 13px; flex: none; display: grid; place-items: center; color: #FFFFFF; background: var(--c); }
+.dark .o3d .o-tile { background: #000000; color: var(--c); }
+.o-tile svg, .o-tile .ic { width: 22px; height: 22px; }
+.o3d .o-tile.o-ink { --c: var(--gray); }   /* Type your own: grey, as on the board */
+.o-tl { width: 40px; height: 40px; flex: none; border-radius: 11px; display: grid; place-items: center; color: #FFFFFF; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 88%, #fff), var(--c)); }
+.o-tl svg, .o-tl .ic { width: 22px; height: 22px; }
+.dark .o3d .o-tl { background: #000000; color: var(--c); box-shadow: none; }
+.o3d .o-app { display: inline-block; flex: none; background-size: cover; background-position: center; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08); }
+.o3d .ic { display: block; }
+
+/* ------------------------------------------------------------------ launch screen: the wordmark lands, then fades into the page */
+.o-splash { position: absolute; z-index: 70; inset: 0; display: grid; place-items: center; pointer-events: none; background: linear-gradient(180deg, #F6EEDF 0%, #F9F0E6 30%, #FBE9E6 60%, #FCE0E6 82%, #FFD9E4 100%); animation: o-splash-out 300ms ease 1400ms forwards; }
+.dark .o-splash { background: linear-gradient(180deg, #1A1C38 0%, #121429 22%, #0B0C1A 46%, #06070F 64%, #020204 82%, #000000 100%); }
+.o-splash .o-wm-pos { transform: translateX(-2px); }
+.o-splash .o-wm { font: 800 56px/1 "InterV", sans-serif; letter-spacing: -2px; color: #15140F; white-space: nowrap; animation: o-wm-in 650ms cubic-bezier(0.2, 0.9, 0.25, 1) 300ms both; }
+.dark .o-splash .o-wm { color: #FFFFFF; }
+@keyframes o-wm-in { 0% { opacity: 0; transform: scale(0.86); } 25% { opacity: 1; } 60% { transform: scale(1.04); animation-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes o-splash-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .o-splash .o-wm { animation: o-fade-in 300ms ease 300ms both; } }
+@keyframes o-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ------------------------------------------------------------------ O1 Welcome (index.html welcome-a) */
+.o-shadow { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 110, 40, 0.22), transparent); filter: blur(4px); }
+.dark .o3d .o-shadow { background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), transparent); }
+.o-fl { position: absolute; animation: o-fl 5s ease-in-out infinite; }
+.o-fl img { display: block; filter: drop-shadow(0 10px 14px rgba(80, 50, 20, 0.16)); }
+.dark .o3d .o-fl img { filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.5)); }
+.o-fl-sh { animation: o-fl-sh 5s ease-in-out infinite; }
+@keyframes o-fl { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(6px); } }
+@keyframes o-fl-sh { 0%, 100% { transform: scale(0.86); opacity: 0.7; } 50% { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .o-fl, .o-fl-sh { animation: none; } }
+.o-w-low { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 24px 34px; display: flex; flex-direction: column; align-items: stretch; text-align: left; }
+.o-w-low .o-h1 .o-m { text-wrap: wrap; }
+/* Welcome: a bigger headline and no subline (Kyson, Dec 17, r60) */
+.o-w-low .o-h1 { font-size: 50px; line-height: 50px; letter-spacing: -2px; }
+.o-w-low .btn { margin-top: 32px; }
+.o-w-low .btn.o-sec { margin-top: 10px; }
+.o-chip { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 8px; border-radius: 20px; white-space: nowrap;
+  background: rgba(14, 15, 24, 0.74); color: #FFFFFF; font: 650 15px/1 "InterV", sans-serif; letter-spacing: -0.2px;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 10px 26px rgba(0, 0, 0, 0.22); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+.o-chip i { width: 26px; height: 26px; border-radius: 13px; display: grid; place-items: center; background: #000000; color: #FFFFFF; }
+.o-chip svg { width: 14px; height: 14px; }
+
+/* ------------------------------------------------------------------ O2-O6 (index.html): how1-3, science, times */
+.o-pg { position: absolute; top: 110px; left: 0; right: 0; bottom: 108px; display: flex; flex-direction: column; }
+.o-pg .o-head { margin: 20px 24px 0; }
+.o-pg .o-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 26px 0 50px; }
+.o-card3 { margin: 0 24px; border-radius: 30px; background: var(--card); box-shadow: inset 0 0 0 0.5px var(--card-line), 0 6px 18px rgba(60, 50, 30, 0.06); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); }
+.dark .o3d .o-card3 { box-shadow: inset 0 0 0 0.5px var(--card-line); }
+.o-c-h { font: 650 17px/22px "InterV", sans-serif; letter-spacing: -0.4px; }
+.o-lab { font: 500 12px/16px "InterV", sans-serif; color: var(--sub); font-variant-numeric: tabular-nums; }
+.o-daybar { position: relative; height: 12px; margin-top: 14px; border-radius: 6px; background: var(--track); }
+.o-daybar i { position: absolute; top: 0; height: 12px; border-radius: 6px; background: var(--c); }
+.o-dayl { position: relative; height: 16px; margin-top: 8px; }
+.o-dayl span { position: absolute; top: 0; }
+.o-row3 { display: flex; align-items: center; gap: 14px; height: 68px; padding: 0 20px 0 16px; }
+.o-row3 + .o-row3 { box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--ink) 12%, transparent); }
+.o-row3 .o-n { font: 600 17px/22px "InterV", sans-serif; letter-spacing: -0.4px; }
+.o-row3 .o-v { margin-left: auto; font: 450 16px/20px "InterV", sans-serif; color: var(--sub); letter-spacing: -0.2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* O3 apps lock: real icons fade with a lock before the name; the time card's knob drags (app.js mountTime) */
+.o-grid6 { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 16px; padding: 20px 8px 18px; }
+.o3d .o-lk { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.o-lk .o-appi { width: 60px; height: 60px; border-radius: 14px; background-size: cover; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 4px 10px rgba(0, 0, 0, 0.08); transition: opacity 0.25s; }
+.o-lk.locked .o-appi { opacity: 0.38; }
+.o-lk .o-nm { display: flex; align-items: center; gap: 3px; font: 500 12px/16px "InterV", sans-serif; color: var(--sub); white-space: nowrap; }
+.o-lk .o-nm svg { width: 11px; height: 11px; }
+.o-lk:not(.locked) .o-nm svg { display: none; }
+.o-tcard { padding: 18px 20px 16px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.o-ttop { display: flex; align-items: center; justify-content: space-between; height: 44px; }
+.o-tbig { font: 800 34px/40px "InterV", sans-serif; letter-spacing: -1.4px; font-variant-numeric: tabular-nums; }
+.o-pill3 { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px 0 12px; border-radius: 17px; background: var(--ink); color: var(--on-btn); font: 650 14px/1 "InterV", sans-serif; }
+.o-pill3 svg { width: 15px; height: 15px; }
+.o-state { position: relative; width: 110px; height: 34px; }
+.o-state > span { position: absolute; right: 0; top: 0; transition: opacity 0.25s, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.o-state .o-st-open { background: var(--track); color: var(--sub); }
+.o-state .o-st-lock { opacity: 0; transform: scale(0.9); }
+.o-tcard.on .o-st-open { opacity: 0; transform: scale(0.9); }
+.o-tcard.on .o-st-lock { opacity: 1; transform: none; }
+.o3d .o-trk { position: relative; height: 6px; margin: 18px 14px 0; }
+.o-trk .o-clip { position: absolute; inset: 0; border-radius: 3px; overflow: hidden; background: var(--track); }
+.o-trk .o-fill { position: absolute; inset: 0; background: var(--ink); }
+.o-trk .o-rail { position: absolute; inset: 0 14px; pointer-events: none; }
+.o-knob { position: absolute; left: 0; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 3px 8px rgba(0, 0, 0, 0.2); transition: transform 0.15s; }
+.o-knob.held { transform: scale(1.08); }
+.o-trk.o-wide { margin: 18px 0 0; }
+.o-tl3 { position: relative; height: 16px; margin: 12px 14px 0; }
+.o-tl3 span { position: absolute; top: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+.o-tl3 span:first-child { transform: none; }
+.o-tl3 span:last-child { transform: translateX(-100%); }
+.o-tl3 b { color: var(--ink); font-weight: 650; display: flex; align-items: center; gap: 3px; }
+.o-tl3 svg { width: 11px; height: 11px; }
+/* O4 the wait: a glossy phone with DoorDash locked on it, then the three steps (they tick off in turn) */
+.o-phw { position: relative; height: 286px; flex: none; -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent); mask-image: linear-gradient(180deg, #000 80%, transparent); }
+.o-phone3 { position: absolute; left: 50%; top: 6px; width: 232px; height: 360px; margin-left: -116px; border-radius: 46px; padding: 8px;
+  background: linear-gradient(140deg, #5A5B63 0%, #23242A 22%, #0D0D10 55%, #2C2D33 82%, #6A6B73 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 26px 50px rgba(40, 30, 20, 0.28); }
+.dark .o3d .o-phone3 { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 26px 60px rgba(0, 0, 0, 0.7); }
+.o-phone3::before { content: ""; position: absolute; right: -2px; top: 92px; width: 3px; height: 56px; border-radius: 2px; background: #3A3B42; }
+.o-phone3::after { content: ""; position: absolute; left: -2px; top: 78px; width: 3px; height: 30px; border-radius: 2px; background: #3A3B42; }
+.o-scr3 { position: relative; height: 100%; border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-top: 60px; background: linear-gradient(180deg, #17182B 0%, #0A0B14 60%, #050508 100%); color: #FFFFFF; }
+.o-scr3::after { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, rgba(255, 255, 255, 0.10) 0 26%, transparent 26.2%); pointer-events: none; }
+.o-isl3 { position: absolute; top: 11px; left: 50%; width: 76px; height: 22px; margin-left: -38px; border-radius: 11px; background: #000000; }
+.o-dd { position: relative; width: 62px; height: 62px; border-radius: 15px; background-size: cover; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); }
+.o-dd b { position: absolute; right: -7px; bottom: -7px; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; color: #111111; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
+.o-dd b svg { position: absolute; width: 13px; height: 13px; transition: opacity 0.3s; }
+.o-dd b .o-un { opacity: 0; }
+.o-d3[data-step="4"] .o-dd b .o-lo { opacity: 0; }
+.o-d3[data-step="4"] .o-dd b .o-un { opacity: 1; }
+.o-big { margin-top: 16px; font: 800 40px/44px "InterV", sans-serif; letter-spacing: -1.4px; font-variant-numeric: tabular-nums; }
+.o-cap { margin-top: 4px; font: 500 13px/17px "InterV", sans-serif; color: #9A9BA6; }
+.o-steps { display: flex; padding: 14px 6px 12px; }
+.o-steps > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; position: relative; }
+.o-steps > div + div { box-shadow: inset 0.5px 0 0 color-mix(in srgb, var(--ink) 12%, transparent); }
+.o-steps .o-n { font: 600 13px/16px "InterV", sans-serif; letter-spacing: -0.2px; }
+.o-steps .o-appi { width: 40px; height: 40px; flex: none; border-radius: 10px; background-size: cover; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 3px 6px rgba(0, 0, 0, 0.1); }
+.o-done { position: absolute; top: -4px; left: calc(50% + 12px); width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: var(--on-btn); display: grid; place-items: center; opacity: 0; transform: scale(0.6); transition: opacity 0.25s, transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.2); }
+.o-done svg { width: 11px; height: 11px; }
+.o-d3:is([data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"]) .o-steps > div:nth-child(1) .o-done,
+.o-d3:is([data-step="3"], [data-step="4"]) .o-steps > div:nth-child(2) .o-done,
+.o-d3[data-step="4"] .o-steps > div:nth-child(3) .o-done { opacity: 1; transform: none; }
+.o-d3[data-step="5"] .o-done { opacity: 0; transition: opacity 0.45s; }
+/* O5 the science */
+.o-scard { padding: 18px 20px 16px; }
+.o-sval { margin-top: 2px; font: 800 52px/56px "InterV", sans-serif; letter-spacing: -2.4px; }
+.o-sval span { margin-left: 6px; font: 650 22px/1 "InterV", sans-serif; letter-spacing: -0.6px; color: var(--sub); }
+.o-chart { position: relative; height: 180px; margin-top: 18px; margin-right: 34px; }
+.o-chart .o-g { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--ink) 14%, transparent); }
+.o-chart .o-g span { position: absolute; right: -34px; width: 30px; text-align: right; top: -8px; }
+.o-chart .o-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 10px; }
+.o-chart .o-bars i { flex: 1; border-radius: 9px 9px 4px 4px; background: color-mix(in srgb, var(--h2) 42%, transparent); transform-origin: 50% 100%; }
+.o-chart .o-bars i.o-last { background: linear-gradient(180deg, #7C89B3, #343C63); }   /* Wk 6: the bars' family, deeper (Kyson, Dec 16) */
+.dark .o3d .o-chart .o-bars i.o-last { background: linear-gradient(180deg, #E4E8F7, #8C9AC4); }
+.o3d.in-r .o-chart .o-bars i, .o3d.in-fade .o-chart .o-bars i { animation: o-grow-y 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes o-grow-y { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .o3d .o-chart .o-bars i { animation: none !important; } }
+.o-sx { display: flex; gap: 10px; margin: 8px 34px 0 0; }
+.o-sx span { flex: 1; text-align: center; white-space: nowrap; }
+.o-sx span.on { color: var(--ink); font-weight: 650; }
+.o-src { margin-top: 14px; text-align: center; }
+/* O6 when you order: pill rows (84px), Custom last */
+.o-iopts { margin: 0 24px; display: flex; flex-direction: column; gap: 12px; }
+.o-iopt { height: 84px; flex: none; border-radius: 42px; background: var(--card); box-shadow: inset 0 0 0 0.5px var(--card-line), 0 6px 18px rgba(60, 50, 30, 0.06); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
+  display: flex; align-items: center; gap: 14px; padding: 0 22px 0 19px; }
+.dark .o3d .o-iopt { box-shadow: inset 0 0 0 0.5px var(--card-line); }
+.o3d .o-iopt.on { box-shadow: inset 0 0 0 2px var(--ink), 0 6px 18px rgba(60, 50, 30, 0.06); }
+.dark .o3d .o-iopt.on { box-shadow: inset 0 0 0 2px var(--ink); }
+.o-iopt .o-tl { width: 46px; height: 46px; border-radius: 13px; }
+.o-iopt .o-tl svg, .o-iopt .o-tl .ic { width: 25px; height: 25px; }
+.o-iopt .o-t, .o-opt .o-t { font: 650 18px/22px "InterV", sans-serif; letter-spacing: -0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.o-iopt .o-s { margin-top: 2px; font: 450 15px/19px "InterV", sans-serif; color: var(--sub); letter-spacing: -0.1px; white-space: nowrap; }
+.o-scroll { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }   /* pan-y: a sideways finger reaches the swipe back */
+.o-scroll::-webkit-scrollbar { display: none; }
+.o-pg .o-body.o-scroll { justify-content: flex-start; }
+.o-pg .o-body.o-scroll > :first-child { margin-top: auto; }
+.o-pg .o-body.o-scroll > :last-child { margin-bottom: auto; }
+
+/* ------------------------------------------------------------------ O8-O13 + Save (onb2.html, kit2.css) */
+.o-col { position: absolute; top: 130px; left: 24px; right: 24px; bottom: 140px; display: flex; flex-direction: column; }
+.o-col.o-scroll > * { flex: none; }
+.o-opts { display: flex; flex-direction: column; gap: 12px; }
+.o-opt { height: 72px; border-radius: 36px; display: flex; align-items: center; gap: 14px; padding: 0 22px 0 14px; flex: none; }
+.o-opt .o-pht { flex: 1; min-width: 0; font: 450 18px/22px "InterV", sans-serif; color: var(--ink); letter-spacing: -0.3px; }
+.o-opt .o-pht::placeholder { color: var(--faint); }
+/* O8 edit: From / To, the wheel (app.js mountWheel, 40px rows), Days with its 7 days, the note */
+.o-ends { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: none; }
+.o-end { height: 78px; border-radius: 26px; padding: 0 20px; display: flex; flex-direction: column; justify-content: center; }
+.o-end .o-l { font: 500 14px/18px "InterV", sans-serif; color: var(--sub); }
+.o-end .o-v { margin-top: 2px; font: 700 26px/30px "InterV", sans-serif; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.o3d .o-wheel { position: relative; margin-top: 16px; height: 200px; border-radius: 28px; flex: none; overflow: hidden; }
+.o-wheel .o-band { position: absolute; left: 10px; right: 10px; top: 80px; height: 40px; border-radius: 20px; background: var(--track); }
+.o3d .o-wheel .cols { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; padding: 0 30px; }
+.o3d .o-wheel .wcol { width: auto; height: 200px; contain: strict; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y; }
+.o3d .o-wheel .wcol::-webkit-scrollbar { display: none; }
+.o3d .o-wheel .wcol .pad { height: 80px; }
+.o3d .o-wheel .wcol .it { height: 40px; display: grid; place-items: center; scroll-snap-align: center; font: 500 22px/1 "InterV", sans-serif; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; opacity: 0.22; }
+.o3d .o-wheel .wcol .it.d1 { opacity: 0.5; }
+.o3d .o-wheel .wcol .it.d0 { opacity: 1; font-size: 22px; font-weight: 500; }
+.o-days { margin-top: 16px; border-radius: 28px; padding: 14px 18px 16px 18px; flex: none; }
+.o-days .o-dtop { display: flex; align-items: center; }
+.o-days .o-l { font: 600 17px/22px "InterV", sans-serif; letter-spacing: -0.3px; }
+.o-days .o-v { margin-left: auto; display: flex; align-items: center; gap: 4px; font: 500 16px/1 "InterV", sans-serif; color: var(--sub); }
+.o-days .o-v svg, .o-days .o-v .ic { width: 18px; height: 18px; color: var(--faint); }
+.o-chips { margin-top: 12px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.o-chips i { height: 34px; border-radius: 17px; display: grid; place-items: center; font: 650 14px/1 "InterV", sans-serif; font-style: normal; background: var(--track); color: var(--sub); }
+.o-chips i.on { background: var(--ink); color: var(--on-btn); }
+.o-note { margin-top: 16px; text-align: center; font: 450 15px/19px "InterV", sans-serif; color: var(--sub); flex: none; }
+/* O9 Instead + O11 Apps */
+.o-body2 { margin-top: 26px; }
+.o3d .o-search { height: 52px; border-radius: 26px; display: flex; align-items: center; gap: 10px; padding: 0 20px; flex: none; margin-top: 22px; font: 450 17px/1 "InterV", sans-serif; color: var(--ink); }
+.o-search input { flex: 1; min-width: 0; font: 450 17px/1 "InterV", sans-serif; color: var(--ink); }
+.o-search input::placeholder { color: var(--faint); }
+.o-search svg, .o-search .ic { width: 19px; height: 19px; color: var(--sub); flex: none; }
+.o-list { margin-top: 14px; flex: 1; min-height: 0; position: relative; -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent); mask-image: linear-gradient(180deg, #000 82%, transparent); }
+.o-list .o-opts { gap: 10px; padding-bottom: 60px; }
+.o-list .o-opt { height: 64px; border-radius: 32px; padding: 0 20px 0 12px; }
+.o-list .o-opt .o-t { font-size: 17px; }
+.o-none { margin-top: 24px; text-align: center; font: 500 15px/20px "InterV", sans-serif; color: var(--sub); }
+/* Report a problem (a glass box to type in) and the Reports inbox (glass cards), r58 */
+.o-rbox { margin-top: 26px; height: 236px; border-radius: 28px; padding: 18px 20px; display: flex; }
+.o-rbox textarea { flex: 1; border: 0; outline: 0; resize: none; background: none; padding: 0; color: var(--ink); font: 450 17px/24px "InterV", sans-serif; letter-spacing: -0.3px; }
+.o-rbox textarea::placeholder { color: var(--sub); opacity: 0.8; }
+.o-rlist { margin-top: 22px; }
+.o-ritem { border-radius: 24px; padding: 16px 18px; }
+.o-ritem .o-rt { font: 500 16px/22px "InterV", sans-serif; letter-spacing: -0.3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.o-ritem .o-rm { margin-top: 6px; font: 450 13px/16px "InterV", sans-serif; color: var(--sub); }
+/* O10 / O12: the iOS alert (glass card, capsule buttons, the one Later wants in blue, an arrow under it) */
+.o-alert { width: 286px; margin: 0 auto; border-radius: 30px; padding: 20px 16px 16px; text-align: center; flex: none; }
+.o-alert .o-at { font: 600 17px/22px "InterV", sans-serif; letter-spacing: -0.4px; padding: 0 6px; }
+.o-alert .o-ab { margin-top: 6px; font: 450 13px/18px "InterV", sans-serif; letter-spacing: -0.1px; color: color-mix(in srgb, var(--ink) 80%, transparent); padding: 0 6px; }
+.o-alert .o-abs { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.device .o3d .o-abs .ia-btn { height: 48px; border-radius: 24px; display: grid; place-items: center; font: 600 17px/1 "InterV", sans-serif; letter-spacing: -0.3px; background: var(--track); color: var(--ink); box-shadow: none; transition: transform 0.12s; }
+.device .o3d .o-abs .ia-btn.pref { background: var(--ios-blue); color: #FFFFFF; font-weight: 600; }
+.device .o3d .o-abs .ia-btn:active { transform: scale(0.97); }
+.o-arrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 254px; margin: 14px auto 0; color: var(--ios-blue); flex: none; }
+.o-arrow svg { width: 26px; height: 26px; justify-self: center; animation: o-nudge 1.6s ease-in-out infinite; }
+@keyframes o-nudge { 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .o-arrow svg { animation: none; } }
+.o-pair { margin-top: 30px; display: flex; align-items: center; justify-content: center; gap: 14px; flex: none; }
+.o-appic { width: 78px; height: 78px; border-radius: 19px; display: grid; place-items: center; flex: none; box-shadow: 0 10px 24px rgba(40, 30, 10, 0.16); }
+.dark .o3d .o-appic { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); }
+.o-appic svg, .o-appic .ic { width: 40px; height: 40px; }
+.o-appic.o-later { background: #16150F; color: #FFFFFF; }
+.dark .o3d .o-appic.o-later { background: #000000; color: var(--orange); }
+.o-appic.o-stt { background: linear-gradient(180deg, #A35CFF 0%, #6A2FE0 100%); color: #FFFFFF; }
+.dark .o3d .o-appic.o-stt { background: #000000; color: #B57BFF; box-shadow: 0 0 28px rgba(170, 110, 255, 0.45), 0 10px 24px rgba(0, 0, 0, 0.5); }
+.o-joint { display: flex; align-items: center; gap: 6px; color: var(--faint); }
+.o-joint i { width: 6px; height: 6px; border-radius: 3px; background: currentColor; opacity: 0.6; }
+.o-joint span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); }
+.dark .o3d .o-joint span { background: #000000; color: var(--sub); box-shadow: none; }
+.o-joint svg { width: 17px; height: 17px; }
+.o-stack { position: relative; margin-top: 28px; flex: none; padding-bottom: 10px; }
+.o-banner { position: relative; border-radius: 26px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
+.o-banner.o-behind { position: absolute; left: 16px; right: 16px; bottom: 0; height: 40px; padding: 0; border-radius: 20px; opacity: 0.8; z-index: 0; }
+.o-banner.o-front { z-index: 1; }
+.o-mk { width: 38px; height: 38px; border-radius: 10px; background: #16150F; color: #FFFFFF; display: grid; place-items: center; flex: none; }
+.dark .o3d .o-mk { background: #000000; color: var(--orange); }
+.o-mk svg, .o-mk .ic { width: 22px; height: 22px; }
+.o-banner .o-bt { display: flex; align-items: baseline; gap: 8px; font: 600 15px/20px "InterV", sans-serif; letter-spacing: -0.2px; }
+.o-banner .o-bt span { margin-left: auto; font: 450 13px/1 "InterV", sans-serif; color: var(--sub); }
+.o-banner .o-bb { font: 450 15px/20px "InterV", sans-serif; letter-spacing: -0.2px; }
+/* the glossy iPhone (3D) with crisp flat UI over it */
+.o-pw { position: absolute; left: 5px; right: 5px; height: 600px; padding: 0 40px; z-index: 1; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 88%); mask-image: linear-gradient(180deg, #000 52%, transparent 88%); }
+.o-phone { position: relative; width: 300px; height: 640px; border-radius: 54px;
+  background: linear-gradient(150deg, #9A9CA3 0%, #E4E5E8 16%, #A9ABB2 38%, #74767E 68%, #CDCED3 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 0 0 2.5px rgba(60, 62, 70, 0.35), 0 30px 60px rgba(70, 40, 40, 0.22); }
+.dark .o3d .o-phone { background: linear-gradient(150deg, #3E4047 0%, #73767E 15%, #2C2E33 36%, #17181C 68%, #4C4E55 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 0 0 2.5px rgba(0, 0, 0, 0.5), 0 30px 70px rgba(0, 0, 0, 0.6); }
+.o-phone::before, .o-phone::after { content: ""; position: absolute; width: 3px; border-radius: 2px; background: inherit; }
+.o-phone::before { left: -3px; top: 118px; height: 46px; }
+.o-phone::after { right: -3px; top: 150px; height: 74px; }
+.o-scr { position: absolute; inset: 7px; border-radius: 47px; overflow: hidden; background: linear-gradient(180deg, #F6F5FA 0%, #E9E8F0 100%); box-shadow: inset 0 0 0 4px #050506; }
+.dark .o3d .o-scr { background: linear-gradient(180deg, #15162B 0%, #07070D 100%); }
+.o-scr::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(118deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 33%, rgba(255, 255, 255, 0) 34%); }
+.dark .o3d .o-scr::after { background: linear-gradient(118deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 33%, rgba(255, 255, 255, 0) 34%); }
+.o-island { position: absolute; left: 50%; top: 14px; width: 92px; height: 27px; margin-left: -46px; border-radius: 14px; background: #000000; z-index: 2; }
+.o-over { position: absolute; left: 0; right: 0; z-index: 3; }
+.o-scr .o-pair { position: absolute; left: 0; right: 0; top: 78px; margin: 0; align-items: flex-start; }
+.o-scr .o-joint { margin-top: 22px; }
+.o-ai { width: 78px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.o-ai span { font: 500 12px/14px "InterV", sans-serif; letter-spacing: -0.1px; white-space: nowrap; }
+.o-stglow { position: absolute; left: 135px; top: 27px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 90, 255, 0.42), rgba(150, 90, 255, 0)); }
+.dark .o3d .o-stglow { background: radial-gradient(closest-side, rgba(160, 100, 255, 0.55), rgba(160, 100, 255, 0)); }
+.o-scr:has(.o-lk-t) { background: linear-gradient(180deg, #E6E1F5 0%, #F3E3EC 100%); }
+.dark .o3d .o-scr:has(.o-lk-t) { background: linear-gradient(180deg, #1C2042 0%, #0B0C18 100%); }
+.o-lk-d { position: absolute; left: 0; right: 0; top: 58px; text-align: center; font: 600 15px/18px "InterV", sans-serif; letter-spacing: -0.2px; opacity: 0.75; }
+.o-lk-t { position: absolute; left: 0; right: 0; top: 76px; text-align: center; font: 700 78px/78px "InterV", sans-serif; letter-spacing: -3px; font-variant-numeric: tabular-nums; }
+.o-scr .o-stack { position: absolute; left: 10px; right: 10px; top: 172px; margin: 0; }
+.o-scr .o-banner { border-radius: 22px; padding: 11px 12px; gap: 10px; }
+.o-scr .o-banner.o-behind { left: 14px; right: 14px; height: 36px; padding: 0; }
+.o-scr .o-mk { width: 34px; height: 34px; border-radius: 9px; }
+.o-scr .o-mk svg, .o-scr .o-mk .ic { width: 20px; height: 20px; }
+.o-scr .o-banner .o-bt { font-size: 14px; line-height: 18px; }
+.o-scr .o-banner .o-bt span { font-size: 12px; }
+.o-scr .o-banner .o-bb { font-size: 13px; line-height: 17px; }
+/* O13 Plan ready: cards of rows */
+.o-cards { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; flex: none; }
+.o-card { border-radius: 28px; padding: 6px 18px; }
+.o-card.o-pad { padding: 16px 18px 14px; }
+.o-ch { font: 650 17px/22px "InterV", sans-serif; letter-spacing: -0.3px; }
+.o-row { min-height: 60px; display: flex; align-items: center; gap: 12px; }
+.o-row + .o-row { box-shadow: 0 -0.5px 0 color-mix(in srgb, var(--ink) 12%, transparent); }
+.o-row .o-tile { width: 38px; height: 38px; border-radius: 11px; }
+.o-row .o-tile svg, .o-row .o-tile .ic { width: 20px; height: 20px; }
+.o-row .o-n { font: 600 17px/22px "InterV", sans-serif; letter-spacing: -0.3px; white-space: nowrap; }
+.o-row .o-rs { font: 450 13px/16px "InterV", sans-serif; color: var(--sub); }
+.o-row .o-v { margin-left: auto; font: 450 16px/1 "InterV", sans-serif; color: var(--sub); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.o-row .o-v + .o-chev { margin-left: 4px; }
+/* Plan ready: a wide range ("10:10 AM – 12:10 PM") breaks after the dash before the name ever gets "..." */
+.o-row .o-v.o-rng { display: block; white-space: normal; text-align: right; line-height: 20px; flex: 1 0 0; }
+.o-row .o-rng span { white-space: nowrap; }
+.o-tiles { display: flex; align-items: center; }
+.o-tiles .o-app + .o-app { margin-left: -6px; }
+.o-tiles .o-app { box-shadow: 0 0 0 2px var(--ring, #FFF8F0); }
+.dark .o3d .o-tiles .o-app { --ring: #1E1F2A; }
+.o-tiles .o-more { margin-left: 4px; font: 600 13px/1 "InterV", sans-serif; color: var(--sub); }
+.o-daybar2 { position: relative; margin-top: 14px; height: 12px; border-radius: 6px; background: var(--track); }
+.o-daybar2 i { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: var(--c); }
+.o-hrs { position: relative; height: 16px; margin-top: 8px; font: 500 12px/16px "InterV", sans-serif; color: var(--sub); }
+.o-hrs span { position: absolute; top: 0; }
+/* P1 Save: Welcome's snacks tucked round the edges, a huge condensed two-tone headline, a plain subline, terms, three pills */
+.o-snk { position: absolute; z-index: 0; }
+.o-snk img { display: block; width: 100%; filter: drop-shadow(0 14px 18px rgba(70, 40, 20, 0.22)); }
+.dark .o3d .o-snk img { filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.6)); }
+.o-sv-mid { position: absolute; left: 24px; right: 24px; top: 236px; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.o-sv-h { font: 700 64px/60px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: -0.5px; text-transform: uppercase; }
+.o-sv-h .o-m { display: block; color: var(--h2); letter-spacing: 1px; }   /* Barlow: line 2 at least as wide as line 1 */
+.o-sv-sub { margin-top: 16px; max-width: 300px; font: 500 17px/23px "InterV", sans-serif; letter-spacing: -0.2px; text-wrap: balance; }
+.o-sv-terms { position: absolute; left: 40px; right: 40px; top: 520px; z-index: 2; text-align: center; font: 450 12px/17px "InterV", sans-serif; color: var(--sub); text-wrap: balance; }
+.o-sv-terms a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.o-sv-foot { gap: 12px; }
+.device:not(.dark) .o3d.o-save .btn.o-sec { background: #FFFFFF; }
+
+/* ------------------------------------------------------------------ paywall v3 (paywall.html) */
+.o-pwc { position: absolute; z-index: 4; top: 60px; left: 24px; }
+.o-pill { position: absolute; left: 50%; top: 236px; transform: translateX(-50%); z-index: 2; height: 34px; padding: 0 13px; border-radius: 17px; display: flex; align-items: center; gap: 7px; white-space: nowrap; font: 650 15px/1 "InterV", sans-serif; letter-spacing: -0.2px; }
+.o-pill svg { width: 15px; height: 15px; }
+.dark .o3d .o-pill { box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 0 26px rgba(120, 130, 255, 0.25); }
+.o-hl { position: absolute; left: 24px; right: 24px; top: 296px; text-align: center; z-index: 2; }
+.o-hl .o-l1 { font: 600 22px/28px "InterV", sans-serif; letter-spacing: -0.6px; }
+.o-hl .o-l2 { font: 800 48px/50px "InterV", sans-serif; letter-spacing: -2.4px; }
+.o-hl .o-l2 b { color: var(--accent); font-weight: 800; }
+.o-hl .o-l2 .o-m { color: var(--h2); }
+.o-car { position: absolute; left: 0; right: 0; top: 394px; height: 104px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; display: flex; padding: 0 157px; z-index: 2; touch-action: pan-x; }
+.o-car::-webkit-scrollbar { display: none; }
+.o-car .o-it { flex: none; width: 76px; height: 76px; margin-top: 4px; scroll-snap-align: center; will-change: transform, opacity; }
+.o-ci { width: 64px; height: 64px; margin: 6px; border-radius: 18px; display: grid; place-items: center; position: relative; background: #FFFFFF; box-shadow: 0 6px 16px rgba(60, 50, 30, 0.10), inset 0 0 0 0.5px rgba(21, 20, 15, 0.06); color: var(--c, var(--ink)); }
+.dark .o3d .o-ci { background: #000000; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); }
+.o-ci > * { grid-area: 1 / 1; }
+.o-ci .o-g { width: 30px; height: 30px; display: block; }
+.o-ci .o-rg { width: 44px; height: 44px; display: block; }
+.o-ci .o-t5 { font: 750 11px/1 "InterV", sans-serif; letter-spacing: -0.2px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.o-ci .o-ma { position: relative; width: 36px; height: 36px; margin: 0 6px 6px 0; }
+.o-ci .o-ma .o-app { display: block; width: 36px; height: 36px; border-radius: 9px; }
+.o-ci .o-ma i { position: absolute; right: -6px; bottom: -6px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #15140F; color: #FFFFFF; box-shadow: 0 0 0 2px #FFFFFF; }
+.dark .o3d .o-ci .o-ma { margin: 0 2px 2px 0; }
+.dark .o3d .o-ci .o-ma i { background: #000000; color: #FFFFFF; box-shadow: 0 0 0 2px #000000; }
+.o-ci .o-ma i svg { width: 10px; height: 10px; }
+.o-ci .o-st { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-right: 2px; }
+.o-ci .o-st svg { width: 18px; height: 18px; display: block; }
+.o-ci .o-st b { font: 800 17px/17px "InterV", sans-serif; letter-spacing: -0.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.o-ci .o-bars { display: flex; align-items: flex-end; gap: 4px; width: 32px; height: 28px; }
+.o-ci .o-bars i { flex: 1; border-radius: 2.5px; background: var(--blue); }
+.o-ci .o-bars i.o-dim { opacity: 0.35; }
+.o-clab { position: absolute; left: 0; right: 0; top: 496px; text-align: center; font: 600 16px/20px "InterV", sans-serif; letter-spacing: -0.2px; transition: opacity 0.18s; z-index: 2; }
+.o-plans { position: absolute; left: 24px; right: 24px; top: 532px; display: flex; gap: 12px; align-items: flex-end; z-index: 2; }
+.o-plan { flex: none; width: calc(50% - 6px); border-radius: 26px; position: relative; cursor: pointer; }
+.o-plan .o-in { height: 99px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; position: relative; z-index: 1;
+  background: var(--plan-bg, #FFFFFF); box-shadow: inset 0 0 0 1.5px var(--plan-line, rgba(21, 20, 15, 0.12)); }
+.dark .o3d .o-plan .o-in { --plan-bg: #07080F; --plan-line: rgba(255, 255, 255, 0.16); }
+.o-plan .o-nm { font: 550 15px/1 "InterV", sans-serif; color: var(--sub); }
+.o-plan .o-pr { font: 750 26px/1 "InterV", sans-serif; letter-spacing: -1px; color: var(--sub); font-variant-numeric: tabular-nums; }
+.o-plan .o-pr span { margin-left: 2px; font: 500 14px/1 "InterV", sans-serif; letter-spacing: -0.1px; }
+.o-plan .o-mo { font: 500 12px/1 "InterV", sans-serif; color: var(--sub); opacity: 0.8; }
+.o-plan.o-band { padding: 0 3px 3px; background: rgba(21, 20, 15, 0.10); }
+.dark .o3d .o-plan.o-band { background: #2A2B33; }
+.o-plan.o-band .o-tag { height: 30px; display: grid; place-items: center; font: 750 12px/1 "InterV", sans-serif; letter-spacing: 0.08em; color: var(--sub); }
+.o-plan.o-band .o-in { height: 96px; box-shadow: none; }
+.o-plan.on .o-nm, .o-plan.on .o-pr { color: var(--ink); }
+.o-plan.on:not(.o-band) .o-in { box-shadow: inset 0 0 0 2px var(--accent); }
+.o-plan.o-band.on { background: linear-gradient(160deg, #E8457F 0%, #F2649A 50%, #FF8DB3 100%); }   /* light: the deal price pink (Kyson, Dec 16); darker end behind the white tag */
+.dark .o3d .o-plan.o-band.on { background: linear-gradient(120deg, #4F5BEA 0%, #6C7BFF 38%, #A8D8FF 62%, #6C7BFF 88%); }
+.o-plan.o-band.on .o-tag { color: #FFFFFF; }
+.o-pnote { position: absolute; left: 0; right: 0; bottom: 146px; text-align: center; font: 450 15px/18px "InterV", sans-serif; color: var(--sub); }
+.o-cta { position: absolute; left: 24px; right: 24px; bottom: 76px; }   /* r58: the paywall's bottom group sits on the canvas bottom like .o-foot (same place at 844) */
+.o-links { position: absolute; left: 0; right: 0; bottom: 38px; display: flex; justify-content: center; gap: 10px; font: 450 13px/16px "InterV", sans-serif; color: var(--sub); }
+.o-links a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ------------------------------------------------------------------ P3 trial, P4 scratch, P5 deal (paywall2.html) */
+.o-x { position: absolute; z-index: 4; top: 60px; left: 24px; }
+.o-restore { position: absolute; z-index: 4; top: 60px; right: 24px; height: 44px; display: flex; align-items: center; font: 600 16px/1 "InterV", sans-serif; letter-spacing: -0.2px; color: var(--sub); }
+.o-ttl { position: absolute; left: 24px; right: 24px; top: 130px; text-align: left; }
+.o-glow { position: absolute; left: 50%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, var(--glow), transparent); }
+.o3d { --glow: rgba(255, 214, 150, 0.40); }
+.dark .o3d { --glow: rgba(108, 123, 255, 0.20); }
+.o3d .o-pinkglow { --glow: rgba(255, 150, 190, 0.30); }
+.dark .o3d .o-pinkglow { display: none; }
+.o-chk { position: absolute; left: 0; right: 0; bottom: 182px; display: flex; justify-content: center; align-items: center; gap: 7px; font: 550 16px/22px "InterV", sans-serif; letter-spacing: -0.2px; transition: opacity 0.2s; }
+.o-chk svg, .o-chk .ic { width: 18px; height: 18px; color: var(--green); }
+.o-chk.o-gone { opacity: 0; }
+.o-cta2 { position: absolute; left: 24px; right: 24px; bottom: 102px; }
+.o-cta2.o-low { bottom: 46px; }
+.o-fnote { position: absolute; left: 24px; right: 24px; bottom: 68px; text-align: center; font: 450 14px/18px "InterV", sans-serif; letter-spacing: -0.1px; color: var(--sub); }
+.o-tl-card { position: absolute; left: 24px; right: 24px; top: 240px; border-radius: 30px; padding: 22px 22px; }
+.o-tl-line { position: absolute; left: 44.5px; top: 46px; bottom: 46px; width: 3px; border-radius: 1.5px; background: var(--track); }
+.o-tl-row { position: relative; display: flex; align-items: center; gap: 16px; height: 48px; }
+.o-tl-row + .o-tl-row { margin-top: 20px; }
+.o-tl-row .o-tile { width: 48px; height: 48px; border-radius: 14px; position: relative; z-index: 1; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 88%, #fff), var(--c)); }
+.o-tl-row .o-tile.o-t-gold { background: linear-gradient(180deg, #F5B400, #E09A00); }
+.dark .o3d .o-tl-row .o-tile, .dark .o3d .o-tl-row .o-tile.o-t-gold { background: #000000; }
+.o-tl-row .o-t { font: 650 18px/22px "InterV", sans-serif; letter-spacing: -0.4px; }
+.o-tl-row .o-s { margin-top: 2px; font: 450 15px/19px "InterV", sans-serif; letter-spacing: -0.1px; color: var(--sub); }
+.o-plans.o-p2 { top: 492px; }
+.o-p2 .o-plan .o-in { height: 96px; gap: 8px; }
+.o-p2 .o-plan.o-band .o-in { height: 93px; }
+/* the ticket: notched at both sides (a mask, the page shows through), its shadow on a wrapper; the foil is a canvas (app.js) */
+.o-tkw { position: absolute; left: 50%; }
+.o-tk-sh { position: absolute; left: 6%; right: 6%; bottom: -16px; height: 34px; border-radius: 50%; background: radial-gradient(closest-side, rgba(90, 60, 10, 0.26), transparent); filter: blur(6px); }
+.dark .o3d .o-tk-sh { background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), transparent); }
+.o-ticket { position: relative; overflow: hidden; border-radius: 24px; display: grid; place-items: center; text-align: center; touch-action: none;
+  -webkit-mask: radial-gradient(circle at left center, #0000 13px, #000 13.5px) left / 51% 100% no-repeat, radial-gradient(circle at right center, #0000 13px, #000 13.5px) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle at left center, #0000 13px, #000 13.5px) left / 51% 100% no-repeat, radial-gradient(circle at right center, #0000 13px, #000 13.5px) right / 51% 100% no-repeat; }
+.o-tk-under { background: #FFFFFF; }
+.dark .o3d .o-tk-under { background: #101119; }
+.o-pct { font: 800 52px/54px "InterV", sans-serif; letter-spacing: -2.2px; }
+.o-tk-sub { margin-top: 4px; font: 550 15px/19px "InterV", sans-serif; color: var(--sub); }
+.o-deal-in { transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.15); }
+.o-ticket.won .o-deal-in { transform: scale(1.06); }
+.o-ticket canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.5s; cursor: pointer; }
+.o-fx { position: absolute; left: -40px; top: -40px; width: 390px; height: 300px; pointer-events: none; }
+.o-shine { position: absolute; top: -20%; bottom: -20%; left: 0; width: 70px; background: linear-gradient(90deg, transparent, rgba(255, 252, 235, 0.55), transparent); transform: translateX(-120px) skewX(-18deg); animation: o-shine 3.6s ease-in-out 0.6s infinite; pointer-events: none; }
+.o-ticket.won .o-shine { opacity: 0; transition: opacity 0.4s; }
+@keyframes o-shine { 0% { transform: translateX(-120px) skewX(-18deg); } 45%, 100% { transform: translateX(420px) skewX(-18deg); } }
+@media (prefers-reduced-motion: reduce) { .o-shine { display: none; } }
+.o-deal-mid { position: absolute; top: 236px; bottom: 164px; left: 24px; right: 24px; display: flex; flex-direction: column; justify-content: center; padding-bottom: 18px; }
+.o-pcard { border-radius: 32px; padding: 28px 24px 10px; }
+.o-pc-h { font: 650 17px/22px "InterV", sans-serif; letter-spacing: -0.4px; color: var(--sub); }
+.o-was { margin-top: 18px; display: flex; align-items: center; gap: 10px; height: 30px; }
+.o-was s { font: 600 22px/26px "InterV", sans-serif; letter-spacing: -0.6px; color: var(--sub); text-decoration-thickness: 2px; }
+.o-offtag { height: 28px; padding: 0 11px; border-radius: 14px; display: flex; align-items: center; font: 700 14px/1 "InterV", sans-serif; letter-spacing: -0.1px; color: #FFFFFF; background: var(--pink); }
+.dark .o3d .o-offtag { color: #0B0B0F; background: #FFFFFF; }
+.o-pbig { margin-top: 8px; font: 800 76px/80px "InterV", sans-serif; letter-spacing: -3.4px; color: var(--pink); font-variant-numeric: tabular-nums; }
+.dark .o3d .o-pbig { color: var(--ink); }
+.o-per { margin-top: 8px; font: 550 18px/22px "InterV", sans-serif; letter-spacing: -0.3px; color: var(--sub); }
+.o-row-t { margin-top: 26px; height: 78px; display: flex; align-items: center; gap: 14px; box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--ink) 12%, transparent); }
+.o-row-t .o-tile { width: 44px; height: 44px; border-radius: 13px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 88%, #fff), var(--c)); }
+.dark .o3d .o-row-t .o-tile { background: #000000; }
+.o-row-t .o-t { font: 650 18px/22px "InterV", sans-serif; letter-spacing: -0.4px; }
+.o-inc { margin-left: auto; display: flex; align-items: center; gap: 6px; font: 550 16px/1 "InterV", sans-serif; letter-spacing: -0.2px; color: var(--sub); }
+.o-inc svg, .o-inc .ic { width: 17px; height: 17px; color: var(--green); }
+
+/* ------------------------------------------------------------------ P3b the App Store sheet (V.paySheet, in #layer; paywall only) */
+.apay-host .scrim { background: rgba(0, 0, 0, 0.42); }
+.device.dark .apay-host .scrim { background: rgba(0, 0, 0, 0.6); }
+.apay-host .apay { border-radius: 34px 34px 0 0; padding: 18px 24px calc(var(--home) + 10px); background: #FFFFFF; color: #000000; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18); font-family: "InterV", sans-serif; }
+.device.dark .apay-host .apay { background: #1C1C1E; color: #FFFFFF; }
+.apay-host .apy-head { display: flex; align-items: center; justify-content: space-between; height: 30px; }
+.apay-host .apy-store { font: 650 20px/26px "InterV", sans-serif; letter-spacing: -0.5px; }
+.apay-host .apy-cancel { font: 450 17px/22px "InterV", sans-serif; letter-spacing: -0.4px; color: #007AFF; }
+.device.dark .apay-host .apy-cancel { color: #0A84FF; }
+.apay-host .apy-app { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
+.apay-host .apy-ic { width: 60px; height: 60px; border-radius: 14px; background: #15140F; color: #F5EEDF; display: grid; place-items: center; flex: none; }
+.device.dark .apay-host .apy-ic { background: #000000; color: #FFFFFF; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16); }
+.apay-host .apy-ic .ic, .apay-host .apy-ic svg { width: 32px; height: 32px; }
+.apay-host .apy-name { font: 650 17px/22px "InterV", sans-serif; letter-spacing: -0.4px; }
+.apay-host .apy-dev { margin-top: 2px; font: 450 15px/20px "InterV", sans-serif; letter-spacing: -0.2px; color: #8E8E93; }
+.apay-host .apy-group { margin-top: 20px; border-radius: 18px; background: #F2F2F7; padding: 0 16px; }
+.device.dark .apay-host .apy-group { background: #2C2C2E; }
+.apay-host .apy-row { padding: 12px 0; }
+.apay-host .apy-row + .apy-row { box-shadow: inset 0 0.5px 0 rgba(60, 60, 67, 0.29); }
+.device.dark .apay-host .apy-row + .apy-row { box-shadow: inset 0 0.5px 0 rgba(84, 84, 88, 0.65); }
+.apay-host .apy-row .t { font: 550 16px/21px "InterV", sans-serif; letter-spacing: -0.3px; }
+.apay-host .apy-row .s { margin-top: 1px; font: 450 14px/19px "InterV", sans-serif; letter-spacing: -0.15px; color: #8E8E93; }
+.apay-host .apy-note { margin-top: 12px; padding: 0 4px; font: 450 13px/18px "InterV", sans-serif; color: #8E8E93; }
+.apay-host .apy-buy { margin-top: 20px; height: 54px; border-radius: 27px; background: #007AFF; color: #FFFFFF; display: grid; place-items: center; font: 650 17px/1 "InterV", sans-serif; letter-spacing: -0.4px; }
+.device.dark .apay-host .apy-buy { background: #0A84FF; }
+.o3d.o-save .o-seg { display: none; }   /* Save keeps Back only (the board's) */
+.o3d .sv-skip { text-decoration: none; padding: 0; margin-left: 0; }   /* the old Save's underlined Skip */
+
+/* ---- the edit pages after setup (.o-set, r55): the app's look (board app3d-more.html), glossy navy for the picked days,
+   the ticks and Save, like 3RD's 3D app pages; white gloss in dark */
+.o3d.o-set { --gloss-ink: linear-gradient(180deg, #5B6594 0%, #3A4270 48%, #2B3155 100%); --on-gloss: #FFFFFF;
+  --gloss-edge: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(0, 0, 0, 0.25), 0 6px 14px rgba(47, 54, 87, 0.28); }
+.dark .o3d.o-set { --gloss-ink: linear-gradient(180deg, #FFFFFF 0%, #EEF0F7 48%, #CDD3E6 100%); --on-gloss: #15172A;
+  --gloss-edge: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 6px 16px rgba(0, 0, 0, 0.5); }
+.o-set .o-chips i.on, .o-set .on .tick { position: relative; overflow: hidden; background: var(--gloss-ink); color: var(--on-gloss); box-shadow: var(--gloss-edge); }
+.o-set .btn { background: linear-gradient(180deg, #4E5884 0%, #343C63 52%, #272D4B 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 12px 28px rgba(47, 54, 87, 0.28); }
+.dark .o-set .btn { background: linear-gradient(180deg, #FFFFFF 0%, #F0F0F3 48%, #D9D9DF 100%); box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 10px 28px rgba(0, 0, 0, 0.5); }
+.o-set .btn.off { box-shadow: none; }
+
+/* ------------------------------------------------------------------ Dec 17 phone fixes (2ND CLAUDE, r65) */
+/* how1: the Today card and the three rows a touch bigger */
+.o-how1 .o-c-h { font-size: 18px; }
+.o-how1 .o-dayl.o-lab { font-size: 13px; }
+.o-how1 .o-row3 .o-n { font-size: 18px; letter-spacing: -0.45px; }
+.o-how1 .o-row3 .o-v { font-size: 17px; }
+.o-hl .o-l2 { display: flex; justify-content: center; align-items: baseline; gap: 12px; margin-top: 5px; }   /* the 48px line clear of the line above it */
+/* covered text (Kyson, Dec 17): on a short canvas the plans move up rather than run into the line under them */
+.o-car { top: 370px; }
+.o-clab { top: 472px; }
+.o-pro .o-plans { top: min(532px, calc(var(--o3h, 844px) - 311px)); }
+.o-tl-card { top: 232px; }
+.o-tl-row + .o-tl-row { margin-top: 16px; }
+.o-trial .o-chk { bottom: 176px; }
+.o-plans.o-p2 { top: min(492px, calc(var(--o3h, 844px) - 334px)); }
+/* Save your progress: bigger text, the plan on a glass card in the middle with snacks round it, four buttons closer */
+.o-save .o-sv-mid { top: 110px; bottom: 368px; left: 0; right: 0; justify-content: center; }
+.o-save .o-sv-h { font-size: 72px; line-height: 64px; }
+.o-save .o-sv-sub { margin-top: 12px; max-width: none; font-size: 19px; line-height: 25px; }
+.o-sv-cw { position: relative; width: 318px; margin-top: 26px; }
+.o-sv-cw .o-snk { z-index: 0; }
+.o-sv-card { position: relative; z-index: 1; border-radius: 26px; padding: 0 18px; text-align: left; }
+.o-sv-r { display: flex; align-items: center; gap: 12px; height: 58px; }
+.o-sv-r + .o-sv-r { box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--ink) 12%, transparent); }
+.o-sv-r .o-n { font: 600 18px/22px "InterV", sans-serif; letter-spacing: -0.45px; white-space: nowrap; }
+.o-sv-ic { display: flex; gap: 6px; flex: none; }
+.o-sv-ic .o-tl { width: 38px; height: 38px; border-radius: 11px; }
+.o-sv-ic .o-tl svg, .o-sv-ic .o-tl .ic { width: 21px; height: 21px; }
+.o-sv-apps { gap: 0; }
+.o-sv-apps .o-app { box-shadow: 0 0 0 2px var(--card-ring, #FFFFFF); }
+.dark .o3d .o-sv-apps .o-app { --card-ring: #16172A; }
+.o-sv-apps .o-app + .o-app { margin-left: -6px; }
+.o-save .o-sv-terms { top: auto; bottom: 320px; }
+.o-save .o-sv-foot { gap: 10px; }
+.o-save .o-sv-foot .sv-skip { height: 46px; }
+
+/* ------------------------------------------------------------------ Dec 17 launch pass (2ND CLAUDE): no other company's logos to sell
+   the app, the 57% with its study, the plan's renewal words */
+.o-bag { position: absolute; left: 50%; top: 54px; width: 160px; margin-left: -80px; z-index: 1; }
+.o-bag img { display: block; width: 100%; filter: drop-shadow(0 18px 26px rgba(70, 40, 20, 0.26)); }
+.dark .o3d .o-bag img { filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.65)); }
+.o3d .o-bagglow { --glow: rgba(255, 200, 140, 0.45); }
+.dark .o3d .o-bagglow { --glow: rgba(108, 123, 255, 0.24); }
+.o-pw-snk img { filter: drop-shadow(0 10px 14px rgba(70, 40, 20, 0.18)); }
+.dark .o3d .o-pw-snk img { filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.6)); }
+.o-pro .o-pill { top: 214px; }
+.o-pro .o-hl { top: 256px; }
+.o-hl .o-l1 { font-size: 20px; line-height: 26px; letter-spacing: -0.5px; }
+.o-hl .o-l2 { font-size: 54px; line-height: 58px; margin-top: 4px; letter-spacing: -2.6px; }   /* its glyph box clear of the lines round it */
+.o-hl .o-src { display: inline-block; margin-top: 4px; font: 500 13px/18px "InterV", sans-serif; letter-spacing: -0.1px; color: var(--sub); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.o-ci.o-ci-food .o-g { width: 26px; height: 26px; margin: 0 4px 4px 0; }
+.o-ci.o-ci-food > i { place-self: end; position: relative; right: 7px; bottom: 7px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #15140F; color: #FFFFFF; box-shadow: 0 0 0 2px #FFFFFF; }
+.dark .o3d .o-ci.o-ci-food > i { background: #FFFFFF; color: #000000; box-shadow: 0 0 0 2px #000000; }
+.o-ci.o-ci-food > i svg { width: 11px; height: 11px; }
+/* the bottom groups: the note and the fine print run to two or three lines */
+.o-pro .o-pnote { bottom: 138px; left: 32px; right: 32px; font-size: 13px; line-height: 17px; text-wrap: balance; }
+.o-pro .o-cta { bottom: 66px; }
+.o-pro .o-links { bottom: 36px; }
+.o-trial .o-fnote, .o-deal .o-fnote { bottom: 34px; font-size: 13px; line-height: 17px; text-wrap: balance; }
+.o-trial .o-cta2, .o-deal .o-cta2 { bottom: 97px; }
+.o-trial .o-chk { bottom: 171px; }
+.o-plans.o-p2 { top: min(492px, calc(var(--o3h, 844px) - 329px)); }
+.o-science .o-src a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }   /* the study, a real link (Dec 17) */

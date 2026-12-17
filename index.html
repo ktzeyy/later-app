@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Later app</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Later">
+<meta name="theme-color" content="#FFD9E4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon/icon-180.png">
+<meta name="claude:search" content="A working HTML prototype of a snack cravings iPhone app: pick snack times and food delivery apps, and the apps lock at those times. Onboarding, paywall with a scratch-off deal card, a live Home countdown, the lock and 20 second wait flow, Progress charts with editable cards, and Settings. Like a clickable app demo.">
+<link rel="stylesheet" href="app.css?v=r68">
+<link rel="stylesheet" href="onb3d.css?v=r68">
+<link rel="stylesheet" href="home3d.css?v=r68">
+<link rel="stylesheet" href="more3d.css?v=r68">
+</head>
+<body>
+<!-- Later (working name). Open on a phone for the full screen app, or on a laptop for a framed iPhone.
+     Files: logic.js (time, locks, stats), screens.js (every screen), onb3d.js + onb3d.css (the 3D onboarding and paywall),
+     home3d.js + home3d.css (3D Home, the lock flow, the tab bar), more3d.js + more3d.css (3D Progress, Settings, sheets),
+     app.js (state, taps, timers). -->
+<div class="stage">
+  <div class="frame" id="frame">
+  <div class="device ios" id="device">
+    <div id="root"></div>
+    <div class="status global" id="gstatus"></div>
+    <div id="layer"></div>
+    <div class="island"></div>
+    <div class="home-ind"></div>
+  </div>
+  </div>
+</div>
+<button class="proto-jump" id="protoJump" type="button" title="Back to the start of onboarding (prototype only)">Onboarding</button>
+<script src="icons.js?v=r68"></script>
+<script src="logic.js?v=r68"></script>
+<script src="screens.js?v=r68"></script>
+<script src="onb3d.js?v=r68"></script>
+<script src="home3d.js?v=r68"></script>
+<script src="more3d.js?v=r68"></script>
+<script src="app.js?v=r68"></script>
+</body>
+</html>

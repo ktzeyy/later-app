@@ -1,0 +1,13 @@
+{
+  "name": "Later",
+  "short_name": "Later",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6EEDF",
+  "theme_color": "#F6EEDF",
+  "icons": [
+    { "src": "icon/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

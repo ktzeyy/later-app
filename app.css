@@ -1,0 +1,1035 @@
+/* Later app. Tokens and parts come from screens/index.html (the designed screens); keep them in step. */
+@font-face { font-family: "General Sans"; src: url(fonts/GeneralSans-400.woff2) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "General Sans"; src: url(fonts/GeneralSans-500.woff2) format("woff2"); font-weight: 500; font-display: block; }
+@font-face { font-family: "General Sans"; src: url(fonts/GeneralSans-600.woff2) format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "General Sans"; src: url(fonts/GeneralSans-700.woff2) format("woff2"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Inter"; src: url(fonts/Inter-600.woff2) format("woff2"); font-weight: 600; font-display: block; }
+/* Inter (SIL OFL): stands in for Apple's San Francisco where the device has no SF (the try-out page asks for SF first) */
+@font-face { font-family: "InterV"; src: url(fonts/Inter-var.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+
+.device {
+  --bg: #FFFFFF; --surface: #FFFFFF; --tile: #F9F8FD; --chunk: #F1F0F5; --chunk-pill: #E3E2E9;
+  --foil1: #C9C8CF; --foil2: #EEEDF2; --bar1: #6A6673; --track: #EEF1F7; --track2: #D9D8DF; --bar2: #DDDCE3;
+  --line: #ECEBF1; --tick-line: #D5D4DB; --text: #2B2832; --ink: #2B2832; --fill: #2B2832; --on-fill: #FFFFFF;
+  --muted: #8E8D94; --faint: #B7B6BD; --sub: #3C3A42; --red: #FF3B30; --orange: #FF9500; --blue: #007AFF;
+  --shadow: 0 2px 14px rgba(30, 26, 36, 0.06); --wash1: #E4E5E9; --wash2: #F1F1F4;
+  --alert: #EDECF0; --alert-line: #D6D5DB; --notif: rgba(250, 249, 252, 0.98); --scrim: rgba(20, 18, 24, 0.32);
+  --font: "General Sans", system-ui, sans-serif; --pad: 24px; --opt-radius: 36px;
+  --top: 54px;    /* status bar */
+  --home: 34px;   /* home indicator area */
+}
+.device.dark {
+  --bg: #0F0E12; --surface: #1E1D23; --tile: #19181E; --chunk: #1C1B21; --chunk-pill: #2C2B32;
+  --bar1: #B9B8C0; --foil1: #3B3A41; --foil2: #5A5961; --track: #2A2930; --track2: #3A3941; --bar2: #3A3941;
+  --line: #26252C; --tick-line: #4A4952; --text: #EEEDF2; --ink: #E6E5EA; --fill: #E6E5EA; --on-fill: #2B2832;
+  --muted: #85848C; --faint: #55545C; --sub: #B4B3BB; --red: #FF453A; --orange: #FF9F0A; --blue: #0A84FF; --shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+  --wash1: #1F1E25; --wash2: #151419; --alert: #2A2930; --alert-line: #3C3B43; --notif: rgba(40, 39, 46, 0.98); --scrim: rgba(0, 0, 0, 0.5);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body { background: #E4E3E9; overflow: hidden; -webkit-font-smoothing: antialiased; }
+body.dark-page { background: #050507; }
+h1, h2, p { margin: 0; font-weight: inherit; }
+input { font: inherit; color: inherit; background: none; border: 0; outline: 0; padding: 0; margin: 0; min-width: 0; user-select: text; -webkit-user-select: text; }
+input::placeholder { color: var(--muted); }
+
+/* ------------------------------------------------------------------ the phone */
+.stage { position: fixed; inset: 0; display: grid; place-items: center; }
+.frame { padding: 11px; border-radius: 65px; background: #121115; box-shadow: 0 0 0 1.5px #3A3940, 0 40px 90px rgba(20, 18, 26, 0.35); }
+.device {
+  position: relative; overflow: hidden; width: 390px; height: 844px; border-radius: 54px; isolation: isolate;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);   /* makes Safari and Chrome clip moving layers to the corners */
+  background: var(--bg); color: var(--text);
+  font: 500 15px/21px var(--font); letter-spacing: -0.1px; font-variant-numeric: tabular-nums;
+  user-select: none; -webkit-user-select: none;
+}
+.device .island { position: absolute; z-index: 60; left: 50%; top: 11px; width: 126px; height: 37px; margin-left: -63px; border-radius: 19px; background: #000; pointer-events: none; }
+.device > .home-ind { position: absolute; z-index: 60; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--text); pointer-events: none; }
+.device.on-photo > .home-ind { background: #fff; }
+/* on a phone: the app fills the screen, the real status bar and home bar take over */
+body.mobile .stage { display: block; }
+/* on a phone the page colour shows in Safari's top strip: match the app's top (r59, was the laptop grey / near black) */
+body.mobile { background: #F6EEDF; }
+body.mobile.dark-page { background: #1A1C38; }
+/* the home screen app: iOS paints the bottom 62 points it keeps with this colour, so it is the pages' bottom one (r62: navy
+   showed as a block under the black page bottom, Kyson Dec 17) */
+body.mobile.standalone { background: #FFD9E4; }
+body.mobile.standalone.dark-page { background: #000000; }
+/* an iOS home screen app that paints the bottom 62 points itself (over the home bar): the app's own home bar room is spare (r60) */
+body.mobile.ios-gap .device { --home: 12px; }
+body.mobile .frame { padding: 0; border-radius: 0; background: none; box-shadow: none; width: 100%; height: 100%; }
+body.mobile .device { width: 100%; height: 100%; border-radius: 0; -webkit-mask-image: none; --top: max(env(safe-area-inset-top), 14px); --home: max(env(safe-area-inset-bottom), 16px); }
+body.mobile .device .island, body.mobile .device > .home-ind { display: none; }
+/* prototype only: back to onboarding, beside the phone on a laptop (Kyson, Dec 11). Hidden where it would touch the phone. */
+.proto-jump { position: fixed; z-index: 10; top: 20px; left: 20px; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 16px 0 13px; border: 0; border-radius: 19px; background: linear-gradient(180deg, #FFFFFF, #F5F4F9); color: #2B2832; font: 600 15px/20px -apple-system, BlinkMacSystemFont, "SF Pro Text", "InterV", system-ui, sans-serif; letter-spacing: -0.24px; box-shadow: inset 0 1px 0 #FFF, 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 6px 16px rgba(30, 26, 36, 0.08); cursor: pointer; transition: transform 0.15s; -webkit-font-smoothing: antialiased; }
+.proto-jump:active { transform: scale(0.96); }
+.proto-jump .ic { width: 17px; height: 17px; flex: none; }
+body.dark-page .proto-jump { background: linear-gradient(180deg, #2A2930, #1D1C22); color: #EEEDF2; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 0 0 0.5px rgba(255, 255, 255, 0.04), 0 8px 18px rgba(0, 0, 0, 0.45); }
+body.mobile .proto-jump { display: none; }
+@media (max-width: 760px) { .proto-jump { display: none; } }
+
+#root, .scr { position: absolute; inset: 0; }
+#root { z-index: 1; }
+.scr { z-index: 1; }
+.scr.leaving { z-index: 0; pointer-events: none; }
+.scr.leaving.out-down { z-index: 2; }
+.scr { display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+.scr > * { position: relative; z-index: 1; }
+/* moves between screens: a short slide with a fade (Kyson, Dec 10). The old screen fades out
+   fast so the two never show through each other. Swipe back (drag from the left edge) is the full iOS slide.
+   Dec 15 (glitch hunt #10): the old screen used to fade over 0.2s ease-in, still ~90% there while the new one came in, so
+   both screens' text stacked for ~100ms. Now it is gone in 0.1s and the new one starts 60ms later (same 0.32s in all) */
+.device { --ease: cubic-bezier(0.32, 0.72, 0, 1); }
+.scr.in-r { animation: in-r 0.26s 0.06s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.scr.out-r { animation: out-r 0.1s ease-out both; }
+.scr.in-l { animation: in-l 0.26s 0.06s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.scr.out-l { animation: out-l 0.1s ease-out both; }
+.scr.in-up { animation: up-in 0.5s var(--ease) both; }  /* no shadow: Safari repaints a big blurred shadow on a moving screen */
+.scr.out-down { animation: down-out 0.42s var(--ease) both; }
+.scr.in-fade { animation: fade-in 0.18s 0.06s ease-out both; }
+/* a fade (tab switch, replace): the old page's content goes first, its tab bar stays put under the new one's, so the bar
+   never blinks; its capsule fades as the new bar (whose capsule starts at the same place and slides over) comes in */
+.scr.leaving.out-fade > :not(.tabs) { animation: fade-out 0.1s ease-out both; }
+.scr.leaving.out-fade .tab-pill { animation: fade-out 0.1s 0.06s ease-out both; }
+@keyframes fade-out { to { opacity: 0; } }
+.scr.leaving::after { content: ""; position: absolute; z-index: 30; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+.scr.out-up::after { animation: dim 0.44s var(--ease) both; }
+/* swipe back: the screen underneath gets one dimming layer (changing only its opacity keeps the drag cheap) */
+.scr.under { z-index: 0; }
+.scr > .swdim { position: absolute; z-index: 30; inset: 0; background: #000; opacity: 0.1; pointer-events: none; }
+@keyframes in-r { from { transform: translateX(18px); opacity: 0; } }
+@keyframes out-r { to { transform: translateX(-10px); opacity: 0; } }
+@keyframes in-l { from { transform: translateX(-18px); opacity: 0; } }
+@keyframes out-l { to { transform: translateX(10px); opacity: 0; } }
+@keyframes up-in { from { transform: translateY(100%); } }
+@keyframes down-out { to { transform: translateY(100%); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes dim { to { opacity: 0.1; } }
+.scr { touch-action: pan-y; }
+/* things that grow in when a screen opens (not on the once a minute refresh) */
+.grow, .scr[class*="in-"] .gb { transform-origin: 50% 100%; animation: grow-y 0.7s var(--ease) both; }
+.scr[class*="in-"] .gx { transform-origin: 0 50%; animation: grow-x 0.8s var(--ease) both; }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+.pop { animation: pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.1s both; }
+@keyframes pop { from { transform: scale(0.3); opacity: 0; } }
+
+.status { flex: none; height: var(--top); display: grid; grid-template-columns: 1fr 126px 1fr; align-items: center; padding-top: 5px; }
+.status .time { justify-self: center; font: 600 17px/1 "Inter", var(--font); letter-spacing: -0.4px; }
+.status .icons { justify-self: center; display: flex; align-items: center; gap: 6px; }
+.status svg { display: block; }
+.status.keep { height: 54px; }
+.status.abs { position: absolute; z-index: 8; left: 0; right: 0; top: 0; }
+.status.solid { background: var(--bg); }
+.status.global { position: absolute; z-index: 55; left: 0; right: 0; top: 0; height: 54px; pointer-events: none; }
+body.mobile .status.global { display: none; }
+
+.ic { display: inline-grid; place-items: center; flex: none; }
+.ic svg { width: 100%; height: 100%; display: block; }
+.app { width: 40px; height: 40px; border-radius: 11px; flex: none; display: block; background: center / cover no-repeat; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12); }
+
+/* scroll areas: no bars, momentum */
+.scroll { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y; }   /* pan-y: a sideways finger reaches the swipe back (a scroller resets .scr's pan-y to auto; bug hunt r50) */
+.scroll::-webkit-scrollbar { display: none; }
+
+/* taps */
+[data-act] { cursor: pointer; }
+.press { transition: transform 0.12s, opacity 0.12s; }
+.press:active, .btn:active, .opt:active, .srow[data-act]:active, .fab:active, .back:active { transform: scale(0.97); opacity: 0.85; }
+.srow[data-act]:active { transform: none; background: color-mix(in srgb, var(--text) 5%, transparent); }
+
+/* ------------------------------------------------------------------ type */
+.title { font: 600 30px/36px var(--font); letter-spacing: -0.9px; }
+.sub { margin-top: 10px; font: 500 15px/21px var(--font); color: var(--sub); letter-spacing: -0.1px; }
+.label { font: 500 13px/18px var(--font); color: var(--muted); }
+.num { font: 600 22px/26px var(--font); letter-spacing: -0.6px; }
+
+/* ------------------------------------------------------------------ onboarding */
+.onb-top { flex: none; height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 var(--pad); }
+.back { width: 44px; height: 44px; border-radius: 50%; background: var(--tile); display: grid; place-items: center; flex: none; transition: transform 0.12s; }
+.back .ic { width: 22px; height: 22px; }
+.bar { flex: 1; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--text); border-radius: 2px; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }   /* full width, slid in from the left: transform, not width (width re-laid out the page every frame) */
+.onb-head { flex: none; padding: 22px var(--pad) 0; text-align: center; }
+.onb-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: calc(var(--home) + 86px); }  /* ends where the foot starts (button top - 30), same as the board */
+.onb-body > .mid { margin: auto 0; padding-top: 16px; padding-bottom: 16px; flex-shrink: 0; }  /* even padding, so centred content is truly centred; never squashed (a card with overflow hidden shrank and cut its last row at 320x568, Dec 15): the page scrolls instead */
+
+.foot { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; padding: 30px var(--pad) calc(var(--home) - 2px); background: linear-gradient(180deg, transparent, var(--bg) 26px); display: flex; flex-direction: column; }
+.foot.solid { background: var(--bg); padding-top: 4px; }
+.foot.note { padding-bottom: calc(var(--home) + 6px); }
+.foot.shield { padding-top: 22px; }
+.btn { height: 58px; border-radius: 29px; background: var(--ink); color: var(--on-fill); display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 17px/1 var(--font); letter-spacing: -0.3px; flex: none; transition: transform 0.12s, opacity 0.12s, background 0.2s, color 0.2s; }
+.btn.light { background: var(--tile); color: var(--text); }
+.btn.off { background: var(--tile); color: var(--faint); pointer-events: none; }
+.btn.text { background: none; height: 34px; color: var(--text); font-size: 15px; margin-top: 14px; }
+
+.opts { display: flex; flex-direction: column; gap: 12px; padding: 0 var(--pad); }
+.opt { height: 72px; border-radius: var(--opt-radius); background: var(--tile); display: flex; align-items: center; gap: 14px; padding: 0 18px; flex: none; transition: background 0.12s, color 0.12s, transform 0.1s; }
+.opt .dot { width: 40px; height: 40px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; flex: none; transition: background 0.12s, color 0.12s; }
+.opt .dot .ic { width: 20px; height: 20px; }
+.opt .t { font: 600 16px/20px var(--font); letter-spacing: -0.3px; }
+.opt .s { font: 500 13px/17px var(--font); color: var(--sub); margin-top: 2px; }
+.opt.on { background: var(--fill); color: var(--on-fill); }
+.opt.on .s { color: color-mix(in srgb, var(--on-fill) 72%, transparent); }
+.opt.on .dot { background: var(--on-fill); color: var(--fill); }
+.opt .tick { position: relative; margin-left: auto; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--tick-line); display: grid; place-items: center; flex: none; }
+.opt .tick::before { content: ""; position: absolute; inset: -16px; }
+.opt.on .tick { background: var(--on-fill); box-shadow: none; color: var(--fill); }
+.opt .tick .ic { width: 14px; height: 14px; }
+.opt:not(.on) .tick .ic { opacity: 0; } /* Instead rows always carry the check (markInstead flips .on in place) */
+.opt.own { background: transparent; box-shadow: inset 0 0 0 1.5px var(--tick-line); }
+.opt.own .dot { background: var(--tile); }
+.opt.own input { flex: 1; height: 100%; font: 600 16px/20px var(--font); letter-spacing: -0.3px; }
+.opt.own.on { background: var(--fill); box-shadow: none; }
+.opt.own.on .dot { background: var(--on-fill); }
+.opt.own.on input::placeholder { color: color-mix(in srgb, var(--on-fill) 60%, transparent); }
+
+/* time editor */
+.when { height: 76px; border-radius: 18px; background: var(--tile); padding: 14px 16px; transition: box-shadow 0.15s; }
+.when.on { box-shadow: inset 0 0 0 2px var(--fill); }
+.wheel { position: relative; height: 180px; flex: none; }
+.wheel .band { position: absolute; left: 0; right: 0; top: 72px; height: 36px; border-radius: 10px; background: var(--tile); }
+.wheel .cols { position: absolute; inset: 0; display: flex; justify-content: center; gap: 28px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent); }
+.wcol { width: 44px; height: 180px; contain: strict; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y; }
+.wcol::-webkit-scrollbar { display: none; }
+.wcol.ap { width: 52px; }
+.wcol .pad { height: 72px; }
+.wcol .it { height: 36px; display: grid; place-items: center; scroll-snap-align: center; font: 500 19px/1 var(--font); letter-spacing: -0.4px; opacity: 0.25; }
+.wcol .it.d1 { opacity: 0.5; }
+.wcol .it.d0 { opacity: 1; font-size: 22px; font-weight: 600; }
+.days-card { height: 56px; border-radius: 18px; background: var(--tile); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; flex: none; }
+.dc-v { display: flex; align-items: center; gap: 4px; font: 600 16px/1 var(--font); }
+
+/* search */
+.search { flex: none; margin: 24px var(--pad) 0; height: 48px; border-radius: 14px; background: var(--tile); display: flex; align-items: center; gap: 10px; padding: 0 16px; color: var(--muted); }
+.search input { flex: 1; height: 100%; font: 500 16px/1 var(--font); color: var(--text); }  /* 16px: iOS zooms in on smaller inputs */
+
+/* ------------------------------------------------------------------ cards */
+.card { background: var(--surface); border-radius: 22px; box-shadow: var(--shadow), inset 0 0 0 1px var(--line); }
+.chunk { border-radius: 22px; background: var(--chunk); }
+.ring { position: relative; display: grid; place-items: center; flex: none; }
+.ring > svg { position: absolute; inset: 0; }
+.ring circle { transition: stroke-dasharray 0.9s linear; }
+.ring .in { width: 56%; height: 56%; display: grid; place-items: center; }
+
+/* tabs */
+/* the tab bar (3RD CLAUDE, Dec 13; Kyson: icons only, Instagram's floating bar / iOS 26): a glass pill on the card edges,
+   lifted off the bottom (never higher than the old bar, so Lock now and the page padding still clear it). 3 tabs share it
+   evenly; the picked one sits in a grey capsule (.tab-pill) with a filled icon, the rest line icons in ink / white.
+   Hold and slide: the capsule follows the finger (transform only, springy) */
+.tabs { --tb-h: 64px; --tb-p: 6px; position: absolute; z-index: 6; left: var(--pad); right: var(--pad); bottom: max(calc(var(--home) - 8px), 10px);
+  height: var(--tb-h); padding: var(--tb-p); border-radius: calc(var(--tb-h) / 2); display: flex; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 10px 30px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06); }
+.dark .tabs { background: rgba(18, 18, 20, 0.93); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.55); }
+.tab-pill { position: absolute; left: var(--tb-p); top: var(--tb-p); bottom: var(--tb-p); width: calc((100% - 2 * var(--tb-p)) / 3); border-radius: 999px; pointer-events: none;
+  transform: translateX(calc(var(--i, 0) * 100%)); transition: transform 0.42s cubic-bezier(0.3, 1.35, 0.45, 1); }
+.tab-pill::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(120, 120, 128, 0.16); transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.dark .tab-pill::before { background: rgba(255, 255, 255, 0.17); }
+.tabs.drag .tab-pill { transition: transform 0.16s cubic-bezier(0.25, 1.2, 0.5, 1); }
+.tabs.drag .tab-pill::before { transform: scale(1.07, 1.1); }
+.tab { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; color: var(--text); -webkit-tap-highlight-color: transparent; }
+.tab .ic { position: relative; width: 28px; height: 28px; }
+.tab .ti svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.15s; }
+.tab .ti-f, .tab.on .ti-l, .tabs.drag .tab.on:not(.hot) .ti-f, .tab.hot .ti-l { opacity: 0; }
+.tab.on .ti-f, .tabs.drag .tab.on:not(.hot) .ti-l, .tab.hot .ti-f { opacity: 1; }
+.tab:active .ti { transform: scale(0.92); }
+.ti { transition: transform 0.15s; }
+.fab { position: absolute; right: var(--pad); bottom: calc(72px + var(--home)); z-index: 7; height: 58px; padding: 0 20px 0 17px; border-radius: 30px; background: var(--ink); color: var(--on-fill); display: flex; align-items: center; gap: 8px; font: 600 16px/1 var(--font); letter-spacing: -0.2px; box-shadow: 0 8px 20px rgba(30, 26, 36, 0.28); transition: transform 0.12s; }
+.fab .ic { width: 22px; height: 22px; }
+
+/* a page that scrolls under the tab bar, with an iOS title that folds into a nav bar */
+.page { flex: 1; min-height: 0; touch-action: pan-y; }
+.navbar { position: absolute; z-index: 4; left: 0; right: 0; top: 0; padding-top: var(--top); background: var(--bg); box-shadow: 0 1px 0 var(--line); opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+.navbar.show { opacity: 1; pointer-events: auto; }
+.navbar > div { height: 44px; display: grid; place-items: center; font: 600 17px/1 var(--font); }
+.wash { position: absolute; z-index: 0; inset: 0 0 auto 0; height: 520px; background: linear-gradient(180deg, var(--wash1) 0%, var(--wash2) 45%, transparent 100%); pointer-events: none; }
+
+/* chips */
+.chip { height: 40px; padding: 0 16px; border-radius: 20px; background: var(--tile); display: flex; align-items: center; gap: 7px; font: 600 14px/1 var(--font); letter-spacing: -0.2px; }
+.chip .app { width: 24px; height: 24px; border-radius: 7px; margin-left: -8px; }
+
+/* grouped rows */
+.grp-label { padding: 0 var(--pad); font: 600 16px/20px var(--font); letter-spacing: -0.2px; }
+.group { margin: 10px var(--pad) 0; border-radius: 20px; background: var(--tile); }
+.row { position: relative; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: var(--tile); border-radius: 0; }
+.group > .row:first-child { border-radius: 20px 20px 0 0; }
+.group > .row:last-child { border-radius: 0 0 20px 20px; }
+.group > .row:only-child { border-radius: 20px; }
+.row + .row { box-shadow: inset 0 1px 0 var(--line); }
+.row .t { flex: 1; font: 600 15px/19px var(--font); letter-spacing: -0.2px; }
+.row.lifted { z-index: 3; background: var(--surface); border-radius: 16px; box-shadow: 0 10px 24px rgba(30, 26, 36, 0.16), 0 0 0 1px var(--line); transition: none; }
+.row.lifted + .row { box-shadow: none; }
+.row.shift { transition: transform 0.18s; }
+.rm, .add { width: 22px; height: 22px; border-radius: 50%; color: #fff; display: grid; place-items: center; flex: none; position: relative; }
+.rm { background: var(--red); }
+.add { background: #1DC35A; }
+.rm::before, .add::before { content: ""; position: absolute; inset: -14px; }
+.rm .ic, .add .ic { width: 14px; height: 14px; }
+.size { height: 28px; padding: 0 10px; border-radius: 14px; background: var(--chunk-pill); display: grid; place-items: center; font: 600 12px/1 var(--font); color: var(--sub); }
+.size.fixed { cursor: default; }   /* the same pill, not tappable (Dec 12) */
+.grip { width: 44px; height: 56px; margin-right: -12px; display: grid; place-items: center; color: var(--faint); touch-action: none; cursor: grab; }
+.grip .ic { width: 20px; height: 20px; }
+
+/* settings */
+.sgroup { margin: 10px var(--pad) 0; border-radius: 22px; background: var(--chunk); overflow: hidden; }
+.srow { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px; transition: background 0.1s; }
+.srow + .srow { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent); }
+.srow > .ic { width: 20px; height: 20px; color: var(--sub); flex: none; }
+.srow .t { flex: 1; min-width: 0; font: 600 15px/19px var(--font); letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.srow .s { font: 500 13px/17px var(--font); color: var(--muted); margin-top: 1px; }
+.srow .end { display: flex; align-items: center; gap: 4px; font: 500 15px/1 var(--font); color: var(--muted); flex: none; }
+.srow .end .ic { width: 18px; height: 18px; color: var(--faint); }
+.srow.danger .t { color: var(--text); }   /* no red text (Kyson, Dec 11): the red icon tile says it */
+.srow.danger > .ic { color: var(--red); }
+.sw { position: relative; width: 51px; height: 31px; border-radius: 16px; background: var(--track2); flex: none; transition: background 0.2s; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15); transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.sw.on { background: var(--fill); }
+.sw.on::after { transform: translateX(20px); background: var(--on-fill); }
+.sw.sm { width: 44px; height: 26px; border-radius: 13px; }
+.sw.sm::after { width: 22px; height: 22px; }
+.sw.sm.on::after { transform: translateX(18px); }
+.sw::before { content: ""; position: absolute; inset: -12px -8px; }
+
+/* the Instead card (lock flow) */
+.instead { margin: 0 var(--pad); height: 84px; border-radius: 22px; background: var(--tile); display: flex; align-items: center; gap: 14px; padding: 0 18px; flex: none; }
+.instead .dot { width: 48px; height: 48px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; flex: none; color: var(--blue); }
+.instead .dot .ic { width: 24px; height: 24px; }
+
+/* paywall */
+.plan { position: relative; height: 96px; border-radius: 20px; padding: 18px 16px 0; background: var(--tile); transition: box-shadow 0.15s, background 0.15s; }
+.plan.on { background: var(--bg); box-shadow: inset 0 0 0 2px var(--fill); }
+.plan .t { font: 600 16px/20px var(--font); }
+.plan .p { font: 600 20px/26px var(--font); letter-spacing: -0.5px; margin-top: 8px; }
+
+/* the iPhone drawn on Welcome and the paywall */
+
+/* ------------------------------------------------------------------ layers: sheets, toasts, banners */
+#layer { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+#layer > * { pointer-events: auto; }
+.scrim { position: absolute; inset: 0; background: var(--scrim); animation: fade-in 0.2s ease-out; }   /* was "in-fade", which doesn't exist: the scrim popped in (Dec 12) */
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 86%; display: flex; flex-direction: column; background: var(--bg); border-radius: 30px 30px 0 0; padding: 8px 0 calc(var(--home) + 4px); animation: sheet-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.device.dark .sheet { background: #17161B; }
+.device.dark .sheet .sgroup { background: var(--surface); }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+/* the App Store's purchase sheet (mock, Dec 12): like our sheets, the system blue for Cancel and Subscribe */
+.apay-host { position: absolute; inset: 0; }
+.apay { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg); border-radius: 30px 30px 0 0; padding: 16px var(--pad) calc(var(--home) + 10px); animation: sheet-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.device.dark .apay { background: #17161B; }
+.apay-host.closing .apay { transform: translateY(100%); transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1); }
+.apay-host.closing .scrim { opacity: 0; transition: opacity 0.24s; }
+.apy-head { display: flex; align-items: center; justify-content: space-between; height: 30px; }
+.apy-store { font: 600 20px/26px var(--font); letter-spacing: -0.45px; }
+.apy-cancel { font: 400 17px/22px var(--font); letter-spacing: -0.43px; color: var(--blue); padding: 8px 0 8px 16px; cursor: pointer; }
+.apy-app { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+.apy-ic { width: 60px; height: 60px; border-radius: 14px; background: var(--ink); color: var(--on-fill); display: grid; place-items: center; flex: none; }
+.apy-ic .ic { width: 32px; height: 32px; }
+.apy-name { font: 600 17px/22px var(--font); letter-spacing: -0.43px; }
+.apy-dev { margin-top: 2px; font: 400 15px/20px var(--font); letter-spacing: -0.24px; color: var(--muted); }
+.apy-group { margin-top: 18px; border-radius: 16px; background: var(--chunk); padding: 0 16px; }
+.device.dark .apy-group { background: var(--surface); }
+.apy-row { padding: 12px 0; }
+.apy-row + .apy-row { box-shadow: inset 0 1px 0 var(--line); }
+.apy-row .t { font: 500 16px/21px var(--font); letter-spacing: -0.31px; }
+.apy-row .s { margin-top: 1px; font: 400 14px/19px var(--font); letter-spacing: -0.15px; color: var(--muted); }
+.apy-note { margin-top: 12px; padding: 0 4px; font: 400 13px/18px var(--font); letter-spacing: -0.08px; color: var(--muted); }
+.apy-buy { margin-top: 18px; height: 52px; border-radius: 26px; background: var(--blue); color: #FFFFFF; display: grid; place-items: center; font: 600 17px/1 var(--font); letter-spacing: -0.43px; cursor: pointer; transition: transform 0.12s; }
+.apy-buy:active { transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) { .apay { animation-name: fade-in; } .apay-host.closing .apay { transform: none; opacity: 0; transition: opacity 0.2s; } }
+.sheet .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--tick-line); margin: 0 auto 10px; flex: none; }
+.sheet .sh-head { padding: 6px var(--pad) 4px; display: flex; align-items: center; justify-content: space-between; flex: none; }
+.sheet .sh-head .h { font: 600 20px/26px var(--font); letter-spacing: -0.5px; }
+.sheet .sh-head .done { font: 700 16px/1 var(--font); padding: 8px 0 8px 16px; }
+.sheet .sh-sub { padding: 0 var(--pad); font: 500 14px/19px var(--font); color: var(--muted); flex: none; }
+.sheet .sh-body { overflow-y: auto; scrollbar-width: none; padding-bottom: 6px; }
+.sheet .srow .tk { width: 20px; height: 20px; color: var(--text); }
+.toast { position: absolute; left: 50%; top: calc(var(--top) + 8px); transform: translateX(-50%); max-width: 330px; padding: 11px 18px; border-radius: 22px; background: var(--ink); color: var(--on-fill); font: 600 14px/18px var(--font); text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); animation: toast 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); white-space: nowrap; }
+.toast.out { opacity: 0; transform: translate(-50%, -8px); transition: 0.25s; }
+@keyframes toast { from { opacity: 0; transform: translate(-50%, -12px); } }
+.banner { position: absolute; left: 10px; right: 10px; top: calc(var(--top) - 2px); padding: 14px; border-radius: 22px; background: var(--notif); display: flex; gap: 12px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14); animation: banner 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.banner.out { transform: translateY(-140%); transition: transform 0.3s; }
+@keyframes banner { from { transform: translateY(-140%); } }
+.banner .bi { width: 40px; height: 40px; border-radius: 10px; background: var(--ink); color: var(--on-fill); display: grid; place-items: center; flex: none; }
+.banner .bi .ic { width: 22px; height: 22px; }
+
+/* How it works */
+/* every onboarding title is one size (Kyson, Dec 11: clean and the same on each page) */
+.onb-head .title, .title.big { font-size: 36px; line-height: 42px; letter-spacing: -1.2px; }
+.onb-head .title, .onb-head .sub { text-wrap: balance; }  /* no one-word last lines */
+.opt .dot.c, .opt.on .dot.c { background: var(--c); color: #fff; }
+/* Why it works: the study's 6 weeks as bars, Apple Health style (label, value, range, chart; content 40..350) */
+.sc { padding: 0 var(--pad); }
+/* the plot leaves 36px on the right for the gridline labels; each line's top edge is its value */
+  /* short phones: the source line stays above the button */
+.onb-body > .mid.top { margin: 0; padding-top: 30px; padding-bottom: 0; }
+/* iOS permission alert, as iOS draws it: 270 wide, radius 14, 17pt title, 13pt message, 44pt blue buttons */
+.ios-alert { margin: 0 auto; width: 270px; border-radius: 14px; background: var(--alert); overflow: hidden; text-align: center; }
+.ia-txt { padding: 19px 16px 18px; }
+.ia-t { font: 600 17px/22px var(--font); letter-spacing: -0.4px; }
+.ia-b { margin-top: 3px; font: 500 13px/17px var(--font); letter-spacing: -0.1px; }
+.ia-btns { display: flex; box-shadow: inset 0 1px 0 var(--alert-line); }
+.ia-btn { flex: 1; height: 44px; display: grid; place-items: center; font: 500 17px/1 var(--font); letter-spacing: -0.4px; color: var(--blue); }
+.ia-btn + .ia-btn { box-shadow: inset 1px 0 0 var(--alert-line); }
+.ia-btn.pref { font-weight: 600; }
+/* How it works 1 and 2 and Your plan, Apple style (Kyson, Dec 11: "I love the Apple style"). Cards with a small
+   heading and content on one left and one right line; lists like iOS Settings: a rounded-square icon, a name,
+   a grey value, hairlines starting at the text. */
+/* the day: a bar with the snack times on it, hours under it (ends at the ends, the rest under their quarter) */
+/* rows: rounded-square icon, name, grey value; space between them instead of lines */
+/* iOS look, whole app (Kyson, Dec 11: liked the try-out on Snack times, "continue with everything").
+   ONE SWITCH: the class "ios" on #device in index.html. Remove it and the old look comes back.
+   Font: San Francisco on iPhone (-apple-system), Inter where there is no SF. Apple's type sizes and tracking.
+   Cards: a soft top-to-bottom gradient, a line of light on the top edge, a gentle shadow (var(--card-bg/-sh)).
+   Icons: .gloss on anything with --c gives the Settings-app tile (gradient + hairline of light). */
+.device.ios {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "InterV", system-ui, sans-serif;
+  --ios-2: rgba(60, 60, 67, 0.6);   /* Apple's secondary label */
+  --card-bg: linear-gradient(180deg, #FFFFFF, #F5F4F9);
+  /* one soft blur, not two: same look, cheaper to paint (WebKit A/B, Dec 11) */
+  --card-sh: inset 0 1px 0 #FFFFFF, 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 6px 16px rgba(30, 26, 36, 0.08);
+  font-weight: 400; letter-spacing: -0.2px;
+}
+.device.dark.ios {
+  --ios-2: rgba(235, 235, 245, 0.6);
+  --card-bg: linear-gradient(180deg, #2A2930, #1D1C22);
+  --card-sh: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 0 0 0.5px rgba(255, 255, 255, 0.04), 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+.ios .chunk { background: var(--card-bg); box-shadow: var(--card-sh); }
+.ios .gloss { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 68%, #fff), var(--c) 85%); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.12); }
+/* the day bar sunk into the card, its pieces shaded like Activity rings */
+/* Apple type: large title 34/41 700, headline 17/22 600, body 17/22 400, subhead 15/20, footnote 13/18, caption 12/16 */
+.ios .onb-head .title { font-weight: 700; font-size: 34px; line-height: 41px; letter-spacing: 0.2px; }
+.ios .onb-head .sub { font-size: 15px; line-height: 20px; font-weight: 400; letter-spacing: -0.24px; }
+.ios .btn { font: 600 17px/1 var(--font); letter-spacing: -0.43px; }
+.ios .status .time { font: 600 17px/1 var(--font); letter-spacing: -0.4px; }
+.device.ios { --ios-fill: rgba(118, 118, 128, 0.12); }   /* Apple's fill for search bars, picker bands, off buttons */
+.device.dark.ios { --ios-fill: rgba(118, 118, 128, 0.24); }
+/* buttons get the cards' depth: a soft gradient and a line of light on top */
+.ios .btn:not(.light):not(.off):not(.text):not(.o3d .btn) { background: linear-gradient(180deg, #4A4752, #2B2832); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 16px rgba(30, 26, 36, 0.2); }
+.ios.dark .btn:not(.light):not(.off):not(.text):not(.o3d .btn) { background: linear-gradient(180deg, #FFFFFF, #D9D8DE); box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 16px rgba(0, 0, 0, 0.45); }
+.ios .btn.off:not(.o3d .btn) { background: var(--ios-fill); }
+.ios .back { background: var(--card-bg); box-shadow: var(--card-sh); }
+
+/* ---- iOS look: onboarding (MAIN APP CLAUDE). Textures and type only; sizes and places stay. */
+.ios .title.big { font-weight: 700; font-size: 34px; line-height: 41px; letter-spacing: 0.2px; }
+/* option rows are cards; picked rows are the dark (light in dark mode) version of the same card */
+.ios .opt, .ios .opt.own { background: var(--card-bg); box-shadow: var(--card-sh); }
+.ios .opt.on, .ios .opt.own.on { background: linear-gradient(180deg, #4A4752, #2B2832); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px rgba(30, 26, 36, 0.2); }
+.ios.dark .opt.on, .ios.dark .opt.own.on { background: linear-gradient(180deg, #FFFFFF, #D9D8DE); box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 20px rgba(0, 0, 0, 0.45); }
+.ios .opt .t, .ios .opt.own input { font: 600 17px/22px var(--font); letter-spacing: -0.43px; }
+.ios .opt .s { margin-top: 1px; font: 400 15px/20px var(--font); letter-spacing: -0.24px; color: var(--ios-2); }
+.ios .opt.on .s { color: color-mix(in srgb, var(--on-fill) 62%, transparent); }
+/* their icons: the same Settings-app tiles as Snack times (grey for custom, blue for Instead) */
+.ios .opt .dot { --c: #8E8E93; width: 34px; height: 34px; border-radius: 10px; color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 68%, #fff), var(--c) 85%); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.12); }
+.ios .opt.on .dot, .ios .opt.own.on .dot { color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 68%, #fff), var(--c) 85%); }
+.ios .opt .dot svg { stroke-width: 2.3; }
+.ios .opt .dot[data-i="sun"] circle, .ios .opt .dot[data-i="moon"] path, .ios .opt .dot[data-i="sunset"] path:last-child { fill: currentColor; }
+.ios .opt .app { box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.1); }
+/* time editor: From/To and Days are cards, the picker band is Apple's fill, picker digits regular like iOS */
+.ios .when, .ios .days-card { background: var(--card-bg); box-shadow: var(--card-sh); }
+.ios .when.on { box-shadow: inset 0 0 0 2px var(--fill); }   /* no var(--card-sh) in the list: it is none in iOS and voided the ring (Dec 12) */
+.ios .when .label { font-weight: 400; letter-spacing: -0.08px; }
+.ios .when .num { font: 600 22px/26px var(--font); letter-spacing: -0.26px; }
+.ios .wheel .band { border-radius: 8px; background: var(--ios-fill); }
+.ios .wcol .it { font: 400 20px/1 var(--font); letter-spacing: 0.3px; }
+.ios .wcol .it.d0 { font-size: 22px; font-weight: 500; }
+.ios .dc-l { font: 400 17px/22px var(--font); letter-spacing: -0.43px; color: var(--text) !important; }
+.ios .dc-v { font: 400 17px/1 var(--font); letter-spacing: -0.43px; color: var(--ios-2); }
+.ios [data-live="note"] { font-weight: 400; }
+/* search like iOS: Apple's fill, 17pt text */
+.ios .search { border-radius: 12px; background: var(--ios-fill); color: var(--ios-2); }
+.ios .search input { font: 400 17px/1 var(--font); letter-spacing: -0.43px; }
+.ios .search input::placeholder { color: var(--ios-2); }
+/* How it works 2: the time and its slider */
+/* How it works 3: the notification is a card; the app icon is a dark gloss tile */
+.ios .nmock { background: var(--card-bg); box-shadow: var(--card-sh); }
+.ios .nmock .bi { background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 78%, #fff), var(--ink)); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.3), 0 1px 2px rgba(0, 0, 0, 0.14); }
+.ios .nt-b { font-weight: 400; letter-spacing: -0.24px; }
+.ios .nt-now { font-weight: 400; color: var(--ios-2); }
+/* Why it works: shaded bars like the day bar's pieces, Apple's grey for the labels */
+/* permission alerts float a little, like over a dimmed screen */
+.ios .ios-alert { box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(30, 26, 36, 0.12); }
+.ios.dark .ios-alert { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.04), 0 12px 32px rgba(0, 0, 0, 0.5); }
+.ios .ia-b { font-weight: 400; letter-spacing: -0.08px; }
+.ios .ia-btn { font-weight: 400; letter-spacing: -0.43px; }
+.ios .ia-btn.pref { font-weight: 600; }
+.opt .t, .opt .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* long custom names stay on one line */
+.opt .s { display: flex; }
+.opt .s > span { flex: none; }
+.opt .s > .dy { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* the days give way, never the time */
+/* shorter screens (the phone inside the Claude app is about 700 tall): lists a bit tighter so they fit and
+   the page doesn't move when you drag it (Kyson, Dec 11: Instead could be swiped) */
+@media (max-height: 760px) {
+  .opts { gap: 10px; }
+  .opts > .opt { height: 64px; }
+}
+/* How it works 2: the apps, like a home screen; locked ones fade and get a lock before the name, the way
+   Screen Time puts an hourglass there */
+/* the time: big time and Open/Locked on one line, the slider and its labels on the same left and right edges */
+/* the knob rides on a rail (the track less 14px at each end), moved with translateX(%) so a drag never re-lays out */
+
+/* an iOS notification, flat like the cards: no shadow, no halo */
+.nmock { position: relative; margin: 0 var(--pad); padding: 14px 16px 14px 14px; border-radius: 22px; background: var(--chunk); display: flex; align-items: center; gap: 12px; text-align: left; }
+.nmock .bi { width: 38px; height: 38px; border-radius: 9px; background: var(--ink); color: var(--on-fill); display: grid; place-items: center; flex: none; }
+.nmock .bi .ic { width: 22px; height: 22px; }
+.nmock.tap { cursor: pointer; transition: transform 0.12s; }
+.nmock.tap:active { transform: scale(0.97); }
+/* How it works 3 v5 (Kyson, Dec 12): plays by itself (app.js playDemo sets data-step). The card on top: DoorDash and its
+   pill (Locked, then Open), a track that fills over 3 s, the times under its ends; no buttons. The steps under it as iOS
+   rows, a tick springing in as each happens. Step 5 fades back. Transform and opacity only. */
+
+/* notification type, iOS: title 15/600 with "now" on its baseline, body 15/500 (the how3 mock and the main app banner) */
+.nt { flex: 1; min-width: 0; }
+.nt-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.nt-t { min-width: 0; font: 600 15px/20px var(--font); letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nt-now { flex: none; font: 500 13px/20px var(--font); color: var(--muted); }
+.nt-b { font: 500 15px/20px var(--font); color: var(--sub); letter-spacing: -0.2px; }
+.banner { align-items: center; }
+.banner .bi { width: 38px; height: 38px; border-radius: 9px; }
+
+/* ---- main app polish (my-agency-68) */
+/* bars grow in on a screen's first open only (Home, Progress); later visits show them straight away */
+.scr[class*="in-"] .nogrow .gb, .scr[class*="in-"] .nogrow .gx { animation: none; }
+/* Progress: flat cards, a hairline instead of a blurred shadow (cheaper to scroll) */
+.prog .card { box-shadow: inset 0 0 0 1px var(--line); }
+/* Progress edit mode (Dec 12, Kyson: like the iPhone home screen). The cards jiggle (rotate, each a little out of step),
+   a grey minus badge top left hides one, a size badge top right switches Half/Full where that changes something. Add (top
+   left) and Done (top right) take the title row's place, and the bar's when scrolled. Transform and opacity only. */
+.pc { position: relative; min-width: 0; }
+.pc.full { grid-column: span 2; }
+.pc-j { position: relative; }
+.pc-rm, .pc-sz { position: absolute; z-index: 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--muted); color: #FFFFFF;
+  opacity: 0; transform: scale(0.4); pointer-events: none; transition: opacity 0.18s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.pc-rm::before, .pc-sz::before { content: ""; position: absolute; inset: -9px; }   /* a bigger tap target */
+.pc-rm { left: -9px; top: -9px; }
+.pc-sz { right: -9px; bottom: -9px; }   /* bottom right: clear of the next card's minus */
+.editing .pc-rm, .editing .pc-sz { opacity: 1; transform: none; pointer-events: auto; }
+.editing .pc-j { animation: pg-jig 0.3s ease-in-out var(--jd, 0s) infinite alternate; }
+@keyframes pg-jig { from { transform: rotate(-0.5deg); } to { transform: rotate(0.5deg); } }
+.editing .pc { touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pc.held .pc-j, .pc.lifted .pc-j { animation: none; }
+.pc.lifted { z-index: 5; cursor: grabbing; }
+.ios .prog .pc.lifted .card { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08); }   /* lifted off the page while dragged */
+.ios.dark .prog .pc.lifted .card { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.pg-head .title, .pg-edit { transition: opacity 0.2s; }
+.pg-x { position: absolute; top: calc(10px + (100% - 10px - 34px) / 2); height: 34px; border-radius: 17px; display: flex; align-items: center; gap: 4px; font: 600 14px/1 var(--font);
+  opacity: 0; transform: scale(0.85); pointer-events: none; transition: opacity 0.2s, transform 0.25s var(--ease); }
+.pg-add { padding: 0 14px 0 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.pg-x.pg-add { left: var(--pad); }
+.pg-done { padding: 0 16px; background: var(--ink); color: var(--on-fill); }
+.pg-x.pg-done { right: var(--pad); }
+/* Reset, left of Done (Dec 13): Done is 72 wide so Reset sits 8 from it */
+.pg-done.pg-x, .pg-done.pg-nb { width: 72px; padding: 0; justify-content: center; }
+.pg-reset { padding: 0 14px 0 11px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.pg-x.pg-reset { right: calc(var(--pad) + 80px); }
+.editing .pg-head .title, .editing .pg-edit { opacity: 0; pointer-events: none; }
+.editing .pg-x { opacity: 1; transform: none; pointer-events: auto; }
+.navbar > .pg-nb { position: absolute; bottom: 5px; height: 34px; border-radius: 17px; display: none; align-items: center; gap: 4px; font: 600 14px/1 var(--font); }
+.navbar > .pg-nb.pg-add { left: var(--pad); }
+.navbar > .pg-nb.pg-done { right: var(--pad); }
+.navbar > .pg-nb.pg-reset { right: calc(var(--pad) + 80px); }
+.editing .navbar > .pg-nb { display: flex; }
+@media (prefers-reduced-motion: reduce) {
+  .editing .pc-j { animation: none; }
+  .pc-rm, .pc-sz, .pg-x { transition: opacity 0.15s; transform: none; }
+}
+/* grouped rows: a flat hairline that starts at the text, like iOS (no colour-mixed shadow) */
+.set .sgroup .srow + .srow, .sheet .sgroup .srow + .srow { box-shadow: none; background-image: linear-gradient(var(--chunk-pill), var(--chunk-pill)); background-position: 48px 0; background-size: calc(100% - 48px) 1px; background-repeat: no-repeat; }
+.sheet .sgroup .srow + .srow:not(:has(> .ic:first-child, > .app:first-child)) { background-position: 16px 0; background-size: calc(100% - 16px) 1px; }
+.set .srow.two { height: 64px; }
+.set .srow.two .s { margin-top: 2px; }
+/* Edit Progress: same grey groups and hairlines as Settings */
+.ep .group, .ep .row { background-color: var(--chunk); }
+.ep .row + .row { box-shadow: none; background-image: linear-gradient(var(--chunk-pill), var(--chunk-pill)); background-position: 50px 0; background-size: calc(100% - 50px) 1px; background-repeat: no-repeat; }
+.ep .row.lifted { background: var(--surface); box-shadow: 0 10px 24px rgba(30, 26, 36, 0.16), 0 0 0 1px var(--line); }
+.ep .row.lifted + .row { background-image: none; }
+/* lock flow: the Instead card and close button stand out on white, the Instead dot matches Home */
+.lf .instead { background: var(--chunk); }
+.lf .instead .dot { background: color-mix(in srgb, var(--c, var(--blue)) 16%, var(--surface)); }
+.sheet .sgroup .srow + .srow:has(> .app:first-child) { background-position: 56px 0; background-size: calc(100% - 56px) 1px; }
+
+/* ---- paywall polish (3RD CLAUDE) */
+/* grey parts read on white: --tile is near white, so the paywall uses --chunk */
+/* a column as tall as the screen: the plans and the trial row sit just above the footer */
+/* toasts on the tab screens sit low, clear of the big titles (see toast() in app.js) */
+.toast.low, .toast.low-fab { top: auto; bottom: calc(var(--home) + 76px); animation-name: toast-up; }
+.toast.low-fab { bottom: calc(var(--home) + 146px); }   /* 16 clear of Lock now (72 + 58) */
+.toast.low.out, .toast.low-fab.out { transform: translate(-50%, 8px); }
+@keyframes toast-up { from { opacity: 0; transform: translate(-50%, 12px); } }
+
+/* ---- iOS look: paywall (3RD CLAUDE) */
+/* text that used to be inline in screens.js, same values as before, so the old look holds without .ios */
+/* Apple type: large title 34/41, headline 17/22 600, body 17/22, subhead 15/20, footnote 13; secondary text in --ios-2 */
+/* depth: plans, ticket, the 3 days free row and the timeline dots get the card gradient and shadow (no lines) */
+/* the ticket: real notches (a mask) so the shadow, drawn around the cut shape by the wrapper, follows them */
+.tk { flex: none; }
+/* the shadow is its own box under the card (Dec 11): a box-shadow on a see-through rounded box. The old filter on the card's
+   wrapper re-ran on every scratch stroke and shine frame (WebKit: scratching 33 -> 48 fps). An outer box-shadow is never drawn
+   inside its box, so the notches stay clean cut-outs. */
+/* Scratch: the card above the middle, a gold shine that drifts across the foil until the first touch, flakes on a canvas
+   over the card (.sc-fx, never touched by the pointer), and one shine sweep at the reveal. Transform and opacity only. */
+
+/* Today's dot: the Settings icon tile, in the ink colour */
+
+/* ---- iOS look: main app (2ND CLAUDE) */
+/* Home, Progress, Edit Progress, Settings, the lock flow, sheets, tab bar, Lock now and toasts in the iOS look.
+   All of it sits under .ios: remove the class on #device and the old look comes back. Parts that set their type or
+   colour inline need !important here. Text keeps its line heights so nothing moves; sizes, weights and colours follow
+   Apple's scale (large title 34/41 700, headline 17 600, body 17 400, subhead 15, footnote 13, caption 12). */
+/* cards: the 3D card from .chunk, on every group (no lines between rows) */
+.ios .prog .card, .ios .set .sgroup, .ios .sheet .sgroup, .ios .ep .group, .ios .lf .instead { background: var(--card-bg); box-shadow: var(--card-sh); }
+.ios .set .sgroup .srow + .srow, .ios .sheet .sgroup .srow + .srow, .ios .ep .row + .row { background-image: none; }
+.ios .ep .row:not(.lifted) { background-color: transparent; }
+/* sunk tracks and shaded pieces, like the day bar on Snack times */
+.ios .hm-track, .ios .hm-dbar, .ios .br-t { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14); }
+.ios.dark .hm-track, .ios.dark .hm-dbar, .ios.dark .br-t { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55); }
+.ios .hm-fill, .ios .hm-dbar > i, .ios .br-f, .ios .hm-week .gb, .ios .prog .gb > div, .ios .lg i, .ios .cal-d.held, .ios .ep .rm, .ios .ep .add {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, 0.05)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 1px 2px rgba(0, 0, 0, 0.12); }
+.ios.dark .hm-fill, .ios.dark .hm-dbar > i, .ios.dark .br-f, .ios.dark .hm-week .gb, .ios.dark .prog .gb > div, .ios.dark .lg i, .ios.dark .cal-d.held {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, 0.08)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 3px rgba(0, 0, 0, 0.4); }
+/* calendar days: only a soft top light, so they read as days and not buttons */
+.ios .cal-d.held { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+.ios.dark .cal-d.held { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0)) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+/* Tries by time: the time's icon as a small tile, like the app icons in Tries by app */
+.ios .br-ic { padding: 3px; border-radius: 5px; color: #fff !important; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 68%, #fff), var(--c) 85%); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.12); }
+.ios .br-ic svg { stroke-width: 2.6; display: block; }   /* block: an inline svg sat 2px low on the text baseline */
+/* wait and closed: the ring's track sunk into the page (drawn by CSS under the arc) */
+.ios .at-t { background: var(--chunk) !important; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.07); }
+.ios.dark .at-t { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45); }
+/* icon tiles: row icons become the Settings-app tile in their colour (--c), glyph in white */
+.ios .set .srow > .ic, .ios .sheet .srow > .ic:not(.tk) { width: 30px !important; height: 30px !important; padding: 6px; border-radius: 8px; color: #fff !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c, var(--muted)) 68%, #fff), var(--c, var(--muted)) 85%); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.12); }
+.ios .set .srow > .ic svg, .ios .sheet .srow > .ic:not(.tk) svg { stroke-width: 2.3; }
+.ios .hm-idot, .ios .pro-dot, .ios .lf .instead .dot { color: #fff !important; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 68%, #fff), var(--c) 85%) !important; box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.12); }
+.ios .pro-dot { --c: var(--orange); }
+.ios .hm-idot svg, .ios .pro-dot svg, .ios .lf .instead .dot svg { stroke-width: 2.3; }
+/* large titles */
+.ios .prog .title, .ios .set .title, .ios .lf .title { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: 0.2px; }
+.ios .hm-date { font: 700 34px/41px var(--font) !important; letter-spacing: 0.2px !important; margin-top: 0 !important; }
+.ios .hm-day { font: 600 13px/18px var(--font) !important; letter-spacing: 0; text-transform: uppercase; color: var(--ios-2) !important; }
+/* Home */
+.ios .hm-streak { background: var(--card-bg) !important; box-shadow: var(--card-sh); }
+.ios .hm-line { font: 400 15px/20px var(--font) !important; letter-spacing: -0.24px; color: var(--ios-2) !important; }
+.ios .hm-cap { font: 400 13px/16px var(--font) !important; letter-spacing: -0.08px; color: var(--ios-2) !important; } /* Home: one label style (13/400) */
+.ios .hm-h, .ios .fc-h { font: 600 17px/20px var(--font) !important; letter-spacing: -0.43px; }
+.ios .hm-r, .ios .fc-r { font: 400 13px/18px var(--font); letter-spacing: -0.08px; color: var(--ios-2) !important; }
+.ios .hm-wl { font: 400 13px/16px var(--font) !important; letter-spacing: -0.08px; color: var(--ios-2) !important; }
+.ios .hm-wl.on { font-weight: 600 !important; color: var(--text) !important; }
+.ios .hm-il, .ios .ins-l { font: 400 13px/18px var(--font); letter-spacing: -0.08px; color: var(--ios-2) !important; }
+.ios .hm-in { font: 600 17px/19px var(--font) !important; letter-spacing: -0.43px; }
+.ios .ins-n { font: 600 17px/22px var(--font) !important; letter-spacing: -0.43px !important; }
+/* Progress */
+.ios .pg-edit, .ios .pg-add, .ios .pg-reset { background: var(--card-bg) !important; box-shadow: var(--card-sh) !important; font: 600 15px/1 var(--font) !important; letter-spacing: -0.24px; }
+.ios .st-l { font: 600 13px/18px var(--font); letter-spacing: -0.08px; }
+.ios .st-v, .ios .at-v { font-weight: 700 !important; }
+.ios .st-s, .ios .at-l { font: 400 13px/18px var(--font); letter-spacing: -0.08px; color: var(--ios-2) !important; }
+.ios .br-n { font: 500 15px/18px var(--font) !important; letter-spacing: -0.24px; }
+.ios .br-v { font: 600 15px/18px var(--font) !important; letter-spacing: -0.24px; }
+.ios .prog .gb + .label { font-size: 12px; letter-spacing: 0; color: var(--ios-2); }
+.ios .lg { font: 500 12px/14px var(--font) !important; letter-spacing: 0; }
+.ios .lg > span:last-child { color: var(--ios-2) !important; }
+.ios .cal-h { color: var(--ios-2) !important; letter-spacing: 0; }
+.ios .cal-d { font-size: 15px !important; letter-spacing: -0.24px; }
+.ios .prog .navbar, .ios .set .navbar { box-shadow: 0 0.5px 0 var(--tick-line); }
+/* Settings, sheets and Edit Progress rows: body 17 for names and values, subhead 15 under, headline group labels */
+.ios .set .grp-label, .ios .ep .grp-label { font: 600 17px/20px var(--font); letter-spacing: -0.43px; }
+.ios .set .srow .t, .ios .sheet .srow .t, .ios .ep .row .t { font: 400 17px/22px var(--font); letter-spacing: -0.43px; }
+.ios .set .srow .s, .ios .sheet .srow .s { font: 400 15px/20px var(--font); letter-spacing: -0.24px; color: var(--ios-2); margin-top: 0; }
+.ios .set .srow .end, .ios .sheet .srow .end { font: 400 17px/22px var(--font); letter-spacing: -0.43px; color: var(--ios-2); }
+.ios .pro-t { font: 600 17px/20px var(--font) !important; letter-spacing: -0.43px; }
+.ios .pro-s { font: 400 13px/18px var(--font); letter-spacing: -0.08px; color: var(--ios-2) !important; }
+.ios .ep-reset { font: 400 17px/1 var(--font) !important; letter-spacing: -0.43px; color: var(--ios-2) !important; }
+.ios .ep-done { font: 600 17px/1 var(--font) !important; letter-spacing: -0.43px; }
+.ios .ep .size { font: 600 12px/1 var(--font); letter-spacing: 0; box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.08); }
+/* the lock flow */
+.ios .lf .sub { font: 400 15px/20px var(--font); letter-spacing: -0.24px; color: var(--ios-2); }
+/* tab bar, Lock now, toasts, sheet heads */
+.ios .fab { font: 600 17px/1 var(--font); letter-spacing: -0.43px; background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 20px rgba(30, 26, 36, 0.28); }
+.ios.dark .fab { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 22px rgba(0, 0, 0, 0.5); }
+.ios .toast { font: 600 15px/20px var(--font); letter-spacing: -0.24px; padding: 10px 18px; }
+.ios .sheet .sh-head .h { font: 600 20px/26px var(--font); letter-spacing: -0.45px; }
+.ios .sheet .sh-head .done { font: 600 17px/1 var(--font); letter-spacing: -0.43px; }
+.ios .sheet .sh-sub { font: 400 15px/19px var(--font); letter-spacing: -0.24px; color: var(--ios-2); }
+.ios .sheet .srow > .app { width: 30px !important; height: 30px !important; border-radius: 8px !important; }  /* names on the same column as the icon rows (82) */
+/* Instead colours, iOS system colours, one per option (Kyson, Dec 11); a typed-own one is grey */
+.device { --green: #34C759; --cyan: #32ADE6; --indigo: #5856D6; --yellow: #FFCC00; --gold: #E09A00; --pink: #FF2D55; --gray: #8E8E93; }
+.device.dark { --green: #30D158; --cyan: #64D2FF; --indigo: #5E5CE6; --yellow: #FFD60A; --gold: #FFC72C; --pink: #FF375F; --gray: #8E8E93; }
+/* times are never cut off: in a two-line Settings row the name truncates, the time stays whole, the days after it can truncate */
+.set .srow.two .t-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set .srow.two .s { display: flex; min-width: 0; white-space: nowrap; }
+.set .srow.two .s-time { flex: none; }
+.set .srow.two .s-days { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.st-time { letter-spacing: -0.2px; } /* widest time fits a half tile with room */
+
+/* Home (Dec 11, 2ND CLAUDE): sizes as variables, so short phones get a tighter Home with nothing under Lock now */
+.scr.hm { --hm-gap: 12px; --hm-pt: 16px; --hm-pb: 14px; --hm-bigf: 46px; --hm-bigl: 50px; --hm-bigm: 14px; --hm-trm: 14px; --hm-nxm: 14px; --hm-nxh: 44px; --hm-wkm: 12px; --hm-ba: 72px; --hm-bmax: 64px; --hm-ins: 56px; }
+.hm-week.none { --hm-ba: 4px; } /* no tries yet: the day stubs only, not a tall empty chart */
+/* locked: the next lock in a row at the bottom of the top card (Dec 12, the Today card is gone) */
+.hm-next { margin-top: var(--hm-nxm); height: var(--hm-nxh); padding: 0 14px 0 12px; border-radius: 14px; background: var(--chunk-pill); display: flex; align-items: center; gap: 8px; font: 400 15px/20px var(--font); letter-spacing: -0.24px; }
+.hm-next .ic { width: 16px; height: 16px; flex: none; color: var(--ios-2, var(--muted)); }
+.hm-nl { flex: 1; } .hm-nv { color: var(--ios-2, var(--muted)); }
+.ios.dark .hm-next { background: var(--track); }
+/* Lock now: gone while apps are locked; fades and scales out when a lock starts, springs back when it ends */
+.fab.gone { opacity: 0; transform: scale(0.6); pointer-events: none; }
+.fab.fab-hide { animation: fab-hide 0.22s cubic-bezier(0.4, 0, 1, 1) both; }
+.fab.fab-show { animation: fab-show 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+@keyframes fab-hide { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.6); } }
+@keyframes fab-show { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .fab.gone { transform: none; }
+  @keyframes fab-hide { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes fab-show { from { opacity: 0; } to { opacity: 1; } }
+}
+@media (max-height: 760px) {
+  body.mobile #root > .scr.hm { --hm-gap: 10px; --hm-pt: 14px; --hm-pb: 12px; --hm-bigf: 40px; --hm-bigl: 44px; --hm-bigm: 10px; --hm-trm: 12px; --hm-nxm: 12px; --hm-nxh: 40px; --hm-wkm: 10px; --hm-ins: 52px; } /* the week chart keeps its full height: the Today card is gone (Dec 12) */
+  body.mobile #root > .scr.hm .fab { height: 52px; }
+}
+
+/* Lock now pop-up (Dec 11, 2ND CLAUDE): drops in under the status bar with a spring, the lock closes with a small pop,
+   it holds, then slides up. Transform and opacity only; reduced motion just fades. */
+.lockpop { position: absolute; z-index: 30; left: 24px; right: 24px; top: var(--top); /* right under the status bar; on Home lockPop() moves it down over the top card, under the date (Dec 12) */ padding: 22px 20px 20px; border-radius: 28px; background: var(--card-bg, var(--surface)); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16); display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; animation: lp-down 0.62s cubic-bezier(0.25, 0.8, 0.35, 1) both; }
+.device.dark .lockpop { box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55); }
+.lockpop.lp-hide { animation: lp-up 0.3s cubic-bezier(0.4, 0, 1, 1) both; }
+.lp-tile { position: relative; width: 56px; height: 56px; border-radius: 15px; --c: var(--orange); color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 68%, #fff), var(--c) 85%); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.12); animation: lp-pop 0.36s 0.42s both; }
+.lp-tile > span { position: absolute; inset: 0; display: grid; place-items: center; }
+.lp-tile svg { stroke-width: 2.3; }
+.lp-open { animation: lp-off 0.12s 0.42s both; }
+.lp-lock { animation: lp-on 0.12s 0.42s both; }
+.lp-t { margin-top: 14px; font: 600 22px/28px var(--font); letter-spacing: -0.26px; color: var(--text); }
+.lp-apps { margin-top: 12px; display: flex; gap: 6px; justify-content: center; }
+.lp-more { height: 30px; min-width: 30px; padding: 0 8px; border-radius: 15px; background: var(--chunk-pill); display: grid; place-items: center; font: 600 13px/1 var(--font); color: var(--sub); }
+@keyframes lp-down { 0% { transform: translateY(calc(-100% - var(--top) - 24px)); } 62% { transform: translateY(7px); } 82% { transform: translateY(-2px); } 100% { transform: none; } }
+@keyframes lp-up { to { transform: translateY(calc(-100% - var(--top) - 24px)); } }
+@keyframes lp-pop { 0% { transform: scale(1); } 45% { transform: scale(1.16); } 100% { transform: scale(1); } }
+@keyframes lp-off { to { opacity: 0; } }
+@keyframes lp-on { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .lockpop { animation: lp-on 0.2s both; } .lockpop.lp-hide { animation: lp-off 0.2s both; }
+  .lp-tile, .lp-lock { animation: none; } .lp-open { animation: none; opacity: 0; }
+}
+
+/* ================================================================== iOS 26 Settings match
+   From Kyson's own iPhone screenshot (Settings, dark, Dec 11): flat cells on a plain page, big round corners,
+   dark icon tiles with a coloured glyph and a faint rim ("the black around it"), thin separators that start at the
+   text, regular-weight labels, small grey chevrons, and the iOS 26 switch (wide track, pill knob). Delete to undo. */
+.device.ios { --bg: #F2F2F7; --card-bg: #FFFFFF; --card-sh: none; --text: #000000; --muted: #8E8E93; --track: #E5E5EA; --track2: #E9E9EB;
+  --sep: rgba(60, 60, 67, 0.29); --ios-3: rgba(60, 60, 67, 0.3); }
+.device.dark.ios { --bg: #000000; --card-bg: #1C1C1E; --card-sh: none; --text: #FFFFFF; --muted: #8E8E93; --track: #2C2C2E; --track2: #39393D;
+  --sep: rgba(84, 84, 88, 0.6); --ios-3: rgba(235, 235, 245, 0.3); }
+.ios .chunk, .ios .sgroup, .ios .prog .card { border-radius: 26px; }
+/* icon tiles. Light: the colour tile, nearly flat. Dark: a dark tile, the glyph in its colour, a faint rim */
+.ios .gloss, .ios .set .srow > .ic, .ios .sheet .srow > .ic:not(.tk), .ios .opt.on .dot, .ios .opt.own.on .dot {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c, var(--muted)) 88%, #fff), var(--c, var(--muted))); box-shadow: none; }
+.ios.dark .gloss, .ios.dark .set .srow > .ic, .ios.dark .sheet .srow > .ic:not(.tk), .ios.dark .opt .dot.c, .ios.dark .opt.on .dot, .ios.dark .opt.own.on .dot {
+  background: linear-gradient(180deg, #232325, #111113); color: var(--c, var(--muted)) !important; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
+/* rows: regular weight, separators from the text to the right padding, small grey chevrons */
+.ios .opt .t, .ios .opt.own input { font-weight: 400; }
+.ios .srow { position: relative; }
+.ios .srow + .srow::before { content: ""; position: absolute; top: 0; left: 62px; right: 18px; height: 0.5px; background: var(--sep); pointer-events: none; }
+.ios .srow + .srow { box-shadow: none; }
+.ios .srow + .srow::before { left: 58px; right: 0; }
+.ios .srow + .srow:not(:has(> .ic:first-child, > .tl:first-child))::before { left: 16px; }
+.ios .srow .end .ic { width: 15px; height: 15px; color: var(--ios-3); }
+.ios .srow .end .ic svg { stroke-width: 3; }
+/* the iOS 26 switch */
+.ios .sw { width: 63px; height: 28px; border-radius: 14px; background: var(--track2); }
+.ios .sw::after { top: 2px; left: 2px; width: 37px; height: 24px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.06); }
+.ios .sw.on { background: #34C759; }
+.ios.dark .sw.on { background: #30D158; }
+.ios .sw.on::after { transform: translateX(22px); background: #FFFFFF; }
+.ios .sw.sm { width: 54px; height: 24px; border-radius: 12px; }
+.ios .sw.sm::after { width: 32px; height: 20px; border-radius: 10px; }
+.ios .sw.sm.on::after { transform: translateX(18px); }
+.ios .srow + .srow::before { right: 16px; }
+.ios .hm-idot, .ios .pro-dot, .ios .lf .instead .dot { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 88%, #fff), var(--c)) !important; box-shadow: none; }
+.ios.dark .hm-idot, .ios.dark .pro-dot, .ios.dark .lf .instead .dot { background: linear-gradient(180deg, #232325, #111113) !important; color: var(--c) !important; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
+/* picked rows stay plain cells; the filled check marks the pick, like iOS */
+.ios .opt.on, .ios .opt.own.on, .ios.dark .opt.on, .ios.dark .opt.own.on { background: var(--card-bg); color: var(--text); box-shadow: none; }
+.ios .opt.on .s { color: var(--ios-2); }
+.ios .opt.on .tick { background: var(--text); color: var(--bg); box-shadow: none; }
+/* the moon reads too heavy filled in a dark tile (Kyson, Dec 11: "it's too fat"): outline only in dark mode */
+.ios.dark .opt .dot[data-i="moon"] path { fill: none; }
+/* Instead page: every icon gets the same tile as the other pages (dark tile + coloured glyph in dark mode), picked or not */
+.ios .opt .dot { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 88%, #fff), var(--c)); box-shadow: none; }
+.ios.dark .opt .dot { background: linear-gradient(180deg, #232325, #111113); color: var(--c); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
+/* day bars: flat pieces on a flat track, like Screen Time (the old glow and sunk track didn't match the flat cells) */
+.ios .hm-track, .ios.dark .hm-track, .ios .hm-dbar, .ios.dark .hm-dbar, .ios .br-t, .ios.dark .br-t { box-shadow: none; background: var(--track); }
+.ios .hm-fill, .ios .hm-dbar > i, .ios .br-f, .ios .hm-week .gb, .ios .prog .gb > div, .ios .lg i, .ios .cal-d.held, .ios .ep .rm, .ios .ep .add,
+.ios.dark .hm-fill, .ios.dark .hm-dbar > i, .ios.dark .br-f, .ios.dark .hm-week .gb, .ios.dark .prog .gb > div, .ios.dark .lg i, .ios.dark .cal-d.held { background-image: none !important; box-shadow: none; }
+/* Why it works: a taller chart and more room between the label, the number and the range (Kyson, Dec 11) */
+
+/* ================================================================== iOS 26: alert and paywall (3RD CLAUDE, Dec 11)
+   The permission alert as iOS 26 draws it, and the paywall in the Settings match look above. Delete to undo. */
+/* alert: a glass card with big corners, centred bold title and regular message, two capsules side by side; the one to tap
+   is filled blue. Card 300 wide, 16 in, 10 between the capsules: each 129 wide, centres 69.5 off the middle (the arrow) */
+.ios .ios-alert { width: 300px; border-radius: 34px; padding: 22px 16px 16px; overflow: visible;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 248, 250, 0.92));
+  box-shadow: inset 0 1px 0 #FFFFFF, inset 0 0 0 0.5px rgba(255, 255, 255, 0.8), 0 0 0 0.5px rgba(0, 0, 0, 0.05), 0 18px 44px rgba(30, 26, 36, 0.16); }
+.ios.dark .ios-alert { background: linear-gradient(180deg, rgba(60, 60, 64, 0.94), rgba(42, 42, 46, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 18px 44px rgba(0, 0, 0, 0.6); }
+.ios .ia-txt { padding: 0 8px; }
+.ios .ia-t { font: 600 17px/22px var(--font); letter-spacing: -0.43px; }
+.ios .ia-b { margin-top: 6px; font: 400 15px/20px var(--font); letter-spacing: -0.24px; }
+.ios .ia-btns { margin-top: 20px; gap: 10px; box-shadow: none; }
+.ios .ia-btn, .ios .ia-btn + .ia-btn { height: 48px; border-radius: 24px; background: rgba(120, 120, 128, 0.16); box-shadow: none; color: var(--text); font: 400 17px/22px var(--font); letter-spacing: -0.43px; }
+.ios.dark .ia-btn, .ios.dark .ia-btn + .ia-btn { background: rgba(120, 120, 128, 0.32); }
+.ios .ia-btn.pref, .ios.dark .ia-btn.pref, .ios .ia-btn + .ia-btn.pref, .ios.dark .ia-btn + .ia-btn.pref { background: var(--blue); color: #FFFFFF; font-weight: 600; }
+/* plans: flat cells with the iOS 26 corners; the plan not picked shows an empty ring where the check goes */
+/* trial timeline: each step a Settings icon tile in its colour (light: the colour, white glyph; dark: a dark tile, the glyph
+   in its colour, a faint rim); the line is green through today */
+/* the 3 days free row: a Settings cell (56 tall, 26 corners, a 30px tile, regular label) with the iOS 26 switch */
+/* labels regular, headings semibold; the check by "No payment due now" in green */
+/* Save your progress v2 (Dec 12): Cal AI's sign-up page 1:1 (31.png, measured at 393 wide, scaled x 390/393).
+   Title left at 34px; Apple pill 311x62 black (white in dark) with the Apple logo; Google pill 313x64 with a 2px ring and
+   the multicolour G; logo then label, centred as one group, 20px apart; "Would you like to sign in later? Skip" in black */
+/* v3 feel (Dec 12, Kyson: "you know it when you see it"): Cal AI's page is pure white, its type is a geometric sans (our
+   General Sans matches it), its back button a small pale circle with a thin arrow, its progress bar 3px with square ends.
+   Light: page --card-bg (#FFF), circle --bg; dark mirrors it: page --bg (#000), circle --card-bg */
+.sv-skip { color: var(--text); font-weight: 600; margin-left: 4px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; padding: 10px 2px; }
+
+/* ---- Grouped pick lists (MAIN, Dec 12). Kyson picked iOS Settings' grouped card for When you order, Your snack
+   times, Instead and Apps to lock: one card, rows with a 30 px tile, a hairline from the text inward, the tick on the
+   right. Plus overlapping snack times drawn as one piece that changes colour (screens.js dayBar). */
+.ios .opts { gap: 0; padding: 0; margin: 0 var(--pad); background: var(--card-bg); border-radius: 26px; overflow: hidden; }
+.ios .onb-body > .mid.top.opts { margin: 30px var(--pad) 0; padding: 0; }   /* the onboarding body's own top gap, outside the card */
+.ios .opts > .opt, .ios .opts > .opt.on, .ios .opts > .opt.own, .ios .opts > .opt.own.on,
+.ios.dark .opts > .opt, .ios.dark .opts > .opt.on, .ios.dark .opts > .opt.own.on { position: relative; height: auto; min-height: 56px; padding: 0 16px; gap: 12px; border-radius: 0; background: transparent; box-shadow: none; color: var(--text); }
+.ios .opts > .opt:has(.s), .ios.dark .opts > .opt.on:has(.s), .ios.dark .opts > .opt:has(.s) { min-height: 64px; }
+.ios .opts > .opt + .opt::before { content: ""; position: absolute; top: 0; left: 58px; right: 16px; height: 0.5px; background: var(--sep); pointer-events: none; }
+.ios .opts > .opt:has(> .app) + .opt::before, .ios .opts > .opt:has(> .app)::before { left: 58px; }
+.ios .opts > .opt:active { transform: none; opacity: 1; background: color-mix(in srgb, var(--text) 6%, transparent); }
+.ios .opts > .opt .dot { width: 30px; height: 30px; border-radius: 8px; }
+.ios .opts > .opt .dot .ic { width: 18px; height: 18px; }
+.ios .opts > .opt > .app { width: 30px !important; height: 30px !important; border-radius: 7px !important; flex: none; }
+.ios .opts > .opt .t, .ios .opts > .opt.own input { font: 400 17px/22px var(--font); letter-spacing: -0.43px; }
+.ios .opts > .opt .s { font: 400 15px/20px var(--font); letter-spacing: -0.24px; color: var(--ios-2); margin-top: 0; }
+
+/* ---- Audit fixes (3RD CLAUDE, Dec 12) ---- */
+/* Screen Time / Notifications: the alert's buttons are the only controls; the foot is an invisible spacer (keeps the alert's place) */
+/* Free trial: the timeline sits in the middle of the space between the title and the plans (it was ~200px short of the plans at 844) */
+/* Bug hunt fixes (Dec 12). A long or emoji Instead: the Settings row's "Instead" label never squeezes, the value shortens
+   with "..."; on Home and the Closed / Wait cards the name stays on one line inside the 56px row */
+.srow:has(> .end > .end-v) > .t { flex: 1 0 auto; }
+.srow .end:has(> .end-v) { flex: 0 1 auto; min-width: 0; padding-left: 12px; }
+.end-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srow .end:has(> .end-v) > .ic { flex: none; }
+.hm-in, .ins-rn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Wait v3 and Closed (2ND, Dec 12): one card (the app, the time or "Closed", one line), the Instead row under it, the
+   buttons at the bottom; the pair centred between the status bar and the first button like the shield. No top X. */
+.lf-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--pad) calc(var(--home) + 116px); }
+.lf.one .lf-body { padding-bottom: calc(var(--home) + 68px); }   /* Closed has one button, not two */
+.lf-card { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 18px 26px; }
+.lf-card .app { display: block; }
+.lf-app { position: relative; }
+.lf-badge { position: absolute; right: -9px; bottom: -9px; width: 30px; height: 30px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+.ios .lf-badge { background: var(--card-bg); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.5), 0 1px 4px rgba(0, 0, 0, 0.2); }
+.lf-num { margin-top: 14px; padding-right: 2px; font: 700 64px/72px var(--font); letter-spacing: -2px; font-variant-numeric: tabular-nums; }   /* padding: the last digit's tracking given back */
+.lf-t { margin-top: 18px; font: 700 28px/34px var(--font); letter-spacing: -0.6px; }
+.lf-line { margin-top: 2px; font: 500 15px/20px var(--font); color: var(--muted); }
+.ins-row { margin-top: 12px; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 18px; }
+.ins-row .hm-idot { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+.ins-rn { margin-top: 1px; font: 600 15px/19px var(--font); }
+body.mobile .lf-card { padding: 24px 18px 22px; }
+body.mobile .lf-num { font-size: 58px; line-height: 64px; }
+
+/* ---- Report a problem + Reports (MAIN, Dec 12) */
+.rp-box textarea { display: block; width: 100%; min-height: 190px; padding: 14px 16px; border: 0; outline: none; resize: none; background: transparent; color: var(--text); font: 400 17px/22px var(--font); letter-spacing: -0.43px; }
+.rp-box textarea::placeholder { color: var(--muted); }
+.rp-box textarea:disabled { opacity: 0.5; }
+.rp-send { transition: opacity 0.15s; }
+.rp-send.off { opacity: 0.35; }
+.rp-item { padding: 12px 16px; }
+.rp-item + .rp-item { box-shadow: inset 0 0.5px 0 var(--sep, color-mix(in srgb, var(--text) 10%, transparent)); }
+.rp-text { font: 400 16px/21px var(--font); letter-spacing: -0.31px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rp-meta { margin-top: 4px; color: var(--muted); }
+.ios .rp .sgroup { background: var(--card-bg); box-shadow: var(--card-sh); border-radius: 26px; }
+.ios .rp .rp-item + .rp-item { box-shadow: inset 0 0.5px 0 var(--tick-line); }
+
+/* A real iOS alert (2ND, Dec 12; Start over): centred over a scrim, scales in a touch, fades out. Destructive = red
+   capsule with a white label (no red text). Transform and opacity only. */
+.alert-host { position: absolute; inset: 0; display: grid; place-items: center; }
+.alert-host .ios-alert { position: relative; animation: al-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.alert-host .ios-alert { -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }   /* glass, as iOS: what is behind blurs, its text never reads through */
+.alert-host.closing .scrim, .alert-host.closing .ios-alert { opacity: 0; transition: opacity 0.18s; }
+@keyframes al-in { from { opacity: 0; transform: scale(1.06); } }
+.ia-btn[data-act] { cursor: pointer; }
+.ia-btn.danger, .ios .ia-btn.danger, .ios.dark .ia-btn.danger, .ios .ia-btn + .ia-btn.danger, .ios.dark .ia-btn + .ia-btn.danger { background: var(--red); color: #FFFFFF; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .alert-host .ios-alert { animation-name: fade-in; } }
+/* ---- Settings icon colours, iOS Settings style (MAIN, Dec 12). Extra system colours */
+.device { --purple: #AF52DE; --teal: #30B0C7; }
+.device.dark { --purple: #BF5AF2; --teal: #40C8E0; }
+/* Plan ready rows are tappable (MAIN, Dec 12) */
+
+/* ---- Save your progress v3 (3RD CLAUDE, Dec 12): a normal onboarding page. Apple is the main button, Google the light
+   one, Skip the text one; the body ends 30 above Apple so the card centres like Welcome */
+
+/* dark: the Add pill needs a visible fill next to the light Done pill */
+.ios.dark .pg-add, .ios.dark .pg-reset { background: #2C2C2E !important; }
+
+/* ---- Headings are clearly bold everywhere but Home (3RD CLAUDE, Dec 13; Kyson): Progress card titles and small card
+   labels, Settings and Edit Progress group headings, Later Pro, sheet titles, Apple-style card headings (Plan ready's Today) */
+.ios .prog .fc-h, .ios .prog .st-l, .ios .set .grp-label, .ios .ep .grp-label, .ios .set .pro-t, .ios .sheet .sh-head .h { font-weight: 700 !important; }
+
+/* ---- EXPERIMENT (Dec 13): Settings gets Progress's gradient top. Delete this whole block to undo it */
+.set .page.scroll > div { position: relative; z-index: 0; }
+.set .page.scroll > div::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto 0; height: 520px; background: linear-gradient(180deg, var(--wash1) 0%, var(--wash2) 45%, transparent 100%); pointer-events: none; }
+/* ---- end of the Settings gradient experiment */
+
+/* Home like Progress (Dec 13, 2ND CLAUDE): Progress's wash; a top row with the weekday and the streak (a 44 slot left of it
+   for a mascot, later); the snack time's name as the card's bold heading; two Progress-style tiles; the week chart like
+   Screen Time (stopped and opened anyway stacked on one bar, a legend), on Home and Progress */
+.scr.hm .hm-head, .scr.hm .hm-row { position: relative; }
+.hm-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.hm-side { display: flex; align-items: flex-end; gap: 8px; }
+.hm-mascot { width: 44px; height: 44px; flex: none; }
+.hm-streak { height: 36px; padding: 0 13px 0 10px; border-radius: 18px; background: var(--chunk); display: flex; align-items: center; gap: 5px; font: 600 15px/1 var(--font); white-space: nowrap; }
+.hm-streak.zero { color: var(--sub); }
+.hm-streak.zero .ic { color: var(--muted); }
+.hm-streak.pop { animation: hm-pop 0.62s cubic-bezier(0.3, 0.7, 0.4, 1) 0.5s both; }
+@keyframes hm-pop { 0% { transform: scale(1); } 30% { transform: scale(1.22); } 55% { transform: scale(0.94); } 78% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.tnum { font-variant-numeric: tabular-nums; }
+.hm-tt { display: flex; align-items: center; gap: 10px; height: 30px; }
+.hm-ti { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+.hm-tn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-pill { height: 30px; padding: 0 12px 0 10px; border-radius: 15px; background: var(--chunk-pill); display: flex; align-items: center; gap: 6px; font: 600 13px/1 var(--font); flex: none; }
+.ios.dark .hm-pill { background: var(--track); }
+.hm-bigrow { margin-top: var(--hm-bigm); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hm-apps { display: flex; gap: 6px; flex: none; }
+.hm-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: var(--hm-gap) var(--pad) 0; }
+.hm-tile { padding: 14px 16px; height: 96px; min-width: 0; }
+.hm-tl { font: 600 15px/20px var(--font); letter-spacing: -0.24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-tv { font: 700 28px/32px var(--font); letter-spacing: -0.6px; margin-top: 4px; white-space: nowrap; }
+.hm-of { font-size: 17px; line-height: 1; color: var(--muted); letter-spacing: -0.3px; }
+.hm-ts { font: 400 13px/18px var(--font); letter-spacing: -0.08px; color: var(--ios-2, var(--muted)); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ios .scr.hm .hm-h { font-weight: 700 !important; }
+.hm-r b { color: var(--text); font-weight: 600; }
+/* ---- The week chart v3, Home and Progress (3RD CLAUDE, Dec 13; Kyson: back to r47's shape, "how it was originally"):
+   one 24 wide bar a day, rounded 6; opened anyway stacked on top of held off, 2 apart, the pair sharing the rounding (round
+   top, round bottom). Held off in ink, bright white in dark; opened anyway coral #FF5A5F, a fill only, never text. Both parts
+   sit in one centred column (.wk-b). Legend: 9px rounded squares in the same colours. The bars grow (transform) on the way in */
+.wk, .wk-lg { --wk-max: 64px; --wk-ink: var(--text); --wk-red: #FF5A5F; }
+.ios.dark .wk, .dark .wk, .ios.dark .wk-lg, .dark .wk-lg { --wk-ink: #FFFFFF; }
+.wk { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); margin-top: var(--hm-wkm, 12px); }
+.wk.wk-pg { --wk-max: 76px; margin-top: 12px; }
+.wk-d { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.wk-a { height: calc(var(--wk-max) + 6px); display: flex; align-items: flex-end; justify-content: center; width: 100%; }
+.hm-wk.none .wk-a { height: 4px; }
+.wk-b { width: 24px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; }
+.wk-b > i { display: block; flex: none; width: 100%; border-radius: 0; }
+.wk-b > i:first-child { border-top-left-radius: 6px; border-top-right-radius: 6px; }
+.wk-b > i:last-child { border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
+.wk-s { background: var(--wk-ink); }
+.wk-o { background: var(--wk-red); }
+.wk-l { margin-top: 8px; font: 400 13px/16px var(--font); letter-spacing: -0.08px; color: var(--ios-2, var(--muted)); }
+.wk-l.on { font-weight: 700; color: var(--text); }
+.wk-lg { display: flex; gap: 16px; margin-top: 12px; font: 400 13px/16px var(--font); letter-spacing: -0.08px; color: var(--sub); }
+.wk-lg span { display: flex; align-items: center; gap: 6px; }
+.wk-lg i { width: 9px; height: 9px; border-radius: 2.5px; flex: none; }
+@media (prefers-reduced-motion: reduce) { .hm-streak.pop { animation: none; } }
+
+/* ---- Dark icon tiles (3RD CLAUDE, Dec 13; Kyson's rule, again): in dark every icon tile is a black tile with its glyph
+   in colour, never a solid colour tile with a white glyph. Progress "When you tried" icons and the Lock now pop-up's tile
+   were the last solid ones; app-measure's darkTileChecks walks every screen and sheet so it can't come back */
+.ios.dark .br-ic, .ios.dark .lp-tile { background: linear-gradient(180deg, #232325, #111113) !important; color: var(--c, var(--muted)) !important; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12) !important; }
+
+/* ---- All time v2 (3RD CLAUDE, Dec 13; Kyson: the nested tiles "look like Windows"): no boxes in the card. Two columns
+   split by a hairline (inset, so it never meets the row line), a hairline between the rows, the label small and the
+   number big like the half tiles at the top of Progress */
+.at-grid { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; }
+.at-c { position: relative; min-width: 0; padding: 10px 0 14px; }
+.at-c:nth-child(even) { padding-left: 16px; }
+.at-c:nth-child(odd) { padding-right: 16px; }
+.at-c:nth-child(even)::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 0.5px; background: var(--sep, var(--line)); }
+.at-c:nth-child(n+3) { padding: 14px 0 2px; border-top: 0.5px solid var(--sep, var(--line)); }
+.at-c:nth-child(n+3):nth-child(even) { padding-left: 16px; }
+.at-c:nth-child(n+3):nth-child(odd) { padding-right: 16px; }
+.at-c:nth-child(n+3):nth-child(even)::before { top: 14px; bottom: 2px; }
+.at-l { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.at-v { margin-top: 4px; font: 700 28px/32px var(--font); letter-spacing: -1px; white-space: nowrap; }
+.at-v svg { vertical-align: -2px; margin-right: 3px; }
+.at-u { font-size: 17px; line-height: 1; letter-spacing: -0.3px; color: var(--muted); }
+
+/* iOS light polish (Dec 13, 2ND CLAUDE): light matches dark's finish. Plain systemGroupedBackground (no grey wash),
+   Apple's fill for the small pills, a black progress fill, and Lock now as a white glass button instead of a black slab. */
+.device.ios:not(.dark) { --wash1: #F2F2F7; --wash2: #F2F2F7; }
+.ios:not(.dark) .hm-pill, .ios:not(.dark) .hm-next { background: var(--ios-fill); color: #000; }
+.ios:not(.dark) .hm-fill { background: #000 !important; }
+.ios:not(.dark) .fab { background: rgba(255, 255, 255, 0.9); background-image: none; color: #000;
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.12); }
+/* sheets: the grabber and title drag down to dismiss (Dec 13, 2ND CLAUDE) */
+.sheet .grab, .sheet .sh-head, .sheet .sh-sub { touch-action: none; }
+
+/* ================================================================ glitch hunt r50 fixes (3RD CLAUDE, Dec 15)
+   Nothing sits under Continue / Claim deal / Save (those pages scroll or tighten up), text shrinks to fit instead of
+   "Aftern…", and the page fades under the fixed bars instead of being cut. The width rules need a real small phone
+   (the framed 390 on a computer never matches); the height ones are body.mobile only. */
+/* a soft 16px fade where a page scrolls under a fixed top (back / X bar, the title, the search field), not a hard cut */
+.onb-body.scroll::before, .scr > .scroll::before { content: ""; display: block; flex: none; position: sticky; z-index: 3; top: 0; height: 16px; margin-bottom: -16px;
+  background: linear-gradient(180deg, var(--bg), transparent); pointer-events: none; }
+.scr > .scroll[data-keep="apps"]::before { height: 14px; margin: -14px 0 0; }   /* the list's 14px gap is inside its scroller */
+/* iOS 26's scroll edge under the floating tab bar: from the bar's middle down the page fades to plain, nothing peeks out below it */
+.scr:has(> .tabs)::before { content: ""; position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: calc(max(calc(var(--home) - 8px), 10px) + 40px);
+  background: linear-gradient(180deg, transparent, var(--bg) 40px); pointer-events: none; }
+.hm-big { white-space: nowrap; }   /* Home's countdown is always one line */
+.when .num { white-space: nowrap; }   /* time editor: From / To one line */
+.prog.editing .navbar > div:first-child { visibility: hidden; }   /* Progress edit: the bar holds Add, Reset and Done; its small title ran into Reset */
+@media (max-width: 374px) {
+  .ios .set .srow .t, .ios .set .srow .end { font-size: 15px; line-height: 20px; letter-spacing: -0.24px; }   /* "Heads-up before lock" fits */
+  .hm-tile { padding-left: 12px; padding-right: 12px; }
+  
+}
+@media (max-width: 359px) {
+  .title { text-wrap: balance; }   /* no lone word on a title's last line */
+  body.mobile #root > .scr.hm { --hm-bigf: 34px; --hm-bigl: 40px; }
+  .hm-apps { gap: 4px; }
+  .hm-apps .app { width: 26px !important; height: 26px !important; border-radius: 7px !important; }
+  .hm-tiles { gap: 10px; }
+  .hm-tl { font-size: 13px; line-height: 18px; letter-spacing: -0.1px; }
+  
+  
+  .set .chunk[data-act="plan"] { gap: 10px !important; padding: 0 12px !important; }   /* the Later Pro line stays one line */
+  .set .chunk[data-act="plan"] .pro-dot { width: 34px !important; height: 34px !important; }
+  .set .chunk[data-act="plan"] .pro-s { letter-spacing: -0.2px; }
+  
+  .ios .set .srow .end { font-size: 0; gap: 0; }   /* Settings: the values go, the chevrons stay */
+  .ios .set .srow .end .end-v { display: none; }
+  .ios .when .num { font-size: 19px; }
+  #root .st-l, #root .at-l { font-size: 12px; letter-spacing: -0.2px; }   /* Progress stat labels */
+  #root .card:has(> .st-l) { padding-left: 12px !important; padding-right: 12px !important; }
+  .fc-r { font-size: 12px; white-space: nowrap; }   /* the December legend stays one line */
+  .ios .ep .row .t { font-size: 16px; line-height: 20px; text-wrap: balance; }
+}
+
+
+/* keyboard focus (Dec 17 check): a ring when Tab or the arrows move focus; a finger tap never shows it */
+.device [data-act]:focus, .device .wcol:focus, .device [data-scratch]:focus { outline: none; }
+.device [data-act]:focus-visible, .device .wcol:focus-visible, .device [data-scratch]:focus-visible { outline: 3px solid #0A84FF; outline-offset: 2px; }
+
+/* Privacy, Terms, Get help (Dec 17): plain reading pages */
+.lg .lg-date { margin: 14px calc(var(--pad) + 4px) 0; font: 500 13px/18px var(--font); color: var(--muted); }
+.lg .lg-lead { font: 500 15px/21px var(--font); color: var(--sub); }
+.lg .lg-sec { padding: 16px 18px 14px; }
+.lg .lg-sec h2 { margin: 0 0 6px; font: 700 17px/22px var(--font); letter-spacing: -0.3px; color: var(--text); }
+.lg .lg-sec p, .lg .lg-sec li { margin: 0; font: 400 15px/21px var(--font); color: var(--sub); }
+.lg .lg-sec p + p { margin-top: 8px; }
+.lg .lg-sec ul { margin: 0; padding-left: 20px; }
+.lg .lg-sec li + li { margin-top: 4px; }
+.lg .lg-sec ul + p { margin-top: 8px; }
+.lg .lg-in { color: var(--blue); text-decoration: none; font-weight: 600; }
+.lg .lg-link { display: flex; align-items: center; gap: 12px; margin: 10px -4px 0; padding: 10px 4px; border-radius: 12px; text-decoration: none; color: var(--text); }
+.lg .lg-link .t { flex: 1; font: 600 16px/20px var(--font); }
+.lg .lg-link + .lg-link { margin-top: 0; box-shadow: inset 0 0.5px 0 var(--tick-line); border-radius: 0; }
+.lg .lg-link:focus-visible { outline: 3px solid #0A84FF; outline-offset: 2px; }
+
+/* the food apps' tiles (Dec 17): our own art, no company logos. Light: colour tile + white glyph. Dark: black tile + colour glyph */
+.art { background: var(--c) !important; color: #FFFFFF; }
+.art > svg { display: block; width: 56%; height: 56%; margin: 22% auto 0; }
+.device.dark .art { background: #000000 !important; color: var(--c); }
+.device.dark .o-dd.art { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 20px rgba(0, 0, 0, 0.5); }   /* a black tile on the phone's black screen */
