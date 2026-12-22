@@ -456,7 +456,7 @@
 .o-plan.o-band .o-in { height: 96px; box-shadow: none; }
 .o-plan.on .o-nm, .o-plan.on .o-pr { color: var(--ink); }
 .o-plan.on:not(.o-band) .o-in { box-shadow: inset 0 0 0 2px var(--accent); }
-.o-plan.o-band.on { background: linear-gradient(160deg, #E8457F 0%, #F2649A 50%, #FF8DB3 100%); }   /* light: the deal price pink (Kyson, Dec 16); darker end behind the white tag */
+.o-plan.o-band.on { background: linear-gradient(120deg, #E23C78 0%, #F45E98 38%, #FFB3CF 62%, #F45E98 88%); }   /* light: the deal price pink (Kyson, Dec 16), shiny like the dark one's light streak (Kyson, Dec 22) */
 .dark .o3d .o-plan.o-band.on { background: linear-gradient(120deg, #4F5BEA 0%, #6C7BFF 38%, #A8D8FF 62%, #6C7BFF 88%); }
 .o-plan.o-band.on .o-tag { color: #FFFFFF; }
 .o-pnote { position: absolute; left: 0; right: 0; bottom: 146px; text-align: center; font: 450 15px/18px "InterV", sans-serif; color: var(--sub); }
