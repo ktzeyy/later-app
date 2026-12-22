@@ -90,11 +90,31 @@
   const slotOf = (lk) => { const w = lk.locked ? lk.win : lk.next; return w && (w.slot || { name: 'Lock now', icon: 'lock', color: 'gray' }); };
   const tt = (lead, n, r, right) => `<div class="h3-tt">${lead}<div style="min-width:0"><div class="n">${esc(n)}</div>${r ? `<div class="r">${r}</div>` : ''}</div>${right}</div>`;
 
+  // ---------------------------------------------------------------- the mascot on Home (a sketch, Dec 22, 3RD CLAUDE; off until Kyson picks it)
+  // V.HOME_MASCOT = true shows one panda in the snack-time pass, standing on its perforation in front of the sky object,
+  // its pose by the state: free time idle, locked "not now", locked at late night sleepy (holding a lock), right after you
+  // held off (a real hold-off in the last 30 min, never the sample history) cheering + the streak pill pops, and no apps
+  // or no snack times waving. The art is a placeholder (2ND's mascot v2): to swap it, replace the files in img/mascot/
+  // (<pose>.webp and <pose>-dark.webp, the dark one has a lighter rim) or change the names in V.MASCOT_ART.
+  V.HOME_MASCOT = false;
+  V.MASCOT_ART = { dir: 'img/mascot/', pose: { free: 'idle', locked: 'notnow', night: 'sleepy', held: 'cheer', empty: 'wave' } };
+  const HELD_MS = 30 * 60000;
+  V.mascotState = (S, c, lk, tint) => {
+    const last = S.events.reduce((a, e) => (e.t <= c.now && (!a || e.t > a.t) ? e : a), null);
+    if (last && last.kind === 'stopped' && c.now - last.t < HELD_MS) return 'held';
+    if (!S.apps.length || (!lk.locked && !lk.next)) return 'empty';
+    if (lk.locked) return tint === 'night' ? 'night' : 'locked';
+    return 'free';
+  };
+  const mascot = (state) => { const A = V.MASCOT_ART, f = A.pose[state] || A.pose.free;
+    return `<i class="h3-mas m-${state}" aria-hidden="true" style="--m-l:url(${A.dir}${f}.webp);--m-d:url(${A.dir}${f}-dark.webp)"></i>`; };
+
   // ================================================================ Home
   SC.home = (S, ui, c, mirror) => {
     const now = c.now, lk = c.lock, st = c.stats, apps = S.apps, hl = V.homeLive(lk, now);
     const d0 = L.dayStart(now), dayOf = (t) => { const dd = Math.round((L.dayStart(t) - d0) / L.DAY); return dd === 0 ? '' : dd === 1 ? 'tomorrow' : L.weekday(t).slice(0, 3); };
     const slot = slotOf(lk), tint = tintOf(slot);
+    const ms = V.HOME_MASCOT ? V.mascotState(S, c, lk, tint) : null;   // null: the live Home, unchanged
     let line, cap;
     if (lk.locked) { line = `Apps unlock at ${L.fmtClock(lk.end)}`; cap = `<div class="h3-cap">${ic('lock', 2.4)}Locked</div>`; }
     else { line = lk.next ? `Apps lock ${dayOf(lk.next.start) ? dayOf(lk.next.start) + ' ' : ''}at ${L.fmtClock(lk.next.start)}` : 'All snack times are off'; cap = `<div class="h3-cap press" data-act="lock-now">Lock now</div>`; }
@@ -102,14 +122,14 @@
     const range = slot && slot.from != null ? L.fmtRange(slot.from, slot.to) : (lk.locked ? `Until ${L.fmtClock(lk.end)}` : '');
     const head = slot ? tt(tile(slot.icon, slot.color), slot.name, range, cap) : tt(tile('lock-open', 'gray'), 'No snack time', '', cap);
     const inner = `${head}<div class="h3-big${/h/.test(hl.big) ? ' long' : ''}" data-live="hbig" data-day="${hl.day}">${hl.big}</div><div class="h3-line">${line}</div>
-      ${lk.locked || lk.next ? `<div class="h3-trk"><i data-live="hfill" style="width:${hl.fill}%"></i></div>` : ''}`;
+      ${lk.locked || lk.next ? `<div class="h3-trk"><i data-live="hfill" style="width:${hl.fill}%"></i></div>` : ''}${ms ? mascot(ms) : ''}`;
     const stack = apps.slice(0, 4).map((a) => `<span data-act="try-app" data-arg="${esc(a)}">${appI(a, 30, 9)}</span>`).join('');
     const stub = `${apps.length ? `<span class="h3-stack">${stack}</span><span class="napps">${apps.length} app${apps.length === 1 ? '' : 's'}</span>` : '<span class="h3-lab">No apps yet</span>'}
       <span class="ins press" data-act="open-instead" aria-label="Do instead${S.instead.name ? `: ${esc(S.instead.name)}` : ''}">${insTile(S, 's26')}<span>${esc(S.instead.name)}</span></span>`;
     const sk = st.all.streak, td = st.week[st.week.length - 1], wp = V.weekPips(S, c);
     const first = mirror || !ui.homeGrown; if (!mirror) ui.homeGrown = true;   // coins pop and numbers count up on the first open only
     const held = V.weekHeld(S, c);
-    return `<div class="scr hm h3 k3d"${first && !mirror ? ' data-countup' : ''}>
+    return `<div class="scr hm h3 k3d${ms ? ` h3m h3m-${ms}` : ''}"${first && !mirror ? ' data-countup' : ''}>
       <div class="page scroll${first ? '' : ' nogrow'}" data-keep="home"${mirror ? '' : ' data-nav'} style="position:absolute;inset:0"><div style="position:relative;padding-top:var(--top);padding-bottom:calc(var(--home) + 120px)">
         <div class="hm-head"><h1 class="h3-h1">Today<span class="m">${L.fmtDate(now)}</span></h1>
           <div class="h3-side"><div class="hm-streak h3-glass${sk ? '' : ' zero'}" data-streak="${sk}">${sk ? V.flame(18) : ic('flame', 2)}<span>${cnt(sk)} ${sk === 1 ? 'day' : 'days'}</span></div></div></div>

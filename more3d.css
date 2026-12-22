@@ -160,6 +160,8 @@
 .m3-sheet .grab { width: 38px; height: 5px; border-radius: 3px; margin: 0 auto; background: color-mix(in srgb, var(--ink) 18%, transparent); }
 .m3-sheet .sh-head { display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 16px 24px 0; }
 .ios .m3-sheet .sh-head .h, .m3-sheet .sh-head .h { font: 800 24px/28px "InterV", sans-serif !important; letter-spacing: -0.8px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* small phones (320 wide): "Hidden cards", "Screen Time", "Appearance", "Open an app" were cut to "Hidden c..." (MAIN's ui-sweep, Dec 22) */
+@media (max-width: 359px) { .ios .m3-sheet .sh-head .h, .m3-sheet .sh-head .h { font-size: 20px !important; line-height: 24px !important; letter-spacing: -0.6px; } }
 .ios .m3-sheet .sh-head .done, .m3-sheet .sh-head .done { margin-left: auto; height: 36px; padding: 0 16px; border-radius: 18px; display: grid; place-items: center; flex: none; font: 650 15px/1 "InterV", sans-serif; letter-spacing: -0.2px; background: var(--track); color: var(--ink); }
 .ios .m3-sheet .sh-sub, .m3-sheet .sh-sub { padding: 6px 24px 0; font: 450 16px/21px "InterV", sans-serif; letter-spacing: -0.1px; color: var(--sub); }
 .m3-sheet .sh-body { padding-bottom: 2px; }

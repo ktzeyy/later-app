@@ -226,8 +226,8 @@
       <div class="o-cards">
         <div class="o-card o-pad o-glass"><div class="o-ch">Today</div><div class="o-daybar2">${pieces(picked).map(([a, b, c]) => `<i style="left:${a / 14.4}%;width:${(b - a) / 14.4}%;--c:${c}"></i>`).join('')}</div>
           <div class="o-hrs">${HRS.map(([t, x]) => `<span style="left:${x}%">${t}</span>`).join('')}</div></div>
-        <div class="o-card o-glass">${picked.map((t) => { const days = L.fmtDays(t.days);
-          return `<div class="o-row" data-act="edit-time-set" data-arg="${t.id}">${tile(t.icon, col(t.color))}<div style="min-width:0;overflow:hidden"><div class="o-n" style="overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div>${days === 'Every day' ? '' : `<div class="o-rs">${days}</div>`}</div><div class="o-v o-rng">${V.rng2(L.fmtRange(t.from, t.to))}</div>${chev}</div>`; }).join('')}</div>
+        ${picked.length ? `<div class="o-card o-glass">${picked.map((t) => { const days = L.fmtDays(t.days);
+          return `<div class="o-row" data-act="edit-time-set" data-arg="${t.id}">${tile(t.icon, col(t.color))}<div style="min-width:0;overflow:hidden"><div class="o-n" style="overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div>${days === 'Every day' ? '' : `<div class="o-rs">${days}</div>`}</div><div class="o-v o-rng">${V.rng2(L.fmtRange(t.from, t.to))}</div>${chev}</div>`; }).join('')}</div>` : ''}
         <div class="o-card o-glass"><div class="o-row" data-act="edit-apps">${tile('lock', 'var(--red)')}<div class="o-n">Apps locked</div><div class="o-v">${tiles(S.apps)}</div>${chev}</div>
           <div class="o-row" data-act="instead-set">${tile(S.instead.icon, V.insteadCol(S.instead))}<div class="o-n">Do instead</div><div class="o-v" style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(S.instead.name)}</div>${chev}</div></div>
       </div></div>${foot(btn('Start', 'start'))}`);
@@ -281,11 +281,14 @@
   // behind the icon (round 3: one generated object copied into a perspective crowd by a script), 1 padlocks, 2 padlocks with one
   // glowing padlock in front that takes the icon's place, 3 blank app tiles with lock
   // badges, 4 plain takeout bags with locks; img/pro-pN-light|dark.webp as a CSS background
+  // | 'w1'..'w4' (Dec 22): p3's tilted wall kept exactly, only the object on it changes (Kyson liked p3 light's fill, not its tiles):
+  // 1 phones, screens off with a small lock, 2 glossy blank app icons in the palette (muted dark, pastel light), 3 the round-3
+  // padlock laid on the wall, 4 blank metal payment cards with a chip and a small lock; img/pro-wN-light|dark.webp
   V.PRO_WALL = 'food';
   const proWall = () => Array.from({ length: 48 }, (_, i) => { const [g, c] = WALL[(i * 5 + Math.floor(i / 8) * 3) % WALL.length]; return V.art(g, c, 'o-app'); }).join('');
   SC.pro = (S, ui) => {
     const yearly = (ui.plan || 'yearly') === 'yearly', b = proBits(yearly);
-    const art = /^p[1-4]$/.test(V.PRO_WALL), wall = art ? '' : proWall();
+    const art = /^(p[1-4]|w[1-4])$/.test(V.PRO_WALL), wall = art ? '' : proWall();
     return page('o-pro', `${S.dealSeen ? '' : `<div class="back o-close o-pwc" data-act="pw-close" aria-label="Close">${ic('x', 2.2)}</div>`}
       ${art ? `<div class="o-art o-${V.PRO_WALL}" aria-hidden="true"></div>` : `<div class="o-wall" aria-hidden="true"><div class="o-plane">${wall}</div></div><i class="o-spot"></i>`}
       ${V.PRO_WALL === 'p2' ? '' : `<div class="o-lit"><img class="o-app o-icon" src="icon/icon-512.png" alt="Later app icon" draggable="false"><span class="o-badge">${ic('lock', 2.6)}</span></div>`}
