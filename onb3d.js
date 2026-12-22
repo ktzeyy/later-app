@@ -122,13 +122,15 @@
     box._raf = requestAnimationFrame(f);
   };
 
-  // ================================================================ O5 The science: app opens per week fell 57% over 6 weeks (Grüning et al., PNAS 2023)
-  SC.science = (S, ui) => { const wk = [100, 81, 68, 58, 49, 43];
-    return page('o-science', pg(ui, 57, ['Why waiting', 'works so well'], '', `
-      <div class="o-card3 o-scard"><div class="o-c-h">App opens</div><div class="o-sval">57%<span>fewer</span></div>
-        <div class="o-chart">${[100, 50, 0].map((v) => `<div class="o-g" style="top:${100 - v}%"><span class="o-lab">${v}%</span></div>`).join('')}<div class="o-bars">${wk.map((v, i) => `<i class="${i === 5 ? 'o-last' : ''}" style="height:${v}%;animation-delay:${140 + i * 70}ms"></i>`).join('')}</div></div>
-        <div class="o-sx o-lab">${wk.map((v, i) => `<span class="${i === 5 ? 'on' : ''}">Wk ${i + 1}</span>`).join('')}</div></div>
-      <p class="o-lab o-src"><a href="https://doi.org/10.1073/pnas.2213114120" target="_blank" rel="noopener">Grüning et al., PNAS, 2023</a></p>`, btn('Continue', 'go', 'times'))); };
+  // ================================================================ O5 The science (Grüning et al., PNAS 2023, the "one sec" app: 280 people, 6 weeks,
+  // mostly social media apps): "reduction of actual target app openings by 57% after having used one sec for 6 wk". Dec 22 (Kyson: every
+  // stat legit): only the two numbers the paper gives, week 1 and week 6; the old 6-week curve was made up.
+  SC.science = (S, ui) => { const wk = [100, 43], at = [1, 6];
+    return page('o-science', pg(ui, 57, ['Why', 'waiting works'], '', `
+      <div class="o-card3 o-scard"><div class="o-c-h">App opens in a study</div><div class="o-sval">57%<span>fewer</span></div>
+        <div class="o-chart">${[100, 50, 0].map((v) => `<div class="o-g" style="top:${100 - v}%"><span class="o-lab">${v}%</span></div>`).join('')}<div class="o-bars">${wk.map((v, i) => `<i class="${i === 1 ? 'o-last' : ''}" style="height:${v}%;animation-delay:${140 + i * 70}ms"></i>`).join('')}</div></div>
+        <div class="o-sx o-lab">${at.map((w, i) => `<span class="${i === 1 ? 'on' : ''}">Week ${w}</span>`).join('')}</div></div>
+      <p class="o-lab o-src">one sec app · 280 people · <a href="https://doi.org/10.1073/pnas.2213114120" target="_blank" rel="noopener">Grüning et al., PNAS, 2023</a></p>`, btn('Continue', 'go', 'times'))); };
 
   // ================================================================ O6 When you order: the snack times (pick all that apply), Custom last
   SC.times = (S, ui) => {
@@ -246,8 +248,6 @@
 
   // ================================================================ P2 the paywall: our own locked bag render with snacks round it (no other company's logos: Dec 17 launch pass), the claim and its study, a
   // carousel of what Pro does, the two plans, Start free trial. The X shows until the exit offer has been seen once
-  // the wall behind: our own food tiles, greyed out (Kyson, Dec 17: the first Pro design back, with our pictures instead of logos)
-  const WALL = [['hamburger', 'blue'], ['pizza', 'orange'], ['drumstick', 'gold'], ['cup-soda', 'teal'], ['sandwich', 'pink'], ['ice-cream-cone', 'indigo'], ['coffee', 'orange'], ['popcorn', 'pink'], ['soup', 'teal']];
   const ring = (frac) => { const r = 19, c = 2 * Math.PI * r; return `<svg class="o-rg" viewBox="0 0 44 44"><circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--track)" stroke-width="3.5"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--indigo)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${c * frac} ${c}" transform="rotate(-90 22 22)"/></svg>`; };
   const ITEMS = () => [
     ['Snack times', `<div class="o-ci" style="--c:var(--orange)">${ic('clock', 2.2).replace('<svg', '<svg class="o-g"')}</div>`],
@@ -275,24 +275,15 @@
     if (V.PRO_FEAT === 'rows') return `<div class="o-frows o-glass">${FEAT.map(([g, c, , l]) => `<div class="o-fr">${V.art(g, c, 'o-ft')}<div class="o-fl2">${l}</div></div>`).join('')}</div>`;
     return `<div class="o-car" data-car data-noswipe>${ITEMS().map(([, h]) => `<div class="o-it">${h}</div>`).join('')}</div><div class="o-clab" data-clab></div>`;
   };
-  // Dec 18, Kyson: keep the wall's tilt and layout, but the food icons are ugly and "don't fit our app anymore".
-  // (pills / all locks / the app's own icons were tried next; he called them all horrible). V.PRO_WALL: 'food' (live)
-  // | 'p1'..'p4' (Dec 18 rounds 2-3, ElevenLabs; art1-4 scenes were "too off topic"): a crowd of matte 3D things
-  // behind the icon (round 3: one generated object copied into a perspective crowd by a script), 1 padlocks, 2 padlocks with one
-  // glowing padlock in front that takes the icon's place, 3 blank app tiles with lock
-  // badges, 4 plain takeout bags with locks; img/pro-pN-light|dark.webp as a CSS background
-  // | 'w1'..'w4' (Dec 22): p3's tilted wall kept exactly, only the object on it changes (Kyson liked p3 light's fill, not its tiles):
-  // 1 phones, screens off with a small lock, 2 glossy blank app icons in the palette (muted dark, pastel light), 3 the round-3
-  // padlock laid on the wall, 4 blank metal payment cards with a chip and a small lock; img/pro-wN-light|dark.webp
-  V.PRO_WALL = 'food';
-  const proWall = () => Array.from({ length: 48 }, (_, i) => { const [g, c] = WALL[(i * 5 + Math.floor(i / 8) * 3) % WALL.length]; return V.art(g, c, 'o-app'); }).join('');
+  // the wall behind the icon: w2 (Kyson's pick, Dec 22: "way better"), p3's tilted wall of glossy blank app tiles with a food glyph
+  // on every tile; img/pro-w2-light|dark.webp as a CSS background. The other walls (the food-tile wall, p1-p4, w1, w3, w4) were
+  // taken out on Dec 23; their masters stay in art/.
   SC.pro = (S, ui) => {
     const yearly = (ui.plan || 'yearly') === 'yearly', b = proBits(yearly);
-    const art = /^(p[1-4]|w[1-4])$/.test(V.PRO_WALL), wall = art ? '' : proWall();
     return page('o-pro', `${S.dealSeen ? '' : `<div class="back o-close o-pwc" data-act="pw-close" aria-label="Close">${ic('x', 2.2)}</div>`}
-      ${art ? `<div class="o-art o-${V.PRO_WALL}" aria-hidden="true"></div>` : `<div class="o-wall" aria-hidden="true"><div class="o-plane">${wall}</div></div><i class="o-spot"></i>`}
-      ${V.PRO_WALL === 'p2' ? '' : `<div class="o-lit"><img class="o-app o-icon" src="icon/icon-512.png" alt="Later app icon" draggable="false"><span class="o-badge">${ic('lock', 2.6)}</span></div>`}
-      <div class="o-hl"><div class="o-l1">Open apps</div><div class="o-l2"><b>57%</b> <span class="o-m">less</span></div></div>
+      <div class="o-art o-w2" aria-hidden="true"></div>
+      <div class="o-lit"><img class="o-app o-icon" src="icon/icon-512.png" alt="Later app icon" draggable="false"><span class="o-badge">${ic('lock', 2.6)}</span></div>
+      <div class="o-hl"><div class="o-l1">In a study, apps opened</div><div class="o-l2"><b>57%</b> <span class="o-m">less</span></div></div>
       ${proFeat()}
       ${plans(yearly, 'POPULAR', `<div class="o-pr">${V.PRICES.yearly}</div><div class="o-mo">${V.PRICES.yearlyMo}/mo</div>`)}
       <div class="o-pnote" data-live="pnote">${b.note}</div>

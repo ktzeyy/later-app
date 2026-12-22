@@ -591,14 +591,6 @@
 
 /* ------------------------------------------------------------------ Dec 17 launch pass (2ND CLAUDE): no other company's logos to sell
    the app, the 57% with its study, the plan's renewal words */
-/* the first Pro design back (Kyson, Dec 17: "it was my favorite page"): the greyed wall, the lit tile, its glow, now with our own food tiles */
-.o-wall { position: absolute; left: -60px; right: -60px; top: 0; height: 330px; perspective: 380px; perspective-origin: 50% 0%; overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, transparent 8%, #000 40%, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, transparent 8%, #000 40%, #000 60%, transparent 100%); }
-.o-plane { position: absolute; left: 50%; bottom: -40px; width: 640px; margin-left: -320px; transform: rotateX(62deg); transform-origin: 50% 100%; display: grid; grid-template-columns: repeat(8, 62px); gap: 18px; justify-content: center; }
-.o-plane .o-app { width: 62px; height: 62px; border-radius: 15px; filter: grayscale(1) brightness(0.34) contrast(1.1); }
-.device:not(.dark) .o3d .o-plane .o-app { filter: grayscale(1) brightness(1.05) contrast(0.8); opacity: 0.32; }
-.o-spot { position: absolute; left: 50%; top: 214px; width: 260px; height: 60px; margin-left: -130px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 70, 40, 0.30), transparent); }
-.device:not(.dark) .o3d .o-spot { background: radial-gradient(closest-side, rgba(255, 70, 40, 0.18), transparent); }
 .o-lit { position: absolute; left: 50%; top: 104px; width: 108px; margin-left: -54px; z-index: 2; }
 .o-lit .o-app { display: block; width: 108px; height: 108px; border-radius: 25px; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 18px 50px rgba(255, 60, 30, 0.45), 0 0 90px rgba(255, 60, 30, 0.35); }
 .device:not(.dark) .o3d .o-lit .o-app { box-shadow: 0 18px 40px rgba(255, 60, 30, 0.30), 0 6px 14px rgba(60, 30, 10, 0.18); }
@@ -646,19 +638,10 @@
 @keyframes o-pk { 0% { transform: none; } 40% { transform: translateY(5px) scale(0.93); } 100% { transform: none; } }
 .o3d .o-nchips .o-lk.locked { animation: o-pk 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
 @media (prefers-reduced-motion: reduce) { .o3d .o-nchips .o-lk.locked { animation: none; } }
-/* the Pro page's art (V.PRO_WALL 'p1'..'p4', Dec 18 round 3): one generated object (matte padlock, blank app tile with a lock
-   badge, takeout bag with a padlock; p2 adds the glowing glass padlock) copied into a crowd in true perspective by a script, lit by the
-   glow behind the icon. Light and dark each have their own picture. The box is 540 x 360 from 24 above the top; the picture is made for
-   it (the icon's spot is box 270, 182); its bottom fades out from 230, gone by 258, above the headline's ink (262). In p2 the glowing
-   padlock takes the icon's place (no .o-lit) */
+/* the Pro page's art: w2 (Kyson's pick, Dec 22), one picture for light and one for dark. The box is 540 x 360 from 24 above the
+   top; the picture is made for it (the icon's spot is box 270, 182); its bottom fades out from 230, gone by 258, above the
+   headline's ink (262) */
 .o-art { position: absolute; left: 50%; top: -24px; width: 540px; height: 360px; margin-left: -270px; background: 0 0 / 540px 360px no-repeat; pointer-events: none;
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 106px), transparent calc(100% - 78px));
   mask-image: linear-gradient(180deg, #000 calc(100% - 106px), transparent calc(100% - 78px)); }
-.o-art.o-p1 { background-image: url(img/pro-p1-light.webp); } .dark .o3d .o-art.o-p1 { background-image: url(img/pro-p1-dark.webp); }
-.o-art.o-p2 { background-image: url(img/pro-p2-light.webp); } .dark .o3d .o-art.o-p2 { background-image: url(img/pro-p2-dark.webp); }
-.o-art.o-p3 { background-image: url(img/pro-p3-light.webp); } .dark .o3d .o-art.o-p3 { background-image: url(img/pro-p3-dark.webp); }
-.o-art.o-p4 { background-image: url(img/pro-p4-light.webp); } .dark .o3d .o-art.o-p4 { background-image: url(img/pro-p4-dark.webp); }
-.o-art.o-w1 { background-image: url(img/pro-w1-light.webp); } .dark .o3d .o-art.o-w1 { background-image: url(img/pro-w1-dark.webp); }
 .o-art.o-w2 { background-image: url(img/pro-w2-light.webp); } .dark .o3d .o-art.o-w2 { background-image: url(img/pro-w2-dark.webp); }
-.o-art.o-w3 { background-image: url(img/pro-w3-light.webp); } .dark .o3d .o-art.o-w3 { background-image: url(img/pro-w3-dark.webp); }
-.o-art.o-w4 { background-image: url(img/pro-w4-light.webp); } .dark .o3d .o-art.o-w4 { background-image: url(img/pro-w4-dark.webp); }

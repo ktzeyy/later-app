@@ -15,7 +15,7 @@
     waitSec: 300, headsUp: 15,
     cards: V.DEFAULT_CARDS.map((c) => ({ ...c })),
     plan: null, dealSeen: false, screenTime: false, notifs: false,
-    manual: null, events: [], unlocks: {}, sample: true, theme: 'auto', startDay: null,
+    manual: null, events: [], unlocks: {}, sample: false, sampleOff: 1, theme: 'auto', startDay: null,   // Dec 22: no made-up history (Kyson: every stat legit)
   });
   // Saved data can be damaged or from an older build: put back anything of the wrong type, drop cards and events
   // this build doesn't know, add new cards as hidden. Nothing that is valid changes (Dec 12 bug test).
@@ -62,6 +62,8 @@
       if (s && s.v === 1) {
         if (!(s.waitSec >= 60)) s.waitSec = 300; // the wait went from seconds to minutes (Dec 10)
         (s.times || []).forEach((t) => { const p = V.PRESETS.find((q) => q.id === t.id); if (p) { t.icon = p.icon; t.color = p.color; } }); // Dec 11: Afternoon sun, Evening sunset; Dec 16: the sky through the day, Afternoon yellow, Evening orange
+        // Dec 22: the made-up sample history was on for everyone; switch it off once (Settings > Prototype can turn it back on for testing)
+        if (s && s.sampleOff !== 1) { s.sample = false; s.sampleOff = 1; }
         return repair({ ...fresh(), ...s });
       }
     } catch (e) { /* storage blocked */ }
@@ -121,7 +123,7 @@
       get lock() { return lock || (lock = L.lockAt(S, now)); },
       get events() { return events || (events = (S.sample ? L.sampleEvents(S, now) : []).concat(S.events)); },
       get stats() {
-        if (!stats) { const first = L.dayStart(S.sample ? Math.min(L.sampleStart(now), S.startDay || now) : (S.startDay || now)); stats = L.stats(S, this.events, now, first); }
+        if (!stats) { const since = S.sample ? Math.min(L.sampleStart(now), S.startDay || now) : (S.startDay || now); stats = L.stats(S, this.events, now, L.dayStart(since), since); }
         return stats;
       },
     };

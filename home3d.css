@@ -176,19 +176,7 @@
 .h3-mid { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); top: var(--top); bottom: calc(var(--home) + 124px); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
 .h3-mt { margin-top: 26px; font: 800 34px/38px "InterV", sans-serif; letter-spacing: -1.2px; }
 .h3-ms { margin-top: 8px; font: 450 17px/23px "InterV", sans-serif; color: var(--sub); letter-spacing: -0.2px; }
-/* the shield: the app on a soft halo of its snack time's colour, a frosted lock badge */
-.h3-halo { position: relative; width: 250px; height: 250px; display: grid; place-items: center; }
-.h3-halo::before { content: ""; position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(closest-side, var(--glow, rgba(255, 150, 70, 0.30)), transparent); }
-.dark .h3-halo { --glow: rgba(255, 140, 50, 0.18); }
-.h3-halo .rg { position: absolute; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 8px 24px rgba(200, 110, 60, 0.08); background: rgba(255, 255, 255, 0.18); }
-.dark .h3-halo .rg { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); background: rgba(255, 255, 255, 0.025); }
-.h3-bigapp { position: relative; width: 108px; height: 108px; }
-.h3-bigapp .h3-app { width: 108px; height: 108px; border-radius: 27px; box-shadow: 0 16px 32px rgba(60, 30, 20, 0.24), inset 0 0 0 0.5px rgba(0, 0, 0, 0.08); }
-.dark .h3-bigapp .h3-app { box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6); }
-.h3-badge { position: absolute; right: -12px; bottom: -12px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink);
-  background: rgba(255, 255, 255, 0.82); box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 16px rgba(60, 30, 20, 0.18); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
-.dark .h3-badge { background: rgba(44, 46, 62, 0.9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 16px rgba(0, 0, 0, 0.5); }
-.h3-badge svg { width: 20px; height: 20px; }
+.lh-c .h3-badge { right: auto; left: 50%; bottom: -22px; width: 48px; height: 48px; transform: translateX(-50%); }
 /* the wait and held off: the Home pass, used as a card in the middle of the page */
 .h3-mid .h3-passw { align-self: stretch; margin: 0; }
 .h3-mid .h3-in { text-align: left; }
@@ -263,3 +251,42 @@
 @media (max-width: 359px) { .h3-mas { width: 70px; height: 82px; right: 8px; } .h3m-held .h3-mas { width: 72px; height: 76px; } .h3m .h3-trk { width: calc(100% - 84px); }
   .h3m .h3-sky { display: none; } }   /* small phones: the panda is the pass's one object, clear of the big time */
 @media (prefers-reduced-motion: reduce) { .h3m .h3-mas, .h3m-held .hm-streak { animation: none; } }
+
+/* ---------------------------------------------------------------- the shield pages (Dec 22 late): the locked page + the wait.
+   V.SHIELD wall | pad | wallpad (home3d.js). The hero sits where the paywall's icon sits on the same w2 wall (centre 158 from the
+   top; the wall picture's lit spot is its 270, 182), so the two pages look like one app. Small phones: everything moves up. */
+.sh2 { --accent: #E8457F; --cy: 158px; --os: 128px; --hh: 272px; }
+.dark .sh2 { --accent: #6C7BFF; }
+.sh-mid { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); top: 0; bottom: calc(var(--home) + 124px); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.sh-hero { position: relative; flex: none; align-self: stretch; height: var(--hh); }
+.sh-art { position: absolute; left: 50%; top: calc(var(--cy) - 182px); width: 540px; height: 360px; margin-left: -270px; pointer-events: none;
+  background: url(img/pro-w2-light.webp) 0 0 / 540px 360px no-repeat; transform-origin: 270px 182px;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 106px), transparent calc(100% - 78px)); mask-image: linear-gradient(180deg, #000 calc(100% - 106px), transparent calc(100% - 78px)); }
+.dark .sh-art { background-image: url(img/pro-w2-dark.webp); }
+.sh-glow { position: absolute; left: 50%; top: calc(var(--cy) - 140px); width: 280px; height: 280px; margin-left: -140px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), transparent); }
+.sh2.ready .sh-glow { background: radial-gradient(closest-side, color-mix(in srgb, var(--green) 28%, transparent), transparent); }
+.sh-obj { position: absolute; left: 50%; top: calc(var(--cy) - var(--os) / 2); width: var(--os); height: var(--os); margin-left: calc(var(--os) / -2); }
+.sh-obj.pad { --ph: calc(var(--os) * 1.26); top: calc(var(--cy) - var(--ph) / 2); height: var(--ph); }
+.sh-obj img { position: absolute; inset: 0; width: 100%; height: 100%; display: none; -webkit-user-drag: none; filter: drop-shadow(0 16px 22px rgba(160, 40, 80, 0.28)); }
+.dark .sh-obj img { filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.7)); }
+.device:not(.dark) .sh2:not(.ready) .sh-obj img.l.n, .device:not(.dark) .sh2.ready .sh-obj img.l.y,
+.dark .sh2:not(.ready) .sh-obj img.d.n, .dark .sh2.ready .sh-obj img.d.y { display: block; }
+.sh-g { position: absolute; inset: 0 0 4% 0; display: grid; place-items: center; color: #FFFFFF; }
+.dark .sh-g { color: var(--accent); } .dark .sh2.ready .sh-g { color: var(--green); }
+.sh-g svg { width: 44%; height: 44%; }
+.sh2:not(.ready) .sh-g:not(.n), .sh2.ready .sh-g:not(.y) { display: none; }
+.sh-g.b { inset: auto -14px -8px auto; width: 46px; height: 46px; border-radius: 50%; background: #FFFFFF; color: #15140F; box-shadow: 0 6px 16px rgba(60, 30, 20, 0.2); }
+.dark .sh-g.b { background: #000000; color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 6px 16px rgba(0, 0, 0, 0.5); }
+.sh-g.b svg { width: 21px; height: 21px; }
+.sh2 .h3-mt { margin-top: 0; }
+.sh2 .h3-ins { margin: auto 0 18px; }   /* Do instead sits just above the buttons */
+.sh-wt { font: 600 20px/26px "InterV", sans-serif; letter-spacing: -0.5px; color: var(--sub); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh2:not(.ready) .sh-wt .y, .sh2.ready .sh-wt .n { display: none; }
+.sh2 .h3-wnum { margin-top: 2px; }
+.sh2 .h3-drain { align-self: stretch; margin: 16px 28px 0; }
+.device:not(.dark) .sh2 .h3-drain i { background: linear-gradient(90deg, #F27AA5, #E8457F); }
+.sh2.ready .h3-drain i, .device:not(.dark) .sh2.ready .h3-drain i { background: linear-gradient(90deg, #5EDB7E, #34C759); }
+.sh2 .h3-drain + .h3-ms { margin-top: 12px; }
+@media (max-height: 700px) { .sh2 { --cy: 122px; --os: 104px; --hh: 214px; } .sh-art { transform: scale(0.84); } }
+@media (max-height: 600px) { .sh2 { --cy: 100px; --os: 84px; --hh: 172px; } .sh-art { transform: scale(0.7); } .sh2 .h3-mt { font-size: 28px; line-height: 32px; }
+  .sh2 .h3-wnum { font-size: 52px; line-height: 54px; } .sh2 .h3-drain { margin-top: 12px; } .sh2 .h3-ins { margin-bottom: 12px; } }

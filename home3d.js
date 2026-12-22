@@ -33,7 +33,7 @@
   // this week's snack times so far (today's later ones too), oldest first: kept (its colour), opened anyway (coral), still to come (a ring)
   V.weekPips = (S, c, max = 7, fillKey = null) => {
     const now = c.now, today = L.dayStart(now), op = openedKeys(c);
-    const wins = L.schedWindows(S, weekStart(now), L.addDays(today, 1)).filter((w) => w.day <= today);
+    const since = c.stats.since ?? 0, wins = L.schedWindows(S, weekStart(now), L.addDays(today, 1)).filter((w) => w.day <= today && w.end > since);   // not before they started
     const pips = wins.map((w) => ({ c: w.slot.color, key: w.key, k: op.has(w.key) ? 'cor' : w.end <= now ? 'kept' : w.key === fillKey ? 'fill' : 'next' }));
     const ended = pips.filter((p) => p.k === 'kept' || p.k === 'cor');
     return { pips: pips.slice(-max), kept: ended.filter((p) => p.k === 'kept').length, total: ended.length };
@@ -43,7 +43,7 @@
   V.coinWeek = (S, c, anim = true) => {
     const now = c.now, today = L.dayStart(now), ws = weekStart(now), st = c.stats, first = L.dayStart(st.first || now);
     const byDay = new Map(st.week.map((w) => [w.day, w])), op = openedKeys(c);
-    const wins = L.schedWindows(S, ws, L.addDays(today, 1)), winsOf = (d) => wins.filter((w) => w.day === d);
+    const since = st.since ?? 0, wins = L.schedWindows(S, ws, L.addDays(today, 1)).filter((w) => w.end > since), winsOf = (d) => wins.filter((w) => w.day === d);
     return `<div class="h3-coins">${Array.from({ length: 7 }, (_, i) => {
       const d = L.addDays(ws, i), w = byDay.get(d) || { stopped: 0, opened: 0 }, isT = d === today, dw = winsOf(d);
       const delay = anim ? ` style="animation-delay:${120 + i * 70}ms"` : '';
@@ -147,37 +147,58 @@
   const insRow = (S) => `<div class="h3-ins h3-glass">${insTile(S)}<div><div class="h3-lab">Do instead</div><div class="t">${esc(S.instead.name)}</div></div></div>`;
   const insLower = (S) => (V.INSTEAD.some((x) => x.name === S.instead.name) ? S.instead.name.toLowerCase() : S.instead.name);
 
-  // the iOS shield (it can't open Later): the app on a soft halo of its snack time's colour, a frosted lock
+  // ---------------------------------------------------------------- the shield pages: the locked page + the wait (Dec 22 late redesign)
+  // Kyson: the app's made-up logo in the middle "is what's making it look so bad" (we can't use real logos), so the app is only
+  // named in words and the hero is ours: the paywall's w2 wall (his favourite) with a glossy pink tile and the lock on it. The wait
+  // is the same page with an hourglass; when it's over the tile goes green and the lock opens.
+  // V.SHIELD: wall = the wall + the tile | pad = a 3D padlock, no wall (Kyson's pick, live) | wallpad = the padlock on the wall.
+  // Pictures: python tools/lock-tiles.py -> img/tiles/hero-*.webp
+  V.SHIELD = 'pad';   // Dec 22: Kyson picked B, the padlock, shiny like the paywall's POPULAR band
+  const shImg = (f, cls) => `<img class="${cls}" src="img/tiles/hero-${f}.webp" alt="" draggable="false">`;
+  // glyphs: [[icon, 'n' (counting) | 'y' (ready) | '', badge?]]
+  const shHero = (glyphs) => {
+    const pad = V.SHIELD !== 'wall';
+    const pics = pad ? shImg('pad-pink-light', 'l n') + shImg('pad-green-light', 'l y') + shImg('pad-indigo-dark', 'd n') + shImg('pad-green-dark', 'd y')
+      : shImg('tile-pink-light', 'l n') + shImg('tile-green-light', 'l y') + shImg('tile-dark', 'd n y');
+    const g = glyphs.map(([name, st, badge]) => `<span class="sh-g ${st || 'n y'}${badge ? ' b' : ''}" data-g="${name}">${ic(name, badge ? 2.6 : 2.2)}</span>`).join('');
+    return `<div class="sh-hero" aria-hidden="true">${V.SHIELD === 'pad' ? '<i class="sh-glow"></i>' : '<i class="sh-art"></i>'}<div class="sh-obj${pad ? ' pad' : ''}">${pics}${g}</div></div>`;
+  };
+  const shFoot = (btns) => `<div class="foot solid shield">${btns}</div>`;
+
+  // the iOS shield (it can't open Later): "McDonald's is locked", until when, what to do instead
   SC.locked = (S, ui, c) => {
     const app = ui.params.app;
-    return `<div class="scr lf h3 k3d"><div class="status abs"></div><div class="h3-mid" data-m="lock-head">
-        <div class="h3-halo"><i class="rg" style="inset:22px"></i><i class="rg" style="inset:58px"></i><div class="h3-bigapp">${appI(app, 108, 27)}<span class="h3-badge">${ic('lock', 2.6)}</span></div></div>
-        <div class="h3-mt">${esc(app)} is locked</div><div class="h3-ms" data-m="lock-sub">${c.lock.locked ? 'Until ' + L.fmtClock(c.lock.end) : 'Locked'} · Instead, ${esc(insLower(S))}</div></div>
-      <div class="foot solid shield">${'<div class="btn" data-act="sh-close">Close</div>'}<div class="btn text" data-act="sh-anyway">Open anyway</div></div></div>`;
+    return `<div class="scr lf h3 k3d sh2 sh-${V.SHIELD}"><div class="status abs"></div><div class="sh-mid" data-m="lock-head">
+        ${shHero(V.SHIELD === 'wall' ? [['lock']] : [])}
+        <div class="h3-mt">${esc(app)} is locked</div><div class="h3-ms" data-m="lock-sub">${c.lock.locked ? 'Until ' + L.fmtClock(c.lock.end) : 'Locked'}</div>
+        ${insRow(S)}</div>
+      ${shFoot('<div class="btn" data-act="sh-close">Close</div><div class="btn text" data-act="sh-anyway">Open anyway</div>')}</div>`;
   };
 
-  // the wait as a pass (Kyson: no ring, no dial): the app, big digits, a track that drains, when it opens; full and green when it's over
+  // the wait (Kyson: no ring, no dial): the same page, an hourglass, big digits, a track that drains, when it opens; green when it's over
   SC.wait = (S, ui, c) => {
     const app = ui.params.app, sec = S.waitSec;
     const left = ui.waitEnd ? Math.max(0, Math.ceil((ui.waitEnd - Date.now()) / 1000)) : sec;
     const opensAt = L.fmtClock(Math.round((ui.waitEnd || Date.now() + sec * 1000) / 60000) * 60000);
     const frac = left ? left / sec : 1;
-    const inner = `${tt(appI(app, 34, 9, true), app, `${V.waitShort(sec)} wait`, '')}
-      <div class="h3-wnum" data-live="num">${left ? V.mm(left) : 'Ready'}</div>
-      <div class="h3-drain"><i data-live="drain" style="transform:scaleX(${frac.toFixed(4)})"></i></div>`;
-    const stub = `<span class="h3-wsub" data-live="wsub" style="margin:0">${left ? 'Opens at ' + opensAt : esc(app) + ' can open now'}</span>`;
-    return `<div class="scr lf h3 k3d"><div class="status abs"></div><div class="h3-mid" data-m="lf-card">
-        ${V.h3pass(curTint(c), inner, stub, left ? '' : 'ready', 'h3-rise')}
+    const pad = V.SHIELD !== 'wall';
+    return `<div class="scr lf h3 k3d sh2 sh-${V.SHIELD} sh-wait${left ? '' : ' ready'}"><div class="status abs"></div><div class="sh-mid" data-m="lf-card">
+        ${shHero(pad ? [['hourglass', 'n', 1], ['check', 'y', 1]] : [['hourglass', 'n'], ['lock-open', 'y']])}
+        <div class="sh-wt"><span class="n">${esc(app)} opens in</span><span class="y">${esc(app)}</span></div>
+        <div class="h3-wnum" data-live="num">${left ? V.mm(left) : 'Ready'}</div>
+        <div class="h3-drain"><i data-live="drain" style="transform:scaleX(${frac.toFixed(4)})"></i></div>
+        <div class="h3-ms" data-live="wsub">${left ? 'Opens at ' + opensAt : `You waited ${V.waitShort(sec)}`}</div>
         ${insRow(S)}</div>
-      <div class="foot solid shield"><div class="btn${left ? ' off' : ''}" data-act="sh-open" data-live="openbtn">Open ${esc(app)}</div><div class="btn text" data-act="sh-close">Close</div></div></div>`;
+      ${shFoot(`<div class="btn${left ? ' off' : ''}" data-act="sh-open" data-live="openbtn">Open ${esc(app)}</div><div class="btn text" data-act="sh-close">Close</div>`)}</div>`;
   };
-  // app.js updateWait calls this each second: the track drains (transform only); at 0 the digits say Ready, the card goes green
+  // app.js updateWait calls this each second: the track drains (transform only); at 0 the page goes green, the lock opens, Ready
   V.h3dWait = (root, leftMs, totalMs) => {
     const d = root.querySelector('[data-live="drain"]'); if (!d) return;
     const s = Math.ceil(leftMs / 1000), f = s ? Math.max(0, Math.min(1, leftMs / totalMs)) : 1;
     d.style.transform = `scaleX(${f.toFixed(4)})`;
-    const pass = d.closest('.h3-pass'); if (pass) pass.classList.toggle('ready', !s);
-    if (!s) { const num = root.querySelector('[data-live="num"]'); if (num) num.textContent = 'Ready'; }
+    const page = d.closest('.sh2'); if (page) page.classList.toggle('ready', !s);
+    if (!s) { const num = root.querySelector('[data-live="num"]'), sub = root.querySelector('[data-live="wsub"]');
+      if (num) num.textContent = 'Ready'; if (sub) sub.textContent = `You waited ${V.waitShort(Math.round(totalMs / 1000))}`; }
   };
 
   // held off (app: "closed"): calm, the snack time's pass; the streak counts up and tonight's pip fills in (no confetti)

@@ -182,10 +182,10 @@
   };
 
   // ---------------------------------------------------------------- stats (Progress and Home)
-  L.stats = (S, events, now, first) => {
+  L.stats = (S, events, now, first, since = first) => {   // since: when they started (a snack time over before that isn't theirs)
     const today = L.dayStart(now), month0 = L.monthStart(now);
     // every snack time window of every day so far, today's later ones included (a day is whole once all have ended)
-    const snack = L.schedWindows(S, first, L.addDays(today, 1)).filter((w) => w.day <= today);
+    const snack = L.schedWindows(S, first, L.addDays(today, 1)).filter((w) => w.day <= today && w.end > since);
     const openedWins = new Set(events.filter((e) => e.kind === 'opened').map((e) => e.win));
     const dayOf = (t) => L.dayStart(t);
     const days = {};                                   // dayStart -> { wins, stopped, opened }
@@ -247,7 +247,7 @@
       perWeek.push({ label, n: events.filter((e) => e.t >= a && e.t < b).length, from: a });
     }
     const w0 = perWeek[0].n, w2 = perWeek[2].n;
-    const change = w0 ? Math.round((w2 - w0) / w0 * 100) : null;
+    const change = w0 && perWeek[0].from >= first ? Math.round((w2 - w0) / w0 * 100) : null;   // only once all three weeks are theirs
 
     const weekday = [0, 1, 2, 3, 4, 5, 6].map((wd) => ({ wd, letter: L.WEEKDAYS[wd][0], n: events.filter((e) => new Date(e.t).getDay() === wd).length }));
 
@@ -265,7 +265,7 @@
     }
 
     return {
-      first, monthName: L.MONTHS[new Date(now).getMonth()], monthLead: new Date(month0).getDay(),
+      first, since, monthName: L.MONTHS[new Date(now).getMonth()], monthLead: new Date(month0).getDay(),
       month: { stopped: count(inMonth, 'stopped'), opened: count(inMonth, 'opened'), held: held(monthEnded), total: monthEnded.length },
       all: { stopped: count(events, 'stopped'), held: held(ended), total: ended.length, streak, best },
       week, weekHeld: held(weekEnded), weekTotal: weekEnded.length, weekStopped: week.reduce((s, x) => s + x.stopped, 0), weekOpened: week.reduce((s, x) => s + x.opened, 0),
