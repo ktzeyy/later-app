@@ -16,6 +16,7 @@
     cards: V.DEFAULT_CARDS.map((c) => ({ ...c })),
     plan: null, dealSeen: false, screenTime: false, notifs: false,
     manual: null, events: [], unlocks: {}, sample: false, sampleOff: 1, theme: 'auto', startDay: null,   // Dec 22: no made-up history (Kyson: every stat legit)
+    wait: null,   // the 5-min wait under way: { app, end, win } (Dec 23: closing Later part way started it over)
   });
   // Saved data can be damaged or from an older build: put back anything of the wrong type, drop cards and events
   // this build doesn't know, add new cards as hidden. Nothing that is valid changes (Dec 12 bug test).
@@ -46,6 +47,7 @@
     s.cards.forEach((c) => { if (!V.CARDS[c.id].sizes.includes(c.size)) c.size = V.CARDS[c.id].sizes[0]; });
     if (s.manual && !(obj(s.manual) && Number.isFinite(s.manual.from) && Number.isFinite(s.manual.to))) s.manual = null;
     if (s.plan && !obj(s.plan)) s.plan = null;
+    if (s.wait && !(obj(s.wait) && Number.isFinite(s.wait.end) && typeof s.wait.app === 'string' && V.APPS[s.wait.app] && typeof s.wait.win === 'string')) s.wait = null;
     if (!['onb', 'pay', 'app'].includes(s.stage)) s.stage = 'onb';
     if (!['auto', 'light', 'dark'].includes(s.theme)) s.theme = 'auto';
     if (!Number.isFinite(s.headsUp)) s.headsUp = f.headsUp;
@@ -78,7 +80,14 @@
     if (S.stage !== 'app' || !last) S.timesLog = [{ at: 0, times: snapTimes() }];
     else if (JSON.stringify(last.times) !== JSON.stringify(S.times)) log.push({ at: Date.now(), times: snapTimes() });
   }
-  const save = () => { logTimes(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } };
+  // a save that fails (the phone's storage is full, or blocked) says so, at most once a minute (Dec 23 break-it test: it was silent)
+  let saveWarnAt = 0;
+  const save = () => {
+    logTimes();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {
+      if (Date.now() - saveWarnAt > 60000) { saveWarnAt = Date.now(); setTimeout(() => toast("Can't save. Your phone's storage may be full."), 0); }
+    }
+  };
 
   // ---------------------------------------------------------------- navigation
   const ui = { route: S.stage === 'app' ? 'home' : S.stage === 'pay' ? 'pro' : 'welcome', params: {}, stack: [], dir: 'fade', sheet: null, plan: 'yearly' };
@@ -101,6 +110,15 @@
     const back = JSON.parse(sessionStorage.getItem(UPDATE_KEY) || 'null'); sessionStorage.removeItem(UPDATE_KEY);
     if (back && Date.now() - back.t < 60000 && back.stage === S.stage && V.screens[back.route]) { ui.route = back.route; ui.stack = back.stack || []; ui.params = back.params || {}; }
   } catch (e) { /* a page that won't come back opens as usual */ }
+  // the 5-min wait carries on if Later is closed part way (Dec 23 break-it test: it started over): it opens on the wait again,
+  // with the time that's left, while that snack time's lock is still on. Once the lock is over, the wait goes too.
+  {
+    const w = S.wait, lk = w && S.stage === 'app' ? L.lockAt(S, Date.now()) : null;
+    if (w && lk && lk.locked && lk.win && lk.win.key === w.win) {
+      ui.route = 'wait'; ui.params = { app: w.app }; ui.stack = []; ui.waitEnd = w.end; ui.tryWin = w.win; ui.shieldReturn = { route: 'home', params: {}, stack: [] };
+    } else if (w) { S.wait = null; save(); }
+    else if (ui.route === 'wait') { ui.route = 'home'; ui.params = {}; ui.stack = []; }   // back from an update with no wait saved
+  }
   const liveScr = () => root.querySelector('.scr:not(.leaving):not(.under)');
   const scrolls = (el) => { const k = {}; if (el) el.querySelectorAll('[data-keep]').forEach((x) => { k[x.dataset.keep] = x.scrollTop; }); return k; };
   function go(route, params = {}, dir = 'r') {
@@ -346,7 +364,9 @@
     const cv = root.querySelector('[data-scratch]'); if (cv) mountScratch(cv);
     const search = root.querySelector('[data-search]'); if (search) search.addEventListener('input', () => filterApps(search.value));
     const own = root.querySelector('[data-own]'); if (own) mountOwn(own);
-    const rep = root.querySelector('[data-report]'); if (rep) rep.addEventListener('input', () => { ui.reportText = rep.value; const b = root.querySelector('.rp-send'); if (b && !ui.reportBusy) b.classList.toggle('off', !rep.value.trim()); });
+    const rep = root.querySelector('[data-report]');
+    if (rep) { const typed = (e) => { if (!(e && e.isComposing)) capText(rep); ui.reportText = rep.value; const b = root.querySelector('.rp-send'); if (b && !ui.reportBusy) b.classList.toggle('off', !rep.value.trim()); };
+      rep.addEventListener('input', typed); rep.addEventListener('compositionend', typed); }
     if (ui.route === 'reports' && !ui.reports) loadReports();
     if (ui.route === 'settings') checkOwner();
     const list = root.querySelector('[data-list]'); if (list) list.querySelectorAll('[data-grip]').forEach((g) => g.addEventListener('pointerdown', (e) => startDrag(e, g)));
@@ -554,7 +574,9 @@
         if (!db || !id) throw { code: 'none' };
         const ref = db.doc('reports/' + id), snap = await ref.get(), d = snap.exists ? snap.data() : null;
         const old = d && Array.isArray(d.items) ? d.items : [];
-        const item = { text: text.slice(0, 2000), t: Date.now(), ver: '1.0', device: deviceName(), theme: S.theme || 'auto', plan: S.plan ? S.plan.kind : 'none' };
+        // 2,000 characters as you see them (never half an emoji), and never more than 8,000 code units in the database
+        const parts = chars(text).slice(0, 2000); while (parts.join('').length > 8000) parts.pop();
+        const item = { text: parts.join(''), t: Date.now(), ver: '1.0', device: deviceName(), theme: S.theme || 'auto', plan: S.plan ? S.plan.kind : 'none' };
         // safety: limited (one every 30 s, 10 a day: sendReport above; 30 items of 2,000 characters)
         await ref.set({ items: [...old, item].slice(-30), last: item.t });
       })(), 15000);
@@ -697,19 +719,22 @@
     },
 
     // the lock flow
-    'sh-close': () => { recordTry('stopped'); replace('closed', ui.params, 'fade'); },
+    'sh-close': () => { S.wait = null; recordTry('stopped'); replace('closed', ui.params, 'fade'); },
     // iOS lets the lock's button do only one thing besides close: send a notification. Tapping it opens Later on the wait.
     'sh-anyway': () => {
       const app = ui.params.app;
       banner(`Open ${app} anyway?`, `Tap to start the ${V.waitAdj(S.waitSec)} wait.`, () => {
         if (ui.route !== 'locked') return;
-        ui.waitEnd = Date.now() + S.waitSec * 1000; replace('wait', ui.params, 'up');
+        const lk = L.lockAt(S, Date.now());
+        ui.waitEnd = Date.now() + S.waitSec * 1000;
+        S.wait = { app, end: ui.waitEnd, win: ui.tryWin || (lk.locked && lk.win ? lk.win.key : '') }; save();
+        replace('wait', ui.params, 'up');
       });
     },
     // the wait is over: the app just opens (Dec 12, no open window). The lock is back the next time it's opened.
     'sh-open': () => {
-      if (Date.now() < ui.waitEnd) return;
-      recordTry('opened');
+      if (!(Date.now() >= ui.waitEnd)) return;   // also no wait at all (undefined): it never opens without one
+      S.wait = null; recordTry('opened');
       const app = ui.params.app; finishShield(); toast(`Opened ${app}`);
     },
     'sh-done': () => finishShield(),
@@ -774,11 +799,23 @@
     root.querySelector('[data-act="instead-save"]').classList.toggle('off', !d.name);
   }
   function mountOwn(inp) {
-    inp.addEventListener('input', () => {
+    const typed = (e) => {
+      if (!(e && e.isComposing)) capText(inp);   // not part way through a Chinese or Japanese word: that is cut once it's done
       ui.ownDraft = inp.value;   // a draft until Save (it was saved on every key, so backing out kept half an edit)
       ui.draftInstead = { name: inp.value.trim(), icon: 'pencil', own: true }; markInstead();
-    });
+    };
+    inp.addEventListener('input', typed); inp.addEventListener('compositionend', typed);
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') inp.blur(); });
+  }
+  // a typing limit (data-max) counts what you see: an emoji, even a family or a flag, is one, and it's never cut in half
+  // (Dec 23 break-it test: maxlength counts code units, so a flag at the limit turned into one letter)
+  const graph = window.Intl && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+  const chars = (v) => (graph ? [...graph.segment(v)].map((x) => x.segment) : Array.from(v));
+  function capText(el) {
+    const max = +el.dataset.max; if (!max) return;
+    const parts = chars(el.value); if (parts.length <= max) return;
+    el.value = parts.slice(0, max).join('');
+    try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) { /* */ }
   }
   function filterApps(q) {
     // apostrophes (straight and curly), hyphens and spaces don't count: "mcdonalds", "McDonald’s", "chick fil a" all match (bug hunt, Dec 12)
@@ -791,6 +828,7 @@
   // the Onboarding button beside the framed phone (laptop only; on a phone it's Settings > Prototype)
   const jump = document.getElementById('protoJump');
   if (jump) { jump.innerHTML = `${V.ic('rotate-ccw', 17)}<span>Onboarding</span>`; jump.addEventListener('click', () => ACT['proto-onb']()); }
+  const turnTile = document.getElementById('turnTile'); if (turnTile) turnTile.innerHTML = V.ic('smartphone', 30);
 
   device.addEventListener('click', (e) => {
     if (Date.now() - swipedAt < 450 || performance.now() < busyUntil) return;
@@ -1307,8 +1345,11 @@
   // carry on (bug hunt, Dec 12). Everything else follows from CSS; only the foil's shade is drawn once, when it's made
   mq.addEventListener ? mq.addEventListener('change', applyTheme) : mq.addListener(applyTheme);
   function applySize() {
-    const mobile = window.innerWidth <= 520;
-    document.body.classList.toggle('mobile', mobile);
+    // a phone on its side (a touch screen whose short side is a phone's) keeps the phone layout under "Turn your phone upright"
+    // (app.css .turn), so turning it back redraws nothing; it was the laptop's tiny framed phone (Dec 23 break-it test)
+    const sideways = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) && window.innerWidth > window.innerHeight && window.innerHeight <= 520;
+    const mobile = window.innerWidth <= 520 || sideways;
+    document.body.classList.toggle('mobile', mobile); document.body.classList.toggle('sideways', sideways);
     document.getElementById('frame').style.zoom = mobile ? '' : Math.min(1, (window.innerHeight - 56) / 869, (window.innerWidth - 56) / 415);
     // the 3D onboarding and paywall are the board's 390 x 844 pages (as is in the laptop frame). On a phone they fill the
     // screen's width (r58: scaling to fit 844 tall made them "look zoomed out"). The canvas's own 54 point status bar sits
@@ -1368,6 +1409,17 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
   window.addEventListener('focus', checkUpdate); window.addEventListener('pageshow', (e) => { if (e.persisted) checkUpdate(); });
   window.__laterCheckUpdate = checkUpdate;
+  // the offline copy (sw.js, Dec 23 break-it test: with no signal it showed Safari's "not connected" page). Only on GitHub Pages,
+  // where the web version lives (and in tests that ask, __laterSW), so a laptop's local copy or the Claude artifact never keeps
+  // old files. Once the page is open it tells sw.js its version and the files it loaded
+  if ('serviceWorker' in navigator && window.isSecureContext && (/\.github\.io$/.test(location.hostname) || window.__laterSW)) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then((reg) => {
+        const urls = performance.getEntriesByType('resource').map((x) => x.name).filter((u) => u.startsWith(location.origin + '/'));
+        if (reg.active) reg.active.postMessage({ keep: myV, urls });
+      }).catch(() => { /* no offline copy: it opens online as before */ });
+    });
+  }
 
   document.getElementById('gstatus').innerHTML = V.statusBar();
   document.addEventListener('touchstart', () => {}, { passive: true });
@@ -1379,8 +1431,11 @@
   // The Image objects stay referenced so the decoded pictures stay cached
   window.__laterPics = ['chip', 'cookie', 'donut', 'fries', 'gummy', 'soda'].map((k) => `img/snack-${k}.webp`).concat(['icon/icon-512.png', 'icon/icon-180.png']).map((src) => { const im = new Image(); im.src = src; return im; });
   const picsReady = Promise.all(window.__laterPics.map((im) => (im.decode ? im.decode() : Promise.resolve()).catch(() => {})));
-  if (V.o3dSplash) V.o3dSplash(layer, Promise.all([fontsReady, picsReady]));   // the launch screen, on every open (r52): the wordmark lands, then the page shows
-  fontsReady.then(() => { render(); tick(); setInterval(tick, 250); warmIcons(); if (ui.route === 'welcome') warmScreens(['how1', 'how2', 'how3']); else if (S.stage === 'app') warmTabs(); });
+  // the first page waits for the fonts, but never more than 2.5 s (Dec 23 break-it test: on a slow first visit the launch screen
+  // lifted at 3.5 s onto a blank page until every font had come); a late font swaps in where it's used
+  let firstShown; const shown = new Promise((ok) => { firstShown = ok; });
+  if (V.o3dSplash) V.o3dSplash(layer, Promise.all([fontsReady, picsReady]), shown);   // the launch screen, on every open (r52): the wordmark lands, then the page shows
+  Promise.race([fontsReady, new Promise((ok) => setTimeout(ok, 2500))]).then(() => { render(); firstShown(); tick(); setInterval(tick, 250); warmIcons(); if (ui.route === 'welcome') warmScreens(['how1', 'how2', 'how3']); else if (S.stage === 'app') warmTabs(); });
   // The first visit to a screen costs more than later ones (new text sizes, icons, layout). While Welcome is
   // up, lay the next screens out once, hidden, one per frame, so tapping through starts warm.
   function warmScreens(list) {

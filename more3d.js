@@ -135,7 +135,7 @@
     const T = (i, c) => tile(i, c, 'm3-t30');
     const times = S.times.filter((t) => t.picked).map((t) => {
       const days = L.fmtDays(t.days);
-      return `<div class="m3-sr two" data-act="edit-time-set" data-arg="${t.id}">${T(t.icon, tcol(t.color))}<div class="t"><div class="t-n">${esc(t.name)}</div><div class="s h3-lab"><span class="s-time">${L.fmtRange(t.from, t.to)}</span>${days === 'Every day' ? '' : `<span class="s-days">&nbsp;· ${days}</span>`}</div></div>${sw(t.on, 'toggle-on', t.id)}</div>`;
+      return `<div class="m3-sr two" data-act="edit-time-set" data-arg="${t.id}">${T(t.icon, tcol(t.color))}<div class="t"><div class="t-n">${esc(t.name)}</div><div class="s h3-lab"><span class="s-time">${L.fmtRange(t.from, t.to)}</span>${days === 'Every day' ? '' : `<span class="s-days"><span class="s-dot">&nbsp;· </span>${days}</span>`}</div></div>${sw(t.on, 'toggle-on', t.id)}</div>`;
     }).join('');
     const apps = S.apps;
     const logos = apps.slice(0, 3).map((a) => appI(a, 32, 9)).join('') + (apps.length > 3 ? `<span class="more">+${apps.length - 3}</span>` : '');
@@ -174,7 +174,7 @@
     wait: (sh) => choices(sh.rows, 'set-wait'),
     heads: (sh, S) => {
       const n = S.headsUp, what = S.apps.length === 1 ? `${esc(S.apps[0])} locks` : 'Food apps lock';
-      return `${choices(sh.rows, 'set-heads')}<div class="m3-ban${n ? '' : ' off'}"><div class="mk">${raw(COOKIE, 2)}</div><div style="flex:1;min-width:0"><div class="bt">Later<span>now</span></div><div class="bb">${n ? `${what} in ${n} min` : 'No heads-up'}</div></div></div>`;
+      return `${choices(sh.rows, 'set-heads')}<div class="m3-ban${n ? '' : ' off'}"><div class="mk">${raw(COOKIE, 2)}</div><div style="flex:1;min-width:0"><div class="bt">Later<span>now</span></div><div class="bb">${n ? `${what} in ${n}&nbsp;min` : 'No heads-up'}</div></div></div>`;
     },
     theme: (sh, S) => `<div class="m3-thm">${[['auto', 'a', 'Auto'], ['light', 'l', 'Light'], ['dark', 'd', 'Dark']].map(([k, m, t]) => `<div class="o press${S.theme === k ? ' on' : ''}" data-act="set-theme" data-arg="${k}">${mini(m)}<div class="t">${t}</div></div>`).join('')}</div>`,
     screentime: (sh, S) => `<div class="m3-pair"><div class="appic later">${raw(COOKIE, 2)}</div><div class="joint${S.screenTime ? '' : ' off'}"><i></i><span>${ic(S.screenTime ? 'check' : 'x', 3)}</span><i></i></div><div class="appic st">${ic('hourglass', 2.2)}</div></div>

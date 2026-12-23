@@ -39,13 +39,14 @@
   const HRS = [['12 AM', 0], ['6 AM', 25], ['12 PM', 50], ['6 PM', 75]];
 
   // ================================================================ launch screen (on every open): the wordmark lands, then fades into the page
-  // it stays until the first page's pictures are ready (ready: a promise), so nothing pops in behind it (Kyson, Dec 17); 1.4 s at least, 3.5 s at most
-  V.o3dSplash = (layer, ready) => {
-    const el = document.createElement('div'); el.className = 'o-splash'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<div class="o-wm-pos"><div class="o-wm">Later</div></div>';
-    layer.appendChild(el);
+  // it stays until the first page's pictures are ready (ready: a promise), so nothing pops in behind it (Kyson, Dec 17); 1.4 s at least, 3.5 s at most.
+  // Dec 23: index.html has it from the first frame (a slow first visit showed nothing for seconds), and it never lifts before the
+  // first page is drawn (shown: a promise), so a slow phone never sees a blank page between the two
+  V.o3dSplash = (layer, ready, shown) => {
+    let el = layer.querySelector('.o-splash');
+    if (!el) { el = document.createElement('div'); el.className = 'o-splash'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<div class="o-wm-pos"><div class="o-wm">Later</div></div>'; layer.appendChild(el); }
     const t0 = Date.now(), cap = new Promise((ok) => setTimeout(ok, 3500));
-    Promise.race([ready || Promise.resolve(), cap]).then(() => setTimeout(() => { el.classList.add('go'); setTimeout(() => el.remove(), 320); }, Math.max(0, 1400 - (Date.now() - t0))));
+    Promise.all([Promise.race([ready || Promise.resolve(), cap]), shown || Promise.resolve()]).then(() => setTimeout(() => { el.classList.add('go'); setTimeout(() => el.remove(), 320); }, Math.max(0, 1400 - (Date.now() - t0))));
   };
 
   // ================================================================ O1 Welcome (welcome-a)
@@ -163,7 +164,7 @@
     const cur = ui.draftInstead, ctx = ui.params.ctx, own = cur && cur.own;
     const rows = V.INSTEAD.map((x, i) => `<div class="o-opt o-glass o-hide-off${cur && !own && cur.name === x.name ? ' on' : ''}" data-act="pick-instead" data-arg="${i}">${tile(x.icon, `var(--${x.color})`)}<div class="o-t">${x.name}</div><div class="tick">${V.ic('check', 14)}</div></div>`).join('');
     return page(`o-instead${S.stage === 'app' ? ' o-set' : ''}`, `${top(ui, ctx === 'onb' ? 83 : null)}<div class="o-col">${head('Instead of', 'grabbing a snack', 'Shown when an app is locked.')}
-      <div class="o-body2 o-opts">${rows}<div class="o-opt o-glass o-hide-off own${own ? ' on' : ''}" data-act="pick-own"><div class="o-tile o-ink">${ic('pencil')}</div><input class="o-pht" data-own placeholder="Type your own" maxlength="26" value="${esc((ui.ownDraft ?? S.ownText) || '')}" enterkeyhint="done" autocomplete="off"><div class="tick">${V.ic('check', 14)}</div></div></div>
+      <div class="o-body2 o-opts">${rows}<div class="o-opt o-glass o-hide-off own${own ? ' on' : ''}" data-act="pick-own"><div class="o-tile o-ink">${ic('pencil')}</div><input class="o-pht" data-own data-max="26" placeholder="Type your own" value="${esc((ui.ownDraft ?? S.ownText) || '')}" enterkeyhint="done" autocomplete="off"><div class="tick">${V.ic('check', 14)}</div></div></div>
     </div>${foot(btn(ctx === 'onb' ? 'Continue' : 'Save', 'instead-save', '', cur && cur.name ? '' : 'off'))}`);
   };
   SC.instead = instead3;
@@ -195,7 +196,7 @@
   SC.report = (S, ui) => {
     const busy = ui.reportBusy, has = !!(ui.reportText || '').trim();
     return page('o-rep o-set', `${top(ui, null)}<div class="o-col">${head('Report', 'a problem', 'Sent with the app version and your device.')}
-      <div class="o-rbox o-glass"><textarea data-report maxlength="2000" placeholder="What went wrong?" ${busy ? 'disabled' : ''}>${esc(ui.reportText || '')}</textarea></div>
+      <div class="o-rbox o-glass"><textarea data-report data-max="2000" placeholder="What went wrong?" ${busy ? 'disabled' : ''}>${esc(ui.reportText || '')}</textarea></div>
     </div>${foot(btn(busy ? 'Sending' : 'Send', 'report-send', '', `rp-send${has && !busy ? '' : ' off'}`))}`);
   };
   SC.reports = (S, ui) => {

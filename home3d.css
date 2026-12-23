@@ -149,6 +149,11 @@
 .h3-pip { width: 14px; height: 14px; border-radius: 7px; background: var(--c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.08); flex: none; }
 .dark .h3-pip { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
 .h3-pip.next { background: none; box-shadow: inset 0 0 0 1.5px var(--c); opacity: 0.75; }
+/* more than 7 this week (Dec 23): all of them, as slimmer bars sharing the row, so they add up to the number */
+.h3-pips.many { width: 100%; gap: 3px; }
+.h3-pips.many .h3-pip { flex: 1 1 0; width: auto; min-width: 2px; height: 10px; border-radius: 5px; }
+.h3-pips.lots { gap: 2px; }
+.h3-stub .ins .h3-pips.many { width: 132px; flex: none; }
 .h3-pip.fill { animation: h3-pip 520ms cubic-bezier(0.2, 0.9, 0.25, 1) 600ms both; }
 @keyframes h3-pip { from { transform: scale(0.3); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } to { transform: none; opacity: 1; } }
 
@@ -210,7 +215,7 @@
 .h3-tiles, .h3-passw { container-type: inline-size; }
 @container (max-width: 300px) {
   .h3-wt { padding: 13px 12px 12px; }
-  .h3-wt .h3-tl { font-size: 13px; }
+  .h3-wt .h3-tl { font-size: 13px; white-space: normal; }   /* "Snack times kept" wraps, never "..." (Safari text 125%, Dec 23) */
   .h3-wt .h3-obj { display: none; }
   .h3-stub .napps { display: none; }
   .h3-stack > :nth-child(n+4) { display: none; }
@@ -235,22 +240,6 @@
 .k3d .btn.off::before { display: none; }
 /* a countdown with hours ("17h 36m"): the sky object steps down a size, from its top right corner, so the digits have room */
 .h3-pass:has(.h3-big.long) .h3-sky { transform: scale(0.8); transform-origin: 100% 0; }
-
-/* the Home mascot (sketch behind V.HOME_MASCOT, home3d.js; Dec 22): one panda standing on the pass's perforation, in front
-   of the sky object, clear of the big time, the line and the track. The art swaps by theme (the dark file has a lighter rim) */
-.h3-mas { position: absolute; z-index: 1; right: 12px; bottom: 1px; width: 92px; height: 104px; pointer-events: none;
-  background: var(--m-l) no-repeat 50% 100% / contain; filter: drop-shadow(0 6px 8px rgba(60, 30, 20, 0.18)); transform-origin: 50% 100%; }
-.dark .h3-mas { background-image: var(--m-d); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
-.h3m .h3-sky { right: 40px; top: 46px; }   /* the sun or moon peeks out behind the panda's head, below the button */
-.h3m .h3-trk { width: calc(100% - 104px); }
-.h3m-held .h3-mas { width: 104px; }   /* the cheer pose is wider (arms up) */
-.h3m .h3-mas { animation: h3mas-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both 0.15s; }
-@keyframes h3mas-in { from { opacity: 0; transform: translateY(10px) scale(0.92); } }
-.h3m-held .hm-streak { animation: h3mas-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both 0.5s; }
-@keyframes h3mas-pop { 40% { transform: scale(1.14); } }
-@media (max-width: 359px) { .h3-mas { width: 70px; height: 82px; right: 8px; } .h3m-held .h3-mas { width: 72px; height: 76px; } .h3m .h3-trk { width: calc(100% - 84px); }
-  .h3m .h3-sky { display: none; } }   /* small phones: the panda is the pass's one object, clear of the big time */
-@media (prefers-reduced-motion: reduce) { .h3m .h3-mas, .h3m-held .hm-streak { animation: none; } }
 
 /* ---------------------------------------------------------------- the shield pages (Dec 22 late): the locked page + the wait.
    V.SHIELD wall | pad | wallpad (home3d.js). The hero sits where the paywall's icon sits on the same w2 wall (centre 158 from the
@@ -290,3 +279,82 @@
 @media (max-height: 700px) { .sh2 { --cy: 122px; --os: 104px; --hh: 214px; } .sh-art { transform: scale(0.84); } }
 @media (max-height: 600px) { .sh2 { --cy: 100px; --os: 84px; --hh: 172px; } .sh-art { transform: scale(0.7); } .sh2 .h3-mt { font-size: 28px; line-height: 32px; }
   .sh2 .h3-wnum { font-size: 52px; line-height: 54px; } .sh2 .h3-drain { margin-top: 12px; } .sh2 .h3-ins { margin-bottom: 12px; } }
+
+/* ---------------------------------------------------------------- the panda (V.PANDA, home3d.js; Dec 23). One panda per page,
+   standing on something: the pass on Home and on "You held off", a soft spot of light on the wait. Its box's bottom edge is the
+   soles; the stills are the rig's frame at rest (feet centred). No filters on it: the shadow is a still blurred oval. */
+.pnd { position: absolute; width: var(--pw); height: var(--ph); pointer-events: none; }
+.pnd-im { position: absolute; left: 50%; bottom: 0; width: calc(var(--ph) * 0.865); height: auto; margin-left: calc(var(--ph) * -0.4325); -webkit-user-drag: none; }   /* the rig's frame, like .pnd-live */
+.device:not(.dark) .pnd-im.d, .dark .pnd-im.l, .pnd-im.alt { display: none; }
+/* the live rig: its frame is 510 x 600 with the soles on the bottom edge and the feet centred; the ears' top is 10.4 down, so
+   the frame is 600 / 589.6 of the panda's height and its width 510 / 589.6 of it */
+.pnd-live { position: absolute; left: 50%; bottom: 0; width: calc(var(--ph) * 0.865); margin-left: calc(var(--ph) * -0.4325); pointer-events: auto; }
+.pnd.live .pnd-im { display: none !important; }
+.pnd-sh { position: absolute; left: 14%; right: 14%; bottom: -6px; height: 14px; border-radius: 50%; background: radial-gradient(closest-side, rgba(60, 30, 20, 0.22), rgba(60, 30, 20, 0)); }
+.dark .pnd-sh { background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)); }
+
+/* Home: 'side' = right of the title, the streak under the date; 'band' = centred above the pass. The soles sit 3px into the pass */
+.hm-pnd { --pw: 116px; --ph: 136px; }
+.h3.pz-side .hm-head, .pnd-band { z-index: 2; }
+.pz-side .h3-side { position: static; margin-top: 12px; }
+.pz-side .hm-pnd { right: calc(var(--pad) + 16px); bottom: -19px; }   /* both soles on the pass's flat top, clear of its 30px corner */
+@media (max-width: 359px) { .pz-side .hm-pnd { --ph: 110px; --pw: 96px; right: calc(var(--pad) + 12px); } }
+.pnd-band { position: relative; height: 136px; margin: 10px var(--pad) -19px; }
+.pnd-band .hm-pnd { left: 50%; bottom: 0; margin-left: calc(var(--pw) / -2); }
+
+/* the wait: the panda where the padlock was, its middle on the same line (--cy); proud when the wait is over */
+.pnd-hero .wt-pnd { --ph: calc(var(--os) * 1.42); --pw: var(--ph); left: 50%; top: calc(var(--cy) - var(--ph) / 2 - 4px); margin-left: calc(var(--pw) / -2); }
+.sh2.ready .wt-pnd .pnd-im:not(.alt) { display: none; }
+.device:not(.dark) .sh2.ready .wt-pnd .pnd-im.l.alt, .dark .sh2.ready .wt-pnd .pnd-im.d.alt { display: block; }
+
+/* "You held off": it cheers on top of the pass, after the pass rises */
+.pnd-on { position: relative; z-index: 2; flex: none; width: 220px; height: 220px; margin-bottom: -3px; }   /* the one big moment */
+.ho-pnd { --pw: 220px; --ph: 220px; left: 0; bottom: 0; animation: pnd-pop 520ms cubic-bezier(0.2, 0.9, 0.3, 1.25) 260ms both; transform-origin: 50% 100%; }
+@keyframes pnd-pop { from { opacity: 0; transform: translateY(16px) scale(0.86); } }
+@media (prefers-reduced-motion: reduce) { .ho-pnd { animation: none; } }
+/* short phones: the band and the cheer get smaller so the cards and Done still fit */
+@media (max-height: 700px) { .pnd-band { height: 112px; } .pnd-band .hm-pnd { --ph: 112px; --pw: 96px; }
+  .pnd-on, .ho-pnd { width: 150px; height: 150px; --pw: 150px; --ph: 150px; } }
+@media (max-height: 600px) { .pnd-band { height: 92px; } .pnd-band .hm-pnd { --ph: 92px; --pw: 80px; }
+  .pnd-on, .ho-pnd { width: 104px; height: 96px; --pw: 104px; --ph: 96px; } }
+
+/* ---------------------------------------------------------------- very narrow or short (Dec 23 break-it test): Safari's Page Zoom at
+   150 to 200% makes a phone 260 to 195 points wide and 563 to 422 tall. Nothing is cut and nothing sits on anything: the big
+   numbers and titles follow the width (on the glass they stay the size they were), the rest wraps, the widgets stack, the pass
+   grows with its text (its side notches go, the dashed line stays), and the lock pages scroll as one column */
+@media (max-width: 300px) {
+  .device { --pad: 14px; }
+  .h3-h1 { font-size: 11vw; line-height: 1.06; letter-spacing: -0.04em; }
+  .h3-side { position: static; margin-top: 10px; display: inline-flex; }
+  .h3-pass { height: auto; -webkit-mask: none; mask: none; }
+  .h3-sky { display: none; }
+  .h3-in { height: auto; padding: 16px 16px 16px; }
+  .h3-tt { flex-wrap: wrap; height: auto; row-gap: 8px; }
+  .h3-tt .h3-cap { margin-left: 0; }
+  .h3-tt .n, .h3-tt .r { white-space: normal; }
+  .h3-big, .h3-big.long { font-size: 15vw; line-height: 1.1; letter-spacing: -0.045em; padding-top: 0; white-space: normal; }
+  .h3-line, .h3-hot-s, .h3-ms { white-space: normal; }
+  .h3-trk { width: 100%; }
+  .h3-perf { position: relative; display: block; top: auto; left: auto; right: auto; margin: 0 16px; }
+  .h3-stub { height: auto; min-height: 56px; padding: 10px 16px; flex-wrap: wrap; row-gap: 8px; white-space: normal; }
+  .h3-stub .ins { margin-left: 0; }
+  .h3-tiles { grid-template-columns: minmax(0, 1fr); }
+  .h3-wt .h3-ts { height: auto; min-height: 16px; white-space: normal; }
+  .h3-wt .h3-tv { white-space: normal; }
+  .h3-wh { flex-wrap: wrap; row-gap: 4px; }
+  .h3-coins { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .h3-coins .h3-coin, .h3-coins .fut { width: min(36px, 100%); height: auto; aspect-ratio: 1; }
+  .h3-coins .h3-coin svg { width: 55%; height: 55%; }
+  .h3-hot { font-size: 12vw; line-height: 1.1; }
+  .h3-mt { font-size: 10vw; line-height: 1.1; }
+  .h3-wnum { font-size: 20vw; line-height: 1; letter-spacing: -0.045em; }
+  .h3-ins { height: auto; min-height: 56px; padding: 10px 14px; }
+  .h3-ins .t { white-space: normal; }
+}
+@media (max-height: 520px), (max-width: 300px) {
+  .lf.h3 { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+  .lf.h3 .sh-mid, .lf.h3 .h3-mid { position: relative; inset: auto; flex: none; padding-top: var(--top); }
+  .lf.h3 .foot.shield { position: relative; flex: none; margin-top: auto; }
+  .sh2 { --cy: 76px; --os: 64px; --hh: 140px; }
+  .sh2 .h3-ins { margin: 16px 0 4px; }
+}

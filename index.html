@@ -13,17 +13,17 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon/icon-180.png">
-<meta name="claude:search" content="A working HTML prototype of a snack cravings iPhone app: pick snack times and food delivery apps, and the apps lock at those times. Onboarding, paywall with a scratch-off deal card, a live Home countdown, the lock and 20 second wait flow, Progress charts with editable cards, and Settings. Like a clickable app demo.">
+<meta name="claude:search" content="A working HTML prototype of a snack cravings iPhone app: pick snack times and food delivery apps, and the apps lock at those times. Onboarding, paywall with a scratch-off deal card, a live Home countdown, the lock and 5 minute wait flow, Progress charts with editable cards, and Settings. Like a clickable app demo.">
 <link rel="preload" as="image" href="img/snack-donut.webp" type="image/webp">
 <link rel="preload" as="image" href="img/snack-chip.webp" type="image/webp">
 <link rel="preload" as="image" href="img/snack-fries.webp" type="image/webp">
 <link rel="preload" as="image" href="img/snack-cookie.webp" type="image/webp">
 <link rel="preload" as="image" href="img/snack-soda.webp" type="image/webp">
 <link rel="preload" as="image" href="img/snack-gummy.webp" type="image/webp">
-<link rel="stylesheet" href="app.css?v=r71">
-<link rel="stylesheet" href="onb3d.css?v=r71">
-<link rel="stylesheet" href="home3d.css?v=r71">
-<link rel="stylesheet" href="more3d.css?v=r71">
+<link rel="stylesheet" href="app.css?v=r72">
+<link rel="stylesheet" href="onb3d.css?v=r72">
+<link rel="stylesheet" href="home3d.css?v=r72">
+<link rel="stylesheet" href="more3d.css?v=r72">
 </head>
 <body>
 <!-- Later (working name). Open on a phone for the full screen app, or on a laptop for a framed iPhone.
@@ -35,19 +35,30 @@
   <div class="device ios" id="device">
     <div id="root"></div>
     <div class="status global" id="gstatus"></div>
-    <div id="layer"></div>
+    <div id="layer"><div class="o-splash" aria-hidden="true"><div class="o-wm-pos"><div class="o-wm">Later</div></div></div></div>
     <div class="island"></div>
     <div class="home-ind"></div>
   </div>
   </div>
 </div>
+<div class="turn" id="turn"><div class="turn-in"><div class="turn-tile" id="turnTile" aria-hidden="true"></div><div>Turn your phone upright</div></div></div>
+<script>/* before the first frame (Dec 23: on a slow first visit the laptop's grey frame showed, then nothing for seconds): the phone
+   layout, the theme and the launch screen are right from the start. app.js applySize and applyTheme take over */
+(function () {
+  var b = document.body, d = document.getElementById('device'), w = innerWidth, h = innerHeight;
+  var mm = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); }, side = mm('(pointer: coarse)') && w > h && h <= 520;
+  if (w <= 520 || side) b.classList.add('mobile'); if (side) b.classList.add('sideways');
+  var t = 'auto'; try { var m = /"theme":"(\w+)"/.exec(localStorage.getItem('later-app-v1') || ''); if (m) t = m[1]; } catch (e) { /* */ }
+  if (t === 'dark' || (t === 'auto' && mm('(prefers-color-scheme: dark)'))) { b.classList.add('dark-page'); d.classList.add('dark'); }
+})();
+</script>
 <button class="proto-jump" id="protoJump" type="button" title="Back to the start of onboarding (prototype only)">Onboarding</button>
-<script src="icons.js?v=r71"></script>
-<script src="logic.js?v=r71"></script>
-<script src="screens.js?v=r71"></script>
-<script src="onb3d.js?v=r71"></script>
-<script src="home3d.js?v=r71"></script>
-<script src="more3d.js?v=r71"></script>
-<script src="app.js?v=r71"></script>
+<script src="icons.js?v=r72"></script>
+<script src="logic.js?v=r72"></script>
+<script src="screens.js?v=r72"></script>
+<script src="onb3d.js?v=r72"></script>
+<script src="home3d.js?v=r72"></script>
+<script src="more3d.js?v=r72"></script>
+<script src="app.js?v=r72"></script>
 </body>
 </html>

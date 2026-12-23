@@ -161,7 +161,7 @@
 .m3-sheet .sh-head { display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 16px 24px 0; }
 .ios .m3-sheet .sh-head .h, .m3-sheet .sh-head .h { font: 800 24px/28px "InterV", sans-serif !important; letter-spacing: -0.8px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* small phones (320 wide): "Hidden cards", "Screen Time", "Appearance", "Open an app" were cut to "Hidden c..." (MAIN's ui-sweep, Dec 22) */
-@media (max-width: 359px) { .ios .m3-sheet .sh-head .h, .m3-sheet .sh-head .h { font-size: 20px !important; line-height: 24px !important; letter-spacing: -0.6px; } }
+@media (max-width: 359px) { .ios .m3-sheet .sh-head .h, .m3-sheet .sh-head .h { font-size: 20px !important; line-height: 24px !important; letter-spacing: -0.6px; white-space: normal; overflow-wrap: break-word; } }   /* a long title wraps, never "..." (Dec 23) */
 .ios .m3-sheet .sh-head .done, .m3-sheet .sh-head .done { margin-left: auto; height: 36px; padding: 0 16px; border-radius: 18px; display: grid; place-items: center; flex: none; font: 650 15px/1 "InterV", sans-serif; letter-spacing: -0.2px; background: var(--track); color: var(--ink); }
 .ios .m3-sheet .sh-sub, .m3-sheet .sh-sub { padding: 6px 24px 0; font: 450 16px/21px "InterV", sans-serif; letter-spacing: -0.1px; color: var(--sub); }
 .m3-sheet .sh-body { padding-bottom: 2px; }
@@ -227,10 +227,87 @@
   .m3-card { padding-left: 14px; padding-right: 14px; }
   .m3-at .h3-lab { font-size: 12px; letter-spacing: -0.2px; }
   .m3-hbs { gap: 10px; }
+  .m3-cho .m3-tick { top: 9px; right: 9px; width: 22px; height: 22px; } .m3-cho .m3-tick svg { width: 12px; height: 12px; }   /* the tick clear of "15 min" (Safari text 125%, Dec 23) */
 }
 
 @media (prefers-reduced-motion: reduce) {
   .m3 .m3-pop, .m3 .popin { animation: none; }
   .m3-first .m3-gx, .m3-first .m3-gy { transition: none; }
   .m3 .h3-h1, .m3 .pg-edit, .m3-ban { transition: none; }
+}
+
+/* very narrow (Safari Page Zoom 150 to 200%, Dec 23 break-it test): the rows of seven share the card's width, the card
+   heads wrap, the plan card's foot wraps under its line, the Edit pill sits under the title */
+@media (max-width: 300px) {
+  .m3 .pg-edit { position: static; display: inline-grid; margin: 10px var(--pad) 0; }
+  .m3-ch { flex-wrap: wrap; row-gap: 2px; }
+  .m3-ch .h { white-space: normal; }
+  .m3-cal { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .m3-cal .c { height: auto; padding: 2px 0; }
+  .m3-cal .c span { width: min(32px, 100%); height: auto; aspect-ratio: 1; font-size: 12px; }
+  .m3-vb { gap: 2px; padding: 0; }
+  .m3-vb .d { width: auto; flex: 1 1 0; min-width: 0; }
+  .m3-vbar { width: min(30px, 90%); }
+  /* a bar row is lead, name, bar, count: here the name and count share a line, the bar runs under them and the lead
+     spans both lines (dense flow keeps each row's parts together) */
+  .m3-hbs { grid-template-columns: 30px minmax(0, 1fr) 26px; grid-auto-flow: row dense; gap: 4px 10px; }
+  .m3-hbs:not(.nolead) > :nth-child(4n+1) { grid-column: 1; grid-row: span 2; }
+  .m3-hbs .n { grid-column: 2; } .m3-hbs .t { grid-column: 2 / 4; margin-bottom: 8px; } .m3-hbs .v { grid-column: 3; }
+  .m3-hbs.nolead { grid-template-columns: minmax(0, 1fr) 26px; }
+  .m3-hbs.nolead .n { grid-column: 1; } .m3-hbs.nolead .t { grid-column: 1 / 3; } .m3-hbs.nolead .v { grid-column: 2; }
+  .m3-hbs > .t:nth-last-child(2) { margin-bottom: 0; }
+  .m3-at { grid-template-columns: minmax(0, 1fr); }
+  .m3-at > div, .m3-at > div:nth-child(odd), .m3-at > div:nth-child(even) { padding: 9px 0 7px; box-shadow: inset 0 0.5px 0 var(--row-line); }
+  .m3-at > div:first-child { box-shadow: none; }
+  .m3-member { height: auto; -webkit-mask: none; mask: none; }
+  .m3-member .perf { position: relative; display: block; top: auto; left: auto; right: auto; margin: 14px -6px 0; }
+  .m3-member .r2 { position: relative; left: auto; right: auto; bottom: auto; margin-top: 10px; flex-wrap: wrap; white-space: normal; }
+}
+/* the setting and sheet rows when very narrow: a label wraps instead of ending in "...", the chevron keeps the row's
+   right edge (the values already go under 360 wide, above), a snack time's days get a line of their own; at 200% (240
+   wide or less) the row icons go and a switch sits under its label, as iOS lays rows out at its biggest text sizes */
+@media (max-width: 300px) {
+  .m3-sr { flex-wrap: wrap; row-gap: 2px; padding: 9px 0; }
+  .m3-sr .t, .m3-sr .t-n, .m3-sr .s { white-space: normal; overflow-wrap: break-word; }
+  .m3-sr .s { flex-wrap: wrap; }
+  .m3-sr .s-days { flex-basis: 100%; } .m3-sr .s-dot { display: none; }
+  .m3-sr:has(> .e) { padding-right: 22px; }
+  .m3-sr > .e > .m3-chev { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+  .m3-sr > .m3-logos { flex: 0 0 100%; }
+}
+@media (max-width: 240px) {
+  .m3-sr > .h3-tile, .m3-sr > .h3-app { display: none; }
+  .m3-sr + .m3-sr::before { left: 0; }
+  .m3-sr.m3-sr:has(> .m3-sw) > .t.t { flex: 1 1 100%; }
+  .m3-sr > .m3-sw { margin: 4px 0 2px; }
+}
+/* the sheets when very narrow: the title gets a line of its own under the icon and Done (no "Head..."), the 2 x 2
+   choices keep the tick off their unit, the three phones share the width, the banner text wraps; at 200% the choices go
+   one a row (the body under the title scrolls when it is taller than the screen, app.css .sh-body) */
+@media (max-width: 300px) {
+  .sheet.m3-sheet { left: 6px; right: 6px; bottom: 6px; border-radius: 34px; }
+  .m3-sheet .sh-head { flex-wrap: wrap; row-gap: 12px; padding: 14px 18px 0; }
+  .ios .m3-sheet .sh-head .h, .m3-sheet .sh-head .h { order: 3; flex: 1 1 100%; white-space: normal; overflow-wrap: break-word; }
+  .ios .m3-sheet .sh-sub, .m3-sheet .sh-sub { padding: 6px 18px 0; }
+  .m3-ch4 { margin: 16px 14px 0; gap: 8px; }
+  .m3-cho { height: auto; min-height: 60px; padding: 12px; }
+  .m3-cho .v { font-size: 26px; line-height: 28px; }
+  .m3-cho .v small { display: block; margin: 2px 0 0; }
+  .m3-cho .m3-tick { top: 10px; right: 10px; width: 22px; height: 22px; } .m3-cho .m3-tick svg { width: 12px; height: 12px; }
+  .m3-thm { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 14px 4px; }
+  .m3-mini { width: 100%; max-width: 84px; height: auto; aspect-ratio: 84 / 160; }
+  .m3-ban { margin: 16px 14px 0; }
+  .m3-ban .bb { white-space: normal; }
+  .m3-sg.m3-in { margin: 14px 14px 0; }
+  .m3-btnw { padding: 16px 14px 0; }
+  .m3-pair { gap: 10px; } .m3-pair .appic { width: 56px; height: 56px; border-radius: 15px; } .m3-pair .appic svg { width: 28px; height: 28px; }
+  .m3-pair .joint span { width: 30px; height: 30px; }
+}
+@media (max-width: 240px) {
+  .m3-ch4 { grid-template-columns: minmax(0, 1fr); }
+  .m3-cho { min-height: 56px; display: flex; align-items: center; padding: 0 14px; }
+  .m3-cho .v small { display: inline; margin: 0 0 0 3px; }
+  .m3-cho .m3-tick { top: 50%; transform: translateY(-50%); }
+  .m3-pair { gap: 6px; } .m3-pair .appic { width: 46px; height: 46px; border-radius: 12px; } .m3-pair .appic svg { width: 24px; height: 24px; }
+  .m3-pair .joint { gap: 4px; } .m3-pair .joint i { width: 5px; height: 5px; } .m3-pair .joint span { width: 26px; height: 26px; } .m3-pair .joint svg { width: 14px; height: 14px; }
 }

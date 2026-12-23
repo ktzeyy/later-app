@@ -376,7 +376,7 @@
       ${navTop('<div class="ep-reset" data-act="back" style="font:500 16px/1 var(--font);color:var(--muted);padding:14px 14px 14px 0">Cancel</div>', 'Report a problem',
         `<div class="ep-done rp-send ${has && !busy ? '' : 'off'}" data-act="report-send" style="font:700 16px/1 var(--font);padding:14px 0 14px 14px">${busy ? 'Sending' : 'Send'}</div>`)}
       <div class="scroll" style="flex:1;min-height:0;padding-bottom:calc(var(--home) + 24px)">
-        <div class="sgroup rp-box" style="margin-top:18px"><textarea data-report maxlength="2000" placeholder="What went wrong?" ${busy ? 'disabled' : ''}>${esc(ui.reportText || '')}</textarea></div>
+        <div class="sgroup rp-box" style="margin-top:18px"><textarea data-report data-max="2000" placeholder="What went wrong?" ${busy ? 'disabled' : ''}>${esc(ui.reportText || '')}</textarea></div>
         <p class="label" style="margin:10px calc(var(--pad) + 16px) 0;color:var(--muted)">Sent with the app version and your device.</p>
       </div></div>`;
   };

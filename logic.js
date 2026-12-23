@@ -29,11 +29,12 @@
   L.fmtDateYS = (t) => { const d = new Date(t); return MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + d.getFullYear(); }; // Dec 10, 2026
   L.weekday = (t) => WEEKDAYS[new Date(t).getDay()];
 
-  // 900 -> "3 PM"; long -> "3:00 PM"
+  // 900 -> "3 PM"; long -> "3:00 PM". A no-break space before AM/PM, as Apple's own clock text has: "5 PM" never splits
+  // over two lines when the text is big (Safari's Page Zoom, Dec 23 break-it test)
   L.fmtTime = (m, long) => {
     m = ((m % 1440) + 1440) % 1440;
     const h24 = Math.floor(m / 60), mm = m % 60, ap = h24 < 12 ? 'AM' : 'PM', h = h24 % 12 || 12;
-    return mm || long ? `${h}:${String(mm).padStart(2, '0')} ${ap}` : `${h} ${ap}`;
+    return mm || long ? `${h}:${String(mm).padStart(2, '0')}\u00A0${ap}` : `${h}\u00A0${ap}`;
   };
   L.fmtClock = (t) => { const d = new Date(t); return L.fmtTime(d.getHours() * 60 + d.getMinutes()); };
   // iOS style (Dec 12): "3 – 5 PM", "10 PM – 2 AM" (en dash with spaces); long -> "3:00 – 5:00 PM"
