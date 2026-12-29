@@ -56,11 +56,11 @@
     <div class="o-fl" style="left:${x}px;top:${y}px;width:${w}px;animation-delay:${d}s"><img src="img/snack-${k}.webp" alt="" style="width:100%;transform:rotate(${r}deg);${b ? `filter:blur(${b}px)` : ''}"></div>`;
   SC.welcome = () => page('o-welcome', `${HERO.map(place).join('')}
 
-    <div class="o-w-low"><h1 class="o-h1">Lock food apps<span class="o-m">at snack time.</span></h1>
-      ${btn('Get started', 'go', 'how1')}</div>`);
+    <div class="o-w-low"><h1 class="o-h1">Snack less<span class="o-m">without trying harder.</span></h1>
+      ${btn('Get Started', 'go', 'how1')}</div>`);
 
   // ================================================================ O2 How it works 1: Today as a bar, then the three preset times
-  SC.how1 = (S, ui) => page('o-how1', pg(ui, 14, ['Pick your', 'snack times'], '', `
+  SC.how1 = (S, ui) => page('o-how1', pg(ui, 14, ['Pick Your', 'Snack Times'], '', `
     <div class="o-card3" style="padding:18px 20px 14px"><div class="o-c-h">Today</div>
       <div class="o-daybar">${pieces(V.PRESETS).map(([a, b, c]) => `<i style="left:${a / 14.4}%;width:${(b - a) / 14.4}%;--c:${c}"></i>`).join('')}</div>
       <div class="o-dayl o-lab">${HRS.map(([t, x]) => `<span style="left:${x}%">${t}</span>`).join('')}</div></div>
@@ -76,17 +76,17 @@
   V.HOW2_AUTO = true;
   const HOW2_NAMES = ['DoorDash', 'Uber Eats', 'Grubhub', 'Instacart', 'Gopuff', "Domino's"];
   // the self-playing one: the first n are drawn locked already, without the press (o-was), and it carries on from there
-  const lk2 = (t, i, n) => `o-lk${V.HOW2_AUTO ? (i < n ? ' locked o-was' : '') : t >= V.how2At(i) ? ' locked' : ''}`;
+  const lk2 = (t, i, n) => `o-lk${V.HOW2_AUTO ? (i < n ? ' locked o-shut' : '') : t >= V.how2At(i) ? ' locked' : ''}`;
   const how2Top = (t, k) => (V.HOW2_LAYOUT === 'chips'
-    ? `<div class="o-card3 o-nchips" role="img" aria-label="Food apps: ${HOW2_NAMES.join(', ')}">${HOW2_NAMES.map((n, i) => `<div class="${lk2(t, i, k)} o-npill">${ic('lock', 2.6)}<span>${esc(n)}</span></div>`).join('')}</div>`
+    ? `<div class="o-card3 o-nchips" role="img" aria-label="Food apps: ${HOW2_NAMES.join(', ')}">${HOW2_NAMES.map((n, i) => `<div class="${lk2(t, i, k)} o-npill"><span>${ic('lock-open', 2.6)}${esc(n)}</span><span class="o-pl" aria-hidden="true">${ic('lock', 2.6)}${esc(n)}</span></div>`).join('')}</div>`
     : `<div class="o-card3 o-grid6" role="img" aria-label="Food apps">${[0, 1, 2, 3, 4, 5].map((i) => `<div class="${lk2(t, i, k)}">${food(i, 'o-appi')}<b>${ic('lock', 2.6)}</b></div>`).join('')}</div>`);
   SC.how2 = (S, ui) => {
     const H = V.HOW2;
     const t = ui.how2 ?? H.start, P = V.how2Pos((t - H.from) / (H.to - H.from));
     const k = ui.how2Seen ? HOW2_NAMES.length : ui.how2N || 0;   // how many have locked so far
-    return page('o-how2', pg(ui, 28, ['Food apps', 'get locked'], '', `
+    return page('o-how2', pg(ui, 28, ['Food Apps', 'Get Locked'], '', `
       ${how2Top(t, k)}
-      ${V.HOW2_AUTO ? `<div class="o-card3 o-tcard o-auto${k ? ' on' : ''}" data-how2auto><div class="o-ttop"><div class="o-tbig">${L.fmtTime(H.lock, true)}</div>
+      ${V.HOW2_AUTO ? `<div class="o-card3 o-tcard o-auto${k ? ' on' : ''}" data-how2auto><div class="o-ttop"><div class="o-tbig o-tick" role="img" aria-label="${L.fmtTime(H.lock, true)}"><div aria-hidden="true"><span>${L.fmtTime(H.lock - 1, true).split(/\s/)[0]}</span><span>${L.fmtTime(H.lock, true).split(/\s/)[0]}</span></div>${L.fmtTime(H.lock, true).split(/\s/)[1]}</div>
           <div class="o-state"><span class="o-pill3 o-st-open">${ic('lock-open', 2.4)}Open</span><span class="o-pill3 o-st-lock">${ic('lock', 2.4)}Locked</span></div></div></div>` : `<div class="o-card3 o-tcard${t >= H.lock ? ' on' : ''}" data-tslide data-noswipe>
         <div class="o-ttop"><div class="o-tbig" data-live="tnow">${L.fmtTime(t, true)}</div>
           <div class="o-state"><span class="o-pill3 o-st-open">${ic('lock-open', 2.4)}Open</span><span class="o-pill3 o-st-lock">${ic('lock', 2.4)}Locked</span></div></div>
@@ -102,13 +102,13 @@
   SC.how3 = (S, ui) => {
     const now = L.at(L.dayStart(Date.now()), 912), opens = now + S.waitSec * 1000;   // the demo's "now" is 3:12 PM
     const done = `<span class="o-done">${ic('check', 3.2)}</span>`;
-    return page('o-how3', pg(ui, 42, [`A ${V.waitAdj(S.waitSec)}`, 'wait to open'], '', `<div class="o-d3" data-step="0" style="display:contents">
+    return page('o-how3', pg(ui, 42, ['Wait To', 'Unlock Apps'], '', `<div class="o-d3" data-step="0" style="display:contents">
       <div class="o-phw"><div class="o-phone3"><div class="o-scr3"><i class="o-isl3"></i>
         <div class="o-pad3" role="img" aria-label="Locked app"><img class="l" src="img/tiles/hero-pad-pink-light.webp" alt="" draggable="false"><img class="d" src="img/tiles/hero-pad-indigo-dark.webp" alt="" draggable="false"></div>
         <div class="o-big" data-live="d3left">${V.mm(S.waitSec)}</div><div class="o-cap">The app opens at ${L.fmtClock(opens)}</div></div></div></div>
-      <div class="o-card3 o-steps"><div>${tl('lock', 'var(--orange)')}${done}<div class="o-n">Open a<br>locked app</div></div>
-        <div>${tl('hourglass', 'var(--indigo)')}${done}<div class="o-n">Wait<br>${V.waitLong(S.waitSec)}</div></div>
-        <div>${tl('lock-open', 'var(--green)')}${done}<div class="o-n">It<br>opens</div></div></div>
+      <div class="o-card3 o-steps"><div>${tl('lock', 'var(--orange)')}${done}<div class="o-n">Tap A<br>Locked App</div></div>
+        <div>${tl('hourglass', 'var(--indigo)')}${done}<div class="o-n">Wait<br>${V.cap(V.waitLong(S.waitSec))}</div></div>
+        <div>${tl('lock-open', 'var(--green)')}${done}<div class="o-n">App<br>Opens</div></div></div>
     </div>`, btn('Continue', 'go', 'science')));
   };
   // the wait counts down while step 2 plays (as long as that step lasts); app.js playDemo calls this on each step
@@ -138,8 +138,8 @@
   const sciChart = () => `<div class="o-sb">
         <div><div class="o-sb-h o-lab"><span>Week 1</span><b>166</b></div><div class="o-sb-t"><i class="o-sb-bar" style="width:100%"></i></div></div>
         <div><div class="o-sb-h o-lab"><span class="on">Week 6</span><b>105</b></div><div class="o-sb-t"><i class="o-sb-bar o-last" style="width:63.3%"></i><i class="o-sb-cut"><span>${MINUS}37%</span></i></div></div></div>`;
-  SC.science = (S, ui) => page('o-science', pg(ui, 57, ['Why', 'a pause helps'], '', `
-      <div class="o-card3 o-scard"><div class="o-c-h">Tries to open an app</div><div class="o-sval">37%<span>fewer</span></div>
+  SC.science = (S, ui) => page('o-science', pg(ui, 57, ['What The', 'Research Says'], '', `
+      <div class="o-card3 o-scard"><div class="o-c-h">Tries To Open An App</div><div class="o-sval">37%<span>fewer</span></div>
         ${sciChart()}</div>
       <p class="o-lab o-src">Study of another app, one sec, with 280 people,<br>mostly on social media. <a href="https://doi.org/10.1073/pnas.2213114120" target="_blank" rel="noopener">Grüning et al., PNAS, 2023</a></p>`, btn('Continue', 'go', 'times')));
 
@@ -148,7 +148,7 @@
     const any = S.times.some((t) => t.picked);
     const rows = S.times.map((t) => { const days = L.fmtDays(t.days);
       return `<div class="o-iopt${t.picked ? ' on' : ''}" data-act="toggle-time" data-arg="${t.id}">${tl(t.icon, col(t.color))}<div style="min-width:0"><div class="o-t">${esc(t.name)}</div><div class="o-s">${L.fmtRange(t.from, t.to)}${days === 'Every day' ? '' : ` · ${days}`}</div></div><div class="tick">${t.picked ? V.ic('check', 14) : ''}</div></div>`; }).join('');
-    return page('o-times', pg(ui, 71, ['When you', 'usually order'], 'Pick all that apply.', `<div class="o-iopts">${rows}
+    return page('o-times', pg(ui, 71, ['When You', 'Get Cravings'], 'Pick all that apply.', `<div class="o-iopts">${rows}
       <div class="o-iopt" data-act="new-time">${tl('plus', 'var(--gray)')}<div><div class="o-t">Custom</div><div class="o-s">Any time, any days</div></div><div class="tick"></div></div></div>`,
     btn('Continue', 'times-next', '', any ? '' : 'off'), 'o-scroll', 'times'));
   };
@@ -159,7 +159,7 @@
     const d = ui.params.draft || ui.draft, ctx = ui.params.ctx, end = d === ui.draft ? ui.end || 'from' : 'from';
     const existing = ctx === 'set' && S.times.some((t) => t.id === d.id && t.picked);
     const del = existing ? `<div class="o-del o-rnd" data-act="delete-time" aria-label="Delete">${ic('trash-2', 2.2)}</div>` : '';
-    return page(`o-edit${S.stage === 'app' ? ' o-set' : ''}`, `${top(ui, ctx === 'onb' ? 80 : null, del)}<div class="o-col">${head(esc(d.name), 'snack time', 'Apps lock between these times.')}
+    return page(`o-edit${S.stage === 'app' ? ' o-set' : ''}`, `${top(ui, ctx === 'onb' ? 80 : null, del)}<div class="o-col">${head(esc(V.cap(d.name)), 'Snack Time', 'Apps lock between these times.')}
       <div class="o-ends">${['from', 'to'].map((k) => `<div class="o-end o-glass when${end === k ? ' on' : ''}" data-act="pick-end" data-arg="${k}"><div class="o-l">${k === 'from' ? 'From' : 'To'}</div><div class="o-v" data-live="${k}">${L.fmtTime(d[k], true)}</div></div>`).join('')}</div>
       <div class="o-wheel o-glass"><div class="o-band"></div><div class="cols" data-wheel></div></div>
       <div class="o-days o-glass"><div class="o-dtop" data-act="days"><div class="o-l">Days</div><div class="o-v"><span data-live="days">${L.fmtDays(d.days)}</span>${ic('chevron-right', 2.2)}</div></div>
@@ -173,7 +173,7 @@
   const instead3 = (S, ui) => {
     const cur = ui.draftInstead, ctx = ui.params.ctx, own = cur && cur.own;
     const rows = V.INSTEAD.map((x, i) => `<div class="o-opt o-glass o-hide-off${cur && !own && cur.name === x.name ? ' on' : ''}" data-act="pick-instead" data-arg="${i}">${tile(x.icon, `var(--${x.color})`)}<div class="o-t">${x.name}</div><div class="tick">${V.ic('check', 14)}</div></div>`).join('');
-    return page(`o-instead${S.stage === 'app' ? ' o-set' : ''}`, `${top(ui, ctx === 'onb' ? 83 : null)}<div class="o-col">${head('Instead of', 'grabbing a snack', 'Shown when an app is locked.')}
+    return page(`o-instead${S.stage === 'app' ? ' o-set' : ''}`, `${top(ui, ctx === 'onb' ? 83 : null)}<div class="o-col">${head('What To', 'Do Instead', 'Shown when an app is locked.')}
       <div class="o-body2 o-opts">${rows}<div class="o-opt o-glass o-hide-off own${own ? ' on' : ''}" data-act="pick-own"><div class="o-tile o-ink">${ic('pencil')}</div><input class="o-pht" data-own data-max="26" placeholder="Type your own" value="${esc((ui.ownDraft ?? S.ownText) || '')}" enterkeyhint="done" autocomplete="off"><div class="tick">${V.ic('check', 14)}</div></div></div>
     </div>${foot(btn(ctx === 'onb' ? 'Continue' : 'Save', 'instead-save', '', cur && cur.name ? '' : 'off'))}`);
   };
@@ -194,7 +194,7 @@
   const apps3 = (S, ui) => {
     const sel = ui.draftApps, ctx = ui.params.ctx;
     const rows = Object.keys(V.APPS).map((n) => `<div class="o-opt o-glass${sel.includes(n) ? ' on' : ''}" data-act="toggle-app" data-arg="${esc(n)}" data-name="${esc(n.toLowerCase())}">${app(n, 38, 11, true)}<div class="o-t">${esc(n)}</div><div class="tick">${sel.includes(n) ? V.ic('check', 14) : ''}</div></div>`).join('');
-    return page(`o-apps${S.stage === 'app' ? ' o-set' : ''}`, `${top(ui, ctx === 'onb' ? 92 : null)}<div class="o-col" style="bottom:130px">${ctx === 'onb' ? head('Food apps', 'you want locked', 'Pick all that apply.') : head('Your', 'locked apps', 'Pick all that apply.')}
+    return page(`o-apps${S.stage === 'app' ? ' o-set' : ''}`, `${top(ui, ctx === 'onb' ? 92 : null)}<div class="o-col" style="bottom:130px">${ctx === 'onb' ? head('Pick Your', 'Food Apps', 'Pick all that apply.') : head('Your', 'Locked Apps', 'Pick all that apply.')}
       <label class="o-search o-glass">${ic('search', 2.2)}<input data-search placeholder="Search apps" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
       <div class="o-list"><div class="o-scroll" data-keep="apps" style="height:100%"><div class="o-opts">${rows}</div><p class="o-none" data-none style="display:none">No apps found</p></div></div>
     </div>${foot(btn(V.appsLabel(sel.length, ctx), 'apps-save', '', sel.length ? '' : 'off'))}`);
@@ -205,7 +205,7 @@
   // app.js keeps the hooks: [data-report] (typing toggles .rp-send), report-send, back; ui.reports for the inbox
   SC.report = (S, ui) => {
     const busy = ui.reportBusy, has = !!(ui.reportText || '').trim();
-    return page('o-rep o-set', `${top(ui, null)}<div class="o-col">${head('Report', 'a problem', 'Sent with the app version and your device.')}
+    return page('o-rep o-set', `${top(ui, null)}<div class="o-col">${head('Report', 'A Problem', 'Sent with the app version and your device.')}
       <div class="o-rbox o-glass"><textarea data-report data-max="2000" placeholder="What went wrong?" ${busy ? 'disabled' : ''}>${esc(ui.reportText || '')}</textarea></div>
     </div>${foot(btn(busy ? 'Sending' : 'Send', 'report-send', '', `rp-send${has && !busy ? '' : ' off'}`))}`);
   };
@@ -215,16 +215,16 @@
     const body = !r || r.state === 'loading' ? msg('Loading') : r.state === 'error' ? msg(r.msg) : !r.items.length ? msg('No reports yet')
       : r.items.map((x) => `<div class="o-ritem rp-item o-glass"><div class="o-rt rp-text">${esc(x.text)}</div><div class="o-rm">${esc(when(x.t))} · ${esc(x.device || '')} · v${esc(x.ver || '')}</div></div>`).join('');
     const n = r && r.items ? r.items.length : 0;
-    return page('o-reps o-set', `${top(ui, null)}<div class="o-col">${head('All', 'problem reports', n ? `${n} report${n === 1 ? '' : 's'}` : 'From everyone using the app.')}
+    return page('o-reps o-set', `${top(ui, null)}<div class="o-col">${head('All', 'Problem Reports', n ? `${n} report${n === 1 ? '' : 's'}` : 'From everyone using the app.')}
       <div class="o-list o-rlist"><div class="o-scroll" style="height:100%"><div class="o-opts">${body}</div></div></div></div>`);
   };
 
   // ================================================================ O12 Notifications: a lock screen with the banner Later sends (app.js bannerAhead), then the alert
   SC.notif = (S, ui) => {
     const now = new Date(), date = `${L.WEEKDAYS[now.getDay()]}, ${L.fmtDate(now.getTime())}`;
-    return page('o-nt', `${top(ui, 100)}<div class="o-col">${head('Allow', 'notifications', 'So you know before apps lock.')}</div>
+    return page('o-nt', `${top(ui, 100)}<div class="o-col">${head('Allow', 'Notifications', 'So you know before apps lock.')}</div>
     ${phone(274, `<div class="o-lk-d">${date}</div><div class="o-lk-t" data-clock>${V.clock(now.getTime())}</div>
-      <div class="o-stack"><div class="o-banner o-glass o-behind"></div><div class="o-banner o-glass o-front"><div class="o-mk">${ic('cookie', 2.2)}</div><div style="flex:1;min-width:0"><div class="o-bt">Snack time in 15 min<span>now</span></div><div class="o-bb">${esc(L.fmtApps(S.apps))} lock then.</div></div></div></div>`)}
+      <div class="o-stack"><div class="o-banner o-glass o-behind"></div><div class="o-banner o-glass o-front"><div class="o-mk">${ic('cookie', 2.2)}</div><div style="flex:1;min-width:0"><div class="o-bt">Snack time in 15 min<span>now</span></div><div class="o-bb">${esc(L.fmtApps(S.apps))} will lock.</div></div></div></div>`)}
     ${alert(566, '“Later” Would Like to Send You Notifications', 'Notifications may include alerts, sounds, and icon badges. These can be configured in Settings.', [['Don’t Allow', 'nt-deny'], ['Allow', 'nt-allow', true]], 1)}`);
   };
 
@@ -235,14 +235,14 @@
   V.rng2 = (r) => (/[AP]M.*[AP]M/.test(r) ? r.split(' – ').map((x, i) => `<span>${x}${i ? '' : ' –'}</span>`).join(' ') : `<span>${r}</span>`);
   SC.ready = (S, ui) => {
     const picked = S.times.filter((t) => t.picked);
-    return page('o-ready', `${top(ui, 100)}<div class="o-col o-scroll" data-keep="ready">${head('Your snack', 'plan is ready', 'You can change it any time.')}
+    return page('o-ready', `${top(ui, 100)}<div class="o-col o-scroll" data-keep="ready">${head('Your Snack', 'Plan Is Ready', 'You can change it any time.')}
       <div class="o-cards">
         <div class="o-card o-pad o-glass"><div class="o-ch">Today</div><div class="o-daybar2">${pieces(picked).map(([a, b, c]) => `<i style="left:${a / 14.4}%;width:${(b - a) / 14.4}%;--c:${c}"></i>`).join('')}</div>
           <div class="o-hrs">${HRS.map(([t, x]) => `<span style="left:${x}%">${t}</span>`).join('')}</div></div>
         ${picked.length ? `<div class="o-card o-glass">${picked.map((t) => { const days = L.fmtDays(t.days);
           return `<div class="o-row" data-act="edit-time-set" data-arg="${t.id}">${tile(t.icon, col(t.color))}<div style="min-width:0;overflow:hidden"><div class="o-n" style="overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div>${days === 'Every day' ? '' : `<div class="o-rs">${days}</div>`}</div><div class="o-v o-rng">${V.rng2(L.fmtRange(t.from, t.to))}</div>${chev}</div>`; }).join('')}</div>` : ''}
-        <div class="o-card o-glass"><div class="o-row" data-act="edit-apps">${tile('lock', 'var(--red)')}<div class="o-n">Apps locked</div><div class="o-v">${tiles(S.apps)}</div>${chev}</div>
-          <div class="o-row" data-act="instead-set">${tile(S.instead.icon, V.insteadCol(S.instead))}<div class="o-n">Do instead</div><div class="o-v" style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(S.instead.name)}</div>${chev}</div></div>
+        <div class="o-card o-glass"><div class="o-row" data-act="edit-apps">${tile('lock', 'var(--red)')}<div class="o-n">Locked Apps</div><div class="o-v">${tiles(S.apps)}</div>${chev}</div>
+          <div class="o-row" data-act="instead-set">${tile(S.instead.icon, V.insteadCol(S.instead))}<div class="o-n">Do Instead</div><div class="o-v" style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(S.instead.name)}</div>${chev}</div></div>
       </div></div>${foot(btn('Start', 'start'))}`);
   };
 
@@ -252,25 +252,25 @@
   SC.save = (S, ui) => {
     const snk = ([k, x, y, w, r]) => `<div class="o-snk" style="left:${x}px;${typeof y === 'string' ? y : `top:${y}px`};width:${w}px;transform:rotate(${r}deg)"><img src="img/snack-${k}.webp" alt=""></div>`;
     return page('o-save', `${SNK.map(snk).join('')}
-    ${top(ui, 100)}<div class="o-sv-mid"><div class="o-sv-h">Save your<span class="o-m">progress</span></div><p class="o-sv-sub">Keep your plan and history.</p></div>
+    ${top(ui, 100)}<div class="o-sv-mid"><div class="o-sv-h">Save Your<span class="o-m">Progress</span></div><p class="o-sv-sub">Keep your plan and history.</p></div>
     <p class="o-sv-terms">By continuing, you agree to Later’s <a data-act="terms">Terms</a> and <a data-act="privacy">Privacy Policy</a>.</p>
-    ${foot(`<div class="btn" data-act="signin">${V.APPLE_LOGO}Sign in with Apple</div><div class="btn o-sec" data-act="signin">${V.GOOGLE_G}Sign in with Google</div><div class="btn o-sec" data-act="signin">${ic('mail', 2)}Sign in with email</div>${btn('Skip', 'signin', '', 'o-text sv-skip')}`, 'o-sv-foot')}`);
+    ${foot(`<div class="btn" data-act="signin">${V.APPLE_LOGO}Sign in with Apple</div><div class="btn o-sec" data-act="signin">${V.GOOGLE_G}Sign in with Google</div><div class="btn o-sec" data-act="signin">${ic('mail', 2)}Sign in with Email</div>${btn('Skip', 'signin', '', 'o-text sv-skip')}`, 'o-sv-foot')}`);
   };
 
   // ================================================================ P2 the paywall: our own locked bag render with snacks round it (no other company's logos: Dec 17 launch pass), the claim and its study, a
   // carousel of what Pro does, the two plans, Start free trial. The X shows until the exit offer has been seen once
   const ring = (frac) => { const r = 19, c = 2 * Math.PI * r; return `<svg class="o-rg" viewBox="0 0 44 44"><circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--track)" stroke-width="3.5"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--indigo)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${c * frac} ${c}" transform="rotate(-90 22 22)"/></svg>`; };
   const ITEMS = () => [
-    ['Snack times', `<div class="o-ci" style="--c:var(--orange)">${ic('clock', 2.2).replace('<svg', '<svg class="o-g"')}</div>`],
-    ['5-minute wait', `<div class="o-ci">${ring(0.7)}<span class="o-t5">5:00</span></div>`],
-    ['Locks food apps', `<div class="o-ci o-ci-food o-ci-icon"><img src="icon/icon-180.png" alt="" draggable="false"><i>${ic('lock', 3)}</i></div>`],   // our own app icon (Kyson, Dec 17)
+    ['Snack Times', `<div class="o-ci" style="--c:var(--orange)">${ic('clock', 2.2).replace('<svg', '<svg class="o-g"')}</div>`],
+    ['5-Minute Wait', `<div class="o-ci">${ring(0.7)}<span class="o-t5">5:00</span></div>`],
+    ['Locks Food Apps', `<div class="o-ci o-ci-food o-ci-icon"><img src="icon/icon-180.png" alt="" draggable="false"><i>${ic('lock', 3)}</i></div>`],   // our own app icon (Kyson, Dec 17)
     ['Streaks', `<div class="o-ci"><span class="o-st">${V.flame(18)}<b>12</b></span></div>`],
-    ['See progress', `<div class="o-ci"><span class="o-bars">${[42, 64, 52, 100].map((h, i) => `<i class="${i < 3 ? 'o-dim' : ''}" style="height:${h}%"></i>`).join('')}</span></div>`],
+    ['Your Progress', `<div class="o-ci"><span class="o-bars">${[42, 64, 52, 100].map((h, i) => `<i class="${i < 3 ? 'o-dim' : ''}" style="height:${h}%"></i>`).join('')}</span></div>`],
   ];
   V.O3D_ITEMS = ITEMS().map(([t]) => t);
   const AUTO = 'Renews automatically unless you cancel in iPhone Settings at least 24 hours before it renews.';
   const proBits = (yearly) => ({
-    cta: yearly ? 'Start free trial' : 'Continue',
+    cta: yearly ? 'Start Free Trial' : 'Continue',
     note: `${yearly ? `3 days free, then ${V.PRICES.yearly} a year.` : `${V.PRICES.monthly} a month.`}<br>Renews until you cancel.`,
   });
   const plans = (yearly, tag, yearPr, cls = '') => `<div class="o-plans ${cls}">
@@ -294,7 +294,7 @@
     return page('o-pro', `${S.dealSeen ? '' : `<div class="back o-close o-pwc" data-act="pw-close" aria-label="Close">${ic('x', 2.2)}</div>`}
       <div class="o-art o-w2" aria-hidden="true"></div>
       <div class="o-lit"><img class="o-app o-icon" src="icon/icon-512.png" alt="Later app icon" draggable="false"><span class="o-badge">${ic('lock', 2.6)}</span></div>
-      <div class="o-hl"><div class="o-l1">In a study of another app, opens</div><div class="o-l2"><span class="o-m">fell</span> <b>57%</b></div></div>
+      <div class="o-hl"><div class="o-l1">People Opened Apps</div><div class="o-l2"><b>57%</b> <span class="o-m">Less</span></div><p class="o-l3">In a study of another app</p></div>
       ${proFeat()}
       ${plans(yearly, 'BEST VALUE', `<div class="o-pr">${V.PRICES.yearly}</div><div class="o-mo">${V.PRICES.yearlyMo}/mo</div>`)}
       <div class="o-pnote" data-live="pnote">${b.note}</div>
@@ -306,13 +306,13 @@
   const glow = (y, w, h, cls = '') => `<i class="o-glow ${cls}" style="top:${y}px;width:${w}px;height:${h}px;margin-left:${-w / 2}px"></i>`;
   // ================================================================ P3 the trial: the timeline, the two plans (the paywall's pick carries over), Start free trial
   const trialBits = (yearly) => ({
-    cta: yearly ? 'Start free trial' : 'Continue',
+    cta: yearly ? 'Start Free Trial' : 'Continue',
     note: `${yearly ? `3 days free, then ${V.PRICES.yearly} a year.` : `${V.PRICES.monthly} a month.`}<br>${AUTO}`,
   });
   // Monthly has no trial, so it never says so: its own title and rows (Dec 30 legal check). Three rows either way, so nothing jumps.
   // Apple wants a trial cancelled a day before it ends, so day 2 is the last day to cancel. A reminder is only promised once one is really sent
   const nextMonth = (t) => { const d = new Date(t), n = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + 1); d.setDate(Math.min(n, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return d.getTime(); };
-  const trialTitle = (yearly) => (yearly ? 'Your <span class="o-m">3-day free trial</span>' : 'Later Pro, <span class="o-m">monthly</span>');
+  const trialTitle = (yearly) => (yearly ? 'How Your <span class="o-m">Free Trial Works</span>' : 'Your <span class="o-m">Monthly Plan</span>');
   const trialRows = (yearly) => {
     const now = Date.now(), row = (icon, c, t, s, gold) => `<div class="o-tl-row"><span class="o-tile${gold ? ' o-t-gold' : ''}" style="--c:var(--${c})">${ic(icon, 2.2)}</span><div><div class="o-t">${t}</div><div class="o-s">${s}</div></div></div>`;
     return yearly ? row('crown', 'gold', 'Today', 'Full access to Later Pro.', true) + row('bell', 'bellred', longDate(L.addDays(now, 2)), 'Last day to cancel.') + row('calendar', 'indigo', longDate(L.addDays(now, 3)), `Billing starts, ${V.PRICES.yearly} a year.`)
@@ -341,7 +341,7 @@
   };
 
   // ================================================================ P4 Scratch: the gold foil (app.js mountScratch) over 50% OFF; Continue once it's off
-  SC.scratch = () => page('o-scratch', `<div class="o-ttl"><h1 class="o-h1">Scratch <span class="o-m">your card</span></h1></div>
+  SC.scratch = () => page('o-scratch', `<div class="o-ttl"><h1 class="o-h1">Scratch <span class="o-m">Your Card</span></h1></div>
     ${glow(281, 440, 330)}
     <div class="o-tkw" style="width:310px;margin-left:-155px;top:349px"><i class="o-tk-sh"></i>
       <div class="o-ticket o-tk-under" style="width:310px;height:190px"><div class="o-deal-in"><div class="o-pct">50% OFF</div><div class="o-tk-sub">Yearly plan</div></div><canvas data-scratch></canvas><i class="o-shine"></i></div>
@@ -350,14 +350,13 @@
     <div class="o-cta2 o-low">${btn('Continue', 'go', 'deal', 'off')}</div>`);
 
   // ================================================================ P5 the deal: half off the yearly plan, the 3 free days included
-  SC.deal = () => page('o-deal', `<div class="back o-close o-x" data-act="deal-skip" aria-label="Close">${ic('x', 2.2)}</div>
-    <div class="o-ttl"><h1 class="o-h1">Half off <span class="o-m">Later Pro, yearly</span></h1></div>
-    ${glow(250, 440, 340, 'o-pinkglow')}
-    <div class="o-deal-mid"><div class="o-pcard o-glass"><div class="o-pc-h">Yearly plan</div>
-      <div class="o-was"><s>${V.PRICES.yearly}</s><span class="o-offtag">50% off</span></div>
-      <div class="o-pbig">${V.PRICES.deal}</div><div class="o-per">a year · ${V.PRICES.dealMo}/mo</div>
-      <div class="o-row-t"><div class="o-t">3 days free</div></div></div></div>
-    <div class="o-cta2">${btn('Claim deal', 'deal-claim')}</div>
+  // Kyson, Dec 30: "the half off page also needs a redesign". He picked A: the snacks round a huge 50% off, the price under it
+  const DSNK = [['donut', -66, 'top:70px', 176, -14], ['soda', 312, 'top:88px', 104, 14], ['fries', -34, 'bottom:382px', 116, -12], ['cookie', 306, 'bottom:384px', 128, 12], ['gummy', 186, 'top:62px', 40, 14], ['chip', 258, 'top:36px', 60, -20]];
+  SC.deal = () => page(`o-deal dl-food`, `<div class="back o-close o-x" data-act="deal-skip" aria-label="Close">${ic('x', 2.2)}</div>
+    ${DSNK.map(([k, x, y, w, r], i) => `<div class="o-snk dl-s" style="left:${x}px;${y};width:${w}px;--r:${r}deg;--n:${i}"><img src="img/snack-${k}.webp" alt=""></div>`).join('')}
+    <h1 class="dl-hero"><b>50%</b><span>Off</span></h1>
+    <div class="dl-card o-glass"><div class="dl-p"><div><span>Later Pro, Yearly</span><b>${V.PRICES.deal}<small>/year</small></b></div><s>${V.PRICES.yearly}</s></div><div class="dl-r"><span>First 3 days</span><b>Free</b></div></div>
+    <div class="o-cta2">${btn('Claim 50% Off', 'deal-claim')}</div>
     <div class="o-fnote">3 days free, then ${V.PRICES.deal} a year.<br>Renews until you cancel.</div>`);
 
   // ================================================================ after a page is drawn (app.js mount calls this)

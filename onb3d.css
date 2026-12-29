@@ -156,17 +156,30 @@
 /* chips: the names as pills, all the same size in two even columns (Kyson, Dec 17: "make everything look even") */
 .o-nchips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px; }
 .o3d .o-nchips .o-lk { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 25px; font: 600 17px/20px "InterV", sans-serif; letter-spacing: -0.3px;
-  background: rgba(20, 20, 40, 0.06); color: #15140F; }   /* the colour snaps; the press-down (transform) carries the moment */
+  background: rgba(20, 20, 40, 0.06); color: #15140F; }
 .dark .o3d .o-nchips .o-lk { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
 .o-nchips .o-lk svg { width: 15px; height: 15px; flex: none; }
-.o3d .o-nchips .o-lk:not(.locked) svg { opacity: 0.35; }
-.o3d .o-nchips .o-lk.locked { background: #15140F; color: #FFFFFF; }
-.dark .o3d .o-nchips .o-lk.locked { background: #FFFFFF; color: #0B0C18; }
+/* the pill twice in the same spot: open (grey, an open lock) and locked over it, which fades in where it stands while its shackle drops shut (Dec 30) */
+.o-npill > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 25px; }
+.o-npill > span:first-child svg { opacity: 0.4; }
+.o-npill > .o-pl { background: #15140F; color: #FFFFFF; opacity: 0; transition: opacity 0.2s ease-out; }
+.dark .o3d .o-npill > .o-pl { background: #FFFFFF; color: #0B0C18; }
+.o-npill > span:first-child { transition: opacity 0s 0.2s; } .o-npill.locked > span:first-child { opacity: 0; }   /* gone once it's covered */
+.o-npill.locked > .o-pl { opacity: 1; }
+.o-pl svg path { transform: translateY(-3px); transition: transform 0.2s cubic-bezier(0.5, 0, 0.4, 1.5) 0.14s; }
+.o-npill.locked > .o-pl svg path { transform: none; }
+.o-npill.o-shut > span, .o-npill.o-shut > .o-pl svg path { transition: none; }
 /* V.HOW2_AUTO: no slider; the time ticks to 6 PM by itself and the pills lock (app.js playHow2) */
 .o-tcard.o-auto { cursor: default; }
-.o-tcard { padding: 18px 20px 16px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.o-tcard { padding: 17px 20px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 .o-ttop { display: flex; align-items: center; justify-content: space-between; height: 44px; }
 .o-tbig { font: 800 34px/40px "InterV", sans-serif; letter-spacing: -1.4px; font-variant-numeric: tabular-nums; }
+.o-tick { display: flex; gap: 6px; }   /* 5:59 rolls to 6:00, PM stays; both times share one cell, as wide as the wider one */
+.o-tick div { display: grid; overflow: hidden; margin: 0 -3px; padding: 0 4px 0 3px; }
+.o-tick span { grid-area: 1 / 1; white-space: nowrap; transition: transform 0.42s cubic-bezier(0.3, 0.9, 0.25, 1), opacity 0.42s; }
+.o-tick span + span { transform: translateY(40px); opacity: 0; }
+.o-tcard.on .o-tick span { transform: translateY(-40px); opacity: 0; }
+.o-tcard.on .o-tick span + span { transform: none; opacity: 1; }
 .o-pill3 { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px 0 12px; border-radius: 17px; background: var(--ink); color: var(--on-btn); font: 650 14px/1 "InterV", sans-serif; }
 .o-pill3 svg { width: 15px; height: 15px; }
 .o-state { position: relative; width: 110px; height: 34px; }
@@ -423,6 +436,7 @@
 .o-hl .o-l2 { font: 800 48px/50px "InterV", sans-serif; letter-spacing: -2.4px; }
 .o-hl .o-l2 b { color: var(--accent); font-weight: 800; }
 .o-hl .o-l2 .o-m { color: var(--h2); }
+.o-hl .o-l3 { margin: 6px 0 0; font: 500 14px/18px "InterV", sans-serif; letter-spacing: -0.1px; color: var(--sub); }
 .o-car { position: absolute; left: 0; right: 0; top: 394px; height: 104px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; display: flex; padding: 0 157px; z-index: 2; touch-action: pan-x; }
 .o-car::-webkit-scrollbar { display: none; }
 .o-car .o-it { flex: none; width: 76px; height: 76px; margin-top: 4px; scroll-snap-align: center; will-change: transform, opacity; }
@@ -475,8 +489,6 @@
 .o-glow { position: absolute; left: 50%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, var(--glow), transparent); }
 .o3d { --glow: rgba(255, 214, 150, 0.40); }
 .dark .o3d { --glow: rgba(108, 123, 255, 0.20); }
-.o3d .o-pinkglow { --glow: rgba(255, 150, 190, 0.30); }
-.dark .o3d .o-pinkglow { display: none; }
 .o-chk { position: absolute; left: 0; right: 0; bottom: 182px; display: flex; justify-content: center; align-items: center; gap: 7px; font: 550 16px/22px "InterV", sans-serif; letter-spacing: -0.2px; transition: opacity 0.2s; }
 .o-chk svg, .o-chk .ic { width: 18px; height: 18px; color: var(--green); }
 .o-chk.o-gone { opacity: 0; }
@@ -514,22 +526,25 @@
 .o-ticket.won .o-shine { opacity: 0; transition: opacity 0.4s; }
 @keyframes o-shine { 0% { transform: translateX(-120px) skewX(-18deg); } 45%, 100% { transform: translateX(420px) skewX(-18deg); } }
 @media (prefers-reduced-motion: reduce) { .o-shine { display: none; } }
-.o-deal-mid { position: absolute; top: 236px; bottom: 164px; left: 24px; right: 24px; display: flex; flex-direction: column; justify-content: center; padding-bottom: 18px; }
-.o-pcard { border-radius: 32px; padding: 28px 24px 10px; }
-.o-pc-h { font: 650 17px/22px "InterV", sans-serif; letter-spacing: -0.4px; color: var(--sub); }
-.o-was { margin-top: 18px; display: flex; align-items: center; gap: 10px; height: 30px; }
-.o-was s { font: 600 22px/26px "InterV", sans-serif; letter-spacing: -0.6px; color: var(--sub); text-decoration-thickness: 2px; }
-.o-offtag { height: 28px; padding: 0 11px; border-radius: 14px; display: flex; align-items: center; font: 700 14px/1 "InterV", sans-serif; letter-spacing: -0.1px; color: #FFFFFF; background: var(--pink); }
-.dark .o3d .o-offtag { color: #0B0B0F; background: #FFFFFF; }
-.o-pbig { margin-top: 8px; font: 800 76px/80px "InterV", sans-serif; letter-spacing: -3.4px; color: var(--pink); font-variant-numeric: tabular-nums; }
-.dark .o3d .o-pbig { color: var(--ink); }
-.o-per { margin-top: 8px; font: 550 18px/22px "InterV", sans-serif; letter-spacing: -0.3px; color: var(--sub); }
-.o-row-t { margin-top: 26px; height: 78px; display: flex; align-items: center; gap: 14px; box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--ink) 12%, transparent); }
-.o-row-t .o-tile { width: 44px; height: 44px; border-radius: 13px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 88%, #fff), var(--c)); }
-.dark .o3d .o-row-t .o-tile { background: #000000; }
-.o-row-t .o-t { font: 650 18px/22px "InterV", sans-serif; letter-spacing: -0.4px; }
-.o-inc { margin-left: auto; display: flex; align-items: center; gap: 6px; font: 550 16px/1 "InterV", sans-serif; letter-spacing: -0.2px; color: var(--sub); }
-.o-inc svg, .o-inc .ic { width: 17px; height: 17px; color: var(--green); }
+/* P5 the half off page (Dec 30, his pick A) */
+.dl-card { position: absolute; left: 24px; right: 24px; bottom: 184px; border-radius: 28px; padding: 6px 20px; }
+.dl-r { display: flex; align-items: center; justify-content: space-between; height: 52px; font: 550 17px/22px "InterV", sans-serif; letter-spacing: -0.3px; color: var(--sub); }
+.dl-p + .dl-r { box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--ink) 14%, transparent); }
+.dl-r b { font-weight: 700; color: var(--ink); }
+/* the Save page's pink, its snacks round the words, the price in a card */
+.o3d.dl-food { --bg: linear-gradient(180deg, #FFC9DA 0%, #FFB3CC 55%, #FF9EBE 100%); --sub: #5E3442; }
+.dark .o3d.dl-food { --bg: linear-gradient(180deg, #1A1C38 0%, #121429 22%, #0B0C1A 46%, #06070F 64%, #020204 82%, #000000 100%); --sub: #9A9BA6; }
+.o3d.dl-food::before { display: none; }
+.dl-s { transform: rotate(var(--r)); animation: dl-in 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.15) calc(var(--n) * 50ms) both; }
+@keyframes dl-in { from { transform: translateY(26px) rotate(calc(var(--r) - 16deg)) scale(0.7); opacity: 0; } to { transform: rotate(var(--r)); opacity: 1; } }
+.dl-hero { position: absolute; left: 0; right: 0; bottom: 372px; margin: 0; text-align: center; font: 700 178px/0.82 "Barlow Condensed", "Arial Narrow", sans-serif; font-size: min(178px, calc(var(--o3h, 844px) * 0.41 - 170px)); letter-spacing: -0.022em; text-transform: uppercase; z-index: 1; }
+.dl-hero b { display: block; font-weight: 700; padding-right: 1.4px; } .dl-hero span { display: block; padding-right: 2.2px; color: var(--h2); letter-spacing: 0.011em; }
+.dl-p { display: flex; align-items: flex-end; justify-content: space-between; padding: 14px 0 16px; }
+.dl-p span { display: block; font: 600 15px/20px "InterV", sans-serif; letter-spacing: -0.2px; color: var(--sub); }
+.dl-p b { display: block; margin-top: 2px; font: 800 44px/48px "InterV", sans-serif; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+.dl-p small { margin-left: 3px; font: 600 17px/22px "InterV", sans-serif; letter-spacing: -0.3px; color: var(--sub); }
+.dl-p s { font: 600 22px/40px "InterV", sans-serif; letter-spacing: -0.6px; color: var(--sub); text-decoration-thickness: 2px; }
+@media (prefers-reduced-motion: reduce) { .dl-s { animation: none; } }
 
 /* ------------------------------------------------------------------ P3b the App Store sheet (V.paySheet, in #layer; paywall only) */
 .apay-host .scrim { background: rgba(0, 0, 0, 0.42); }
@@ -639,10 +654,10 @@
 .o-fr .o-ft { width: 32px; height: 32px; border-radius: 9px; flex: none; }
 .o-frows .o-fl2 { font: 600 15px/19px "InterV", sans-serif; letter-spacing: -0.2px; }
 /* the food apps pills: each one presses down as it locks (Kyson, Dec 18) */
-@keyframes o-pk { 0% { transform: none; } 40% { transform: translateY(5px) scale(0.93); } 100% { transform: none; } }
-.o3d .o-nchips .o-lk.locked { animation: o-pk 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
-.o3d .o-nchips .o-lk.locked.o-was { animation: none; }   /* drawn already locked (coming back, a redraw): no press again */
-@media (prefers-reduced-motion: reduce) { .o3d .o-nchips .o-lk.locked { animation: none; } }
+@keyframes o-pk { 0% { transform: none; } 38% { transform: scale(0.965); } 100% { transform: none; } }   /* pressed in place: no slide */
+.o3d .o-nchips .o-lk.locked { animation: o-pk 0.4s ease-out; }
+.o3d .o-nchips .o-lk.locked.o-shut { animation: none; }   /* drawn already locked (coming back, a redraw): no press again */
+@media (prefers-reduced-motion: reduce) { .o3d .o-nchips .o-lk.locked { animation: none; } .o-pl svg path { transform: none; } .o-tick span { transition: none; } }
 /* the Pro page's art: w2 (Kyson's pick, Dec 22), one picture for light and one for dark. The box is 540 x 360 from 24 above the
    top; the picture is made for it (the icon's spot is box 270, 182); its bottom fades out from 230, gone by 258, above the
    headline's ink (262) */

@@ -55,11 +55,11 @@
 .dark .mn-g::after { background: linear-gradient(180deg, rgba(50, 53, 82, 0.70), rgba(24, 26, 44, 0.70)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14); }
 .mn-in { position: absolute; inset: 0; padding: 24px 14px 14px; display: flex; flex-direction: column; color: var(--ink); font-variant-numeric: tabular-nums; --lift: rgba(255, 255, 255, 0.82); --rim: inset 0 1px 0 #FFFFFF, inset 0 0 0 0.5px rgba(255, 255, 255, 0.9); }
 .dark .mn-in { --lift: rgba(255, 255, 255, 0.13); --rim: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14); }
-.mn-t { flex: none; padding: 0 10px; font: 800 34px/40px "InterV", sans-serif; letter-spacing: -1.2px; }
-.mn-s { flex: none; height: 40px; margin-top: 12px; padding: 0 10px; display: flex; align-items: center; gap: 12px; font: 650 16px/20px "InterV", sans-serif; letter-spacing: -0.3px; }
-.mn-s svg { width: 26px; height: 26px; margin: 0 3px; }
-.mn-s span, .mn-r b, .mn-a { font: 550 14px/18px "InterV", sans-serif; letter-spacing: -0.1px; color: var(--sub); }
-.mn-s span { margin-left: auto; }
+.mn-t { flex: none; display: flex; align-items: center; gap: 11px; height: 52px; padding: 0 9px; }   /* the streak, not the word Menu (Kyson, Dec 30) */
+.mn-t svg { flex: none; width: 34px; height: 34px; } .mn-t.zero svg { color: var(--sub); }
+.mn-t b { display: block; font: 800 28px/32px "InterV", sans-serif; letter-spacing: -1px; }
+.mn-t span { display: block; margin-top: 1px; font: 550 14px/18px "InterV", sans-serif; letter-spacing: -0.1px; color: var(--sub); }
+.mn-r b, .mn-a { font: 550 14px/18px "InterV", sans-serif; letter-spacing: -0.1px; color: var(--sub); }
 .mn-rs { position: relative; flex: none; margin-top: 20px; display: flex; flex-direction: column; gap: 4px; }
 .mn-hl { position: absolute; left: 0; right: 0; top: 0; height: 52px; }
 .mn-hl::before { content: ""; position: absolute; inset: 0; border-radius: 18px; background: var(--lift); box-shadow: var(--rim), 0 6px 16px rgba(60, 40, 40, 0.10); }
@@ -72,7 +72,7 @@
 .mn-btn { position: relative; overflow: hidden; margin-top: 21px; height: 46px; border-radius: 23px; display: grid; place-items: center; font: 650 16px/20px "InterV", sans-serif; letter-spacing: -0.3px; color: var(--on-gloss); background: var(--gloss-ink); box-shadow: var(--gloss-edge); }
 .mn-btn::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0)); }
 /* a short phone: tighter rows, no streak line (Home's pill shows it) */
-.mn.short .mn-s { display: none; } .mn.short .mn-in { padding-top: 16px; overflow-y: auto; } .mn.short .mn-rs { margin-top: 8px; gap: 2px; } .mn.short .mn-r, .mn.short .mn-hl { height: 44px; } .mn.short .mn-btn { margin-top: 12px; }
+.mn.short .mn-in { padding-top: 16px; overflow-y: auto; } .mn.short .mn-rs { margin-top: 8px; gap: 2px; } .mn.short .mn-r, .mn.short .mn-hl { height: 44px; } .mn.short .mn-btn { margin-top: 12px; }
 /* the rows come in one after another behind the glass */
 .mn.in .it { animation: mn-in 0.3s cubic-bezier(0.215, 0.61, 0.355, 1) calc(90ms + var(--n) * 42ms) both; }
 @keyframes mn-in { from { opacity: 0; transform: translate3d(22px, 0, 0); } to { opacity: 1; transform: none; } }

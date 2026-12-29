@@ -23,22 +23,22 @@
   V.PRESETS = [
     { id: 'afternoon', name: 'Afternoon', icon: 'sun', color: 'yellow', from: 900, to: 1020 },
     { id: 'evening', name: 'Evening', icon: 'sunset', color: 'orange', from: 1080, to: 1260 },
-    { id: 'late', name: 'Late night', icon: 'moon', color: 'blue', from: 1320, to: 120 },
+    { id: 'late', name: 'Late Night', icon: 'moon', color: 'blue', from: 1320, to: 120 },
   ];
   V.INSTEAD = [{ name: 'Go outside', icon: 'trees', color: 'green' }, { name: 'Work out', icon: 'dumbbell', color: 'gray' }, { name: 'Drink water', icon: 'droplet', color: 'cyan' }, { name: 'Go to bed', icon: 'bed', color: 'indigo' }]; // Kyson's order, Dec 12
   // the colour of an Instead (each option has its own, matching its picture; a typed-own one is grey)
   V.insteadCol = (x) => { const hit = x && !x.own && V.INSTEAD.find((i) => i.name === x.name); return hit ? `var(--${hit.color})` : 'var(--gray)'; };
   // Progress cards: which sizes each one has (the first is its default)
   V.CARDS = {
-    opens: { name: 'Times you held off', sizes: ['half', 'full'] },
-    held: { name: 'Snack times kept', sizes: ['half', 'full'] },
-    week: { name: 'Last 7 days', sizes: ['full', 'half'] },
-    byapp: { name: 'Apps you tried', sizes: ['full', 'half'] },
-    bytime: { name: 'When you tried', sizes: ['full', 'half'] },
-    alltime: { name: 'All time', sizes: ['full'] },
-    month: { name: 'This month', sizes: ['full'] },
-    perweek: { name: 'Tries each week', sizes: ['full', 'half'] },
-    weekday: { name: 'Days you tried', sizes: ['full', 'half'] },
+    opens: { name: 'Blocked', sizes: ['half', 'full'] },
+    held: { name: 'Locks Completed', sizes: ['half', 'full'] },
+    week: { name: 'Last 7 Days', sizes: ['full', 'half'] },
+    byapp: { name: 'Top Apps', sizes: ['full', 'half'] },
+    bytime: { name: 'Top Times', sizes: ['full', 'half'] },
+    alltime: { name: 'All Time', sizes: ['full'] },
+    month: { name: 'This Month', sizes: ['full'] },
+    perweek: { name: 'By Week', sizes: ['full', 'half'] },
+    weekday: { name: 'Top Days', sizes: ['full', 'half'] },
   };
   V.DEFAULT_CARDS = ['opens', 'held', 'week', 'byapp', 'bytime', 'alltime', 'month', 'perweek', 'weekday'].map((id) => ({ id, size: V.CARDS[id].sizes[0], shown: true }));   // r55: Days you tried shown too (Kyson likes it)
   V.cardName = (id) => (id === 'month' ? L.MONTHS[new Date().getMonth()] : V.CARDS[id].name);
@@ -116,6 +116,7 @@
   V.mm = mm;
   // the wait in words: "5 minutes", "5-minute", "5 min" (or seconds when it isn't whole minutes)
   const unit = (sec) => (sec >= 60 && sec % 60 === 0 ? [sec / 60, 'minute', 'min'] : [sec, 'second', 'sec']);
+  V.cap = (s) => String(s).replace(/(^|\s)\S/g, (m) => m.toUpperCase());   // Every Word Of A Heading (Kyson, Dec 30)
   V.waitLong = (sec) => { const [n, u] = unit(sec); return `${n} ${u}${n === 1 ? '' : 's'}`; };
   V.waitAdj = (sec) => { const [n, u] = unit(sec); return `${n}-${u}`; };
   V.waitShort = (sec) => { const [n, , u] = unit(sec); return `${n} ${u}`; };
@@ -181,7 +182,7 @@
     const nextRow = nx ? `<div class="hm-next">${ic('clock', 16)}<span class="hm-nl">Next lock</span><span class="hm-nv">${nxDay ? nxDay[0].toUpperCase() + nxDay.slice(1) + ' ' : ''}${L.fmtClock(nx.start)}</span></div>` : '';
     // Home like Progress (Dec 13): its wash on top; the streak top right with a 44 slot left of it (a mascot, later); the
     // card's heading is the snack time's name, bold; two Progress-style tiles; the week chart. Numbers count up on the first open
-    const win = lk.locked ? lk.win : lk.next, slot = win && (win.slot || { name: 'Lock now', icon: 'lock', color: 'gray' }), tc = slot && tcol(slot.color);
+    const win = lk.locked ? lk.win : lk.next, slot = win && (win.slot || { name: 'Extra Lock', icon: 'lock', color: 'gray' }), tc = slot && tcol(slot.color);
     const pillH = `<div class="hm-pill${apps.length ? '' : ' press'}"${apps.length || mirror ? '' : ' data-act="edit-apps"'}>${ic(pill[0], 15)}${pill[1]}</div>`;
     const head = slot ? `<div class="hm-idot hm-ti" style="--c:${tc};color:${tc}">${ic(slot.icon, 17)}</div><div class="hm-h hm-tn">${esc(slot.name)}</div>${pillH}` : pillH;
     const sk = st.all.streak, td = st.week[st.week.length - 1], tries = st.weekStopped || st.weekOpened;
@@ -352,7 +353,7 @@
         <div class="grp-label" style="margin-top:22px">Plan</div>
         <div class="sgroup">${srow('crown', 'Manage plan', S.plan && S.plan.kind === 'monthly' ? 'Monthly' : 'Yearly', 'plan', null, '', 'var(--gold)')}${srow('rotate-ccw', 'Restore purchases', '', 'restore-set', null, '', 'var(--blue)')}</div>
         <div class="grp-label" style="margin-top:22px">Help</div>
-        <div class="sgroup">${srow('message-circle', 'Contact us', '', 'help', 'Opens Mail', '', 'var(--green)')}${srow('shield', 'Privacy', '', 'go', 'privacy', '', 'var(--blue)')}${srow('book-open', 'Terms', '', 'go', 'terms', '', 'var(--gray)')}${srow('life-buoy', 'Get help with eating', '', 'go', 'eathelp', '', 'var(--teal)')}${srow('flag', 'Report a problem', '', 'go', 'report', '', 'var(--red)')}</div>
+        <div class="sgroup">${srow('message-circle', 'Contact us', '', 'help', 'Opens Mail', '', 'var(--green)')}${srow('shield', 'Privacy', '', 'go', 'privacy', '', 'var(--blue)')}${srow('book-open', 'Terms', '', 'go', 'terms', '', 'var(--gray)')}${srow('life-buoy', 'Eating Support', '', 'go', 'eathelp', '', 'var(--teal)')}${srow('flag', 'Report a problem', '', 'go', 'report', '', 'var(--red)')}</div>
         <div class="grp-label" style="margin-top:22px">Prototype</div>
         <div class="sgroup">
           ${V.owner ? srow('inbox', 'Reports', '', 'open-reports', null, '', 'var(--blue)') : ''}
@@ -390,31 +391,31 @@
   const lgSec = (h, inner) => `<div class="sgroup lg-sec"><h2>${h}</h2>${inner}</div>`;
   const lgList = (items) => `<ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
   SC.privacy = () => lgPage('Privacy Policy', `<p class="lg-date">${LG_DATE}</p>
-    ${lgSec('The short version', '<p>Your snack plan stays on your phone. We don\'t sell or share your data. There are no ads, trackers or analytics in Later.</p>')}
-    ${lgSec('What stays on your phone', `${lgList(['Your snack times, the apps you lock and your wait time', 'What you do instead, including anything you type', 'Your settings and your plan', 'Your history: when you held off and when you opened an app'])}<p>We never get it. If you back up your phone, the backup may include it. Deleting the app deletes it from your phone.</p>`)}
-    ${lgSec('Later on the web', '<p>On the web, all of that stays in your browser until you clear it. GitHub hosts the site and logs visitors\' IP addresses for security.</p>')}
-    ${lgSec('What we get', '<p>Only what you send us with Report a problem: your message, the date and time, the app version, your phone type (like iPhone), light or dark mode, your plan, and an ID that keeps your reports together. They\'re stored with the company that hosts the app. We use them to fix problems and nothing else. Please don\'t include health details.</p>')}
+    ${lgSec('The Short Version', '<p>Your snack plan stays on your phone. We don\'t sell or share your data. There are no ads, trackers or analytics in Later.</p>')}
+    ${lgSec('What Stays On Your Phone', `${lgList(['Your snack times, the apps you lock and your wait time', 'What you do instead, including anything you type', 'Your settings and your plan', 'Your history: when you held off and when you opened an app'])}<p>We never get it. If you back up your phone, the backup may include it. Deleting the app deletes it from your phone.</p>`)}
+    ${lgSec('Later On The Web', '<p>On the web, all of that stays in your browser until you clear it. GitHub hosts the site and logs visitors\' IP addresses for security.</p>')}
+    ${lgSec('What We Get', '<p>Only what you send us with Report a problem: your message, the date and time, the app version, your phone type (like iPhone), light or dark mode, your plan, and an ID that keeps your reports together. They\'re stored with the company that hosts the app. We use them to fix problems and nothing else. Please don\'t include health details.</p>')}
     ${lgSec('Screen Time', '<p>Later uses Apple\'s Screen Time to lock apps. Apple keeps that information on your phone. We can\'t see which apps you use or for how long.</p>')}
     ${lgSec('Payments', '<p>Apple handles all payments. We never see your card details.</p>')}
-    ${lgSec('What we never do', lgList(['Sell or share your data', 'Show ads or use tracking or analytics', 'Text or email you, unless you write to us first', 'Send notifications you didn\'t turn on']))}
+    ${lgSec('What We Never Do', lgList(['Sell or share your data', 'Show ads or use tracking or analytics', 'Text or email you, unless you write to us first', 'Send notifications you didn\'t turn on']))}
     ${lgSec('Do Not Track', '<p>We don\'t track you across other apps or sites, so a Do Not Track signal changes nothing.</p>')}
     ${lgSec('Kids', '<p>Later is for people 13 and older. We don\'t knowingly collect anything from children under 13. If a child under 13 sent us a report, tell us and we\'ll delete it.</p>')}
-    ${lgSec('Your choices', '<p>You can ask for a copy of what you sent us, or ask us to correct or delete it. Use Report a problem in Settings.</p>')}
+    ${lgSec('Your Choices', '<p>You can ask for a copy of what you sent us, or ask us to correct or delete it. Use Report a problem in Settings.</p>')}
     ${lgSec('Changes', '<p>If this policy changes, we\'ll update the date at the top and tell you in the app.</p>')}`);
   SC.terms = () => lgPage('Terms of Use', `<p class="lg-date">${LG_DATE}</p>
     ${lgSec('Using Later', '<p>Later locks food apps at the snack times you pick and makes you wait before opening them. By using Later, you agree to these terms.</p>')}
     ${lgSec('Age', '<p>You need to be 13 or older to use Later. If you\'re under 18, a parent or guardian needs to agree to these terms too.</p>')}
-    ${lgSec('Not medical advice', `<p>Later isn't medical advice, diagnosis or treatment. It doesn't count calories or tell you what to eat. If you're worried about your eating or your health, talk to a doctor.</p><p>Free support lines are in <a class="lg-in" data-act="go" data-arg="eathelp">Get help with eating</a>.</p>`)}
+    ${lgSec('Not Medical Advice', `<p>Later isn't medical advice, diagnosis or treatment. It doesn't count calories or tell you what to eat. If you're worried about your eating or your health, talk to a doctor.</p><p>Free support lines are in <a class="lg-in" data-act="go" data-arg="eathelp">Eating Support</a>.</p>`)}
     ${lgSec('Subscriptions', lgList(['Later Pro is billed to your Apple ID.', 'A free trial turns into a paid subscription when it ends, unless you cancel before then.', 'Subscriptions renew automatically unless you cancel at least 24 hours before the current period ends.', 'You can manage or cancel in iPhone Settings, under your name, then Subscriptions.', 'Refunds go through Apple.']))}
-    ${lgSec('How locking works', '<p>Later uses Apple\'s Screen Time to lock apps. A lock may not work if Screen Time is turned off or Apple changes how it works. We can\'t promise a lock will always work. Nothing in these terms takes away rights you have under consumer law where you live.</p>')}
-    ${lgSec('Other companies', '<p>DoorDash, Uber Eats, McDonald\'s and other names in Later belong to their owners. Later isn\'t connected to, approved by or sponsored by them.</p>')}
+    ${lgSec('How Locking Works', '<p>Later uses Apple\'s Screen Time to lock apps. A lock may not work if Screen Time is turned off or Apple changes how it works. We can\'t promise a lock will always work. Nothing in these terms takes away rights you have under consumer law where you live.</p>')}
+    ${lgSec('Other Companies', '<p>DoorDash, Uber Eats, McDonald\'s and other names in Later belong to their owners. Later isn\'t connected to, approved by or sponsored by them.</p>')}
     ${lgSec('Changes', '<p>We may update these terms. We\'ll change the date at the top and tell you in the app.</p>')}
     ${lgSec('Contact', '<p>Use Report a problem in Settings.</p>')}`);
   // the makers of the icons and fonts ask for their licence to come with every copy (tools/licenses.mjs writes licenses.js)
   SC.licenses = () => lgPage('Licenses', `<p class="lg-date lg-lead">Later uses icons and fonts made by other people. These are their licenses.</p>
     ${(window.LICENSES || []).map((x) => lgSec(V.esc(x.name), `<p class="lg-lic">${V.esc(x.text)}</p>`)).join('')}`);
   const lgLine = (href, label, sub, icon) => `<a class="lg-link" href="${href}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${ic(icon, 20, '--c:var(--blue)')}<div class="t">${label}${sub ? `<div class="label">${sub}</div>` : ''}</div>${ic('chevron-right', 16, '--c:var(--faint)')}</a>`;
-  SC.eathelp = () => lgPage('Get help', `<p class="lg-date lg-lead">If eating feels out of control, or you're worried about yourself or a friend, you can talk to someone. These are free.</p>
+  SC.eathelp = () => lgPage('Eating Support', `<p class="lg-date lg-lead">If eating feels out of control, or you're worried about yourself or a friend, you can talk to someone. These are free.</p>
     ${lgSec('ANAD Eating Disorders Helpline', `<p>Support from trained volunteers, Monday to Friday, 9 AM to 9 PM Central.</p>${lgLine('tel:+18883757767', 'Call 1-888-375-7767', '', 'message-circle')}${lgLine('https://anad.org/get-support/eating-disorders-helpline/', 'Visit anad.org', 'Hours and referrals', 'external-link')}`)}
     ${lgSec('988 Suicide & Crisis Lifeline', `<p>Any time, day or night.</p>${lgLine('tel:988', 'Call 988', '', 'message-circle')}${lgLine('sms:988', 'Text 988', '', 'message-circle')}`)}
     <p class="lg-date">In danger right now? Call 911.</p>

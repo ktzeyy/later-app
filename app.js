@@ -63,7 +63,7 @@
       const s = JSON.parse(localStorage.getItem(KEY));
       if (s && s.v === 1) {
         if (!(s.waitSec >= 60)) s.waitSec = 300; // the wait went from seconds to minutes (Dec 10)
-        (s.times || []).forEach((t) => { const p = V.PRESETS.find((q) => q.id === t.id); if (p) { t.icon = p.icon; t.color = p.color; } }); // Dec 11: Afternoon sun, Evening sunset; Dec 16: the sky through the day, Afternoon yellow, Evening orange
+        (s.times || []).forEach((t) => { const p = V.PRESETS.find((q) => q.id === t.id); if (p) { t.icon = p.icon; t.color = p.color; if (t.name === 'Late night') t.name = p.name; } }); // Dec 11: Afternoon sun, Evening sunset; Dec 16: the sky through the day, Afternoon yellow, Evening orange
         // Dec 22: the made-up sample history was on for everyone; switch it off once (Settings > Prototype can turn it back on for testing)
         if (s && s.sampleOff !== 1) { s.sample = false; s.sampleOff = 1; }
         return repair({ ...fresh(), ...s });
@@ -421,9 +421,10 @@
     // time and the colours change; the press-down movement is the part the reduced-motion CSS drops
     const gone = () => !card.isConnected || card.closest('.leaving');
     if (ui.how2Seen) return;
-    const n0 = Math.min(ui.how2N || 0, tiles.length);
-    for (let i = n0; i < tiles.length; i++) setTimeout(() => { if (gone()) return; tiles[i].classList.add('locked'); card.classList.add('on'); ui.how2N = i + 1; haptic(); }, 300 + 380 * (i - n0));   // one at a time (Kyson, Dec 18)
-    setTimeout(() => { if (!gone()) go(); }, 300 + 380 * (tiles.length - 1 - n0) + 250);   // just after the last one locks
+    const n0 = Math.min(ui.how2N || 0, tiles.length), T0 = n0 ? 200 : 700;
+    if (!n0) setTimeout(() => { if (!gone()) card.classList.add('on'); }, 450);   // the clock goes 5:59 to 6:00 PM first, so it's clear why they lock (Dec 30)
+    for (let i = n0; i < tiles.length; i++) setTimeout(() => { if (gone()) return; tiles[i].classList.add('locked'); ui.how2N = i + 1; haptic(); }, T0 + 300 * (i - n0));   // one at a time (Kyson, Dec 18)
+    setTimeout(() => { if (!gone()) go(); }, T0 + 300 * (tiles.length - 1 - n0) + 350);   // just after the last one locks
   }
   function playDemo(box) {
     const on = (n) => { box.dataset.step = String(n); if (V.onDemoStep) V.onDemoStep(box, n); };
@@ -484,7 +485,7 @@
   const manualFor = (a, now) => { const cur = S.manual && S.manual.to > now ? S.manual : null; return { from: cur ? cur.from : now, to: Math.max(lockTo(a, now), cur ? cur.to : 0) }; };
   const lockOffer = (a, now) => { const lk = lockedNow(); return lockTo(a, now) >= (lk ? lk.end : 0) + L.MIN && !L.tooLong({ ...S, manual: manualFor(a, now) }, now); };
   // a change that would lock apps for 24 hours or more is refused with a plain alert
-  const tooLongAlert = () => openAlert('Lock too long', 'Apps would stay locked for 24 hours or more.', [['OK', 'alert-close', 'pref']]);
+  const tooLongAlert = () => openAlert('Lock Too Long', 'Apps would stay locked for 24 hours or more.', [['OK', 'alert-close', 'pref']]);
   const refuseTooLong = (S2) => { if (!L.tooLong(S2, Date.now())) return false; tooLongAlert(); return true; };
   function bannerStart(w) { if (w.manual) { lockPop((lockedNow() || w).end); return; } const lk = L.lockAt(S, Date.now()); banner(`${w.manual ? 'Locked' : 'Snack time'} until ${L.fmtClock(lk.locked ? lk.end : w.end)}`, `${areLocked()} locked. Instead: ${insteadLower()}.`); }
   function bannerAhead(w, now) { const m = Math.max(1, Math.round((w.start - now) / L.MIN)); banner(m < 60 ? `Snack time in ${m} min` : `Snack time at ${L.fmtClock(w.start)}`, `${L.fmtApps(S.apps)} lock${S.apps.length === 1 ? 's' : ''} then.`); }
@@ -495,14 +496,14 @@
     lock: () => {
       const now = Date.now(), lk = lockedNow(), end = lk ? lk.end : 0;
       return {
-        title: 'Lock now', sub: `Locks ${L.fmtApps(S.apps)}.${lk ? ` Locked until ${L.fmtClock(lk.end)}.` : ''}`,
+        title: 'Lock Now', sub: `Locks ${L.fmtApps(S.apps)}.${lk ? ` Locked until ${L.fmtClock(lk.end)}.` : ''}`,
         rows: [{ label: '30 minutes', icon: 'timer', c: 'var(--orange)', act: 'lock-for', arg: 30 }, { label: '1 hour', icon: 'timer', c: 'var(--orange)', act: 'lock-for', arg: 60 }, { label: '2 hours', icon: 'timer', c: 'var(--orange)', act: 'lock-for', arg: 120 }, { label: 'Until midnight', icon: 'moon', c: 'var(--blue)', act: 'lock-for', arg: 'midnight' }]
           .filter((r) => lockOffer(r.arg, now)), // only what makes the lock longer (by a minute or more), and under 24 hours
       };
     },
     days: () => ({ title: 'Days', done: true, rows: ALL_DAYS.map((d) => ({ label: 'Every ' + L.WEEKDAYS[d], act: 'day-toggle', arg: d, check: ui.draft.days.includes(d) })) }),
-    wait: () => ({ title: 'Wait before opening', sub: 'How long Open anyway takes.', rows: [60, 180, 300, 600].map((n) => ({ label: V.waitLong(n), act: 'set-wait', arg: n, check: S.waitSec === n })) }),
-    heads: () => ({ title: 'Heads-up before lock', sub: 'A notification before apps lock.', rows: [0, 5, 15, 30].map((n) => ({ label: n ? n + ' minutes before' : 'Off', act: 'set-heads', arg: n, check: S.headsUp === n })) }),
+    wait: () => ({ title: 'Wait Time', sub: 'How long until a locked app opens.', rows: [60, 180, 300, 600].map((n) => ({ label: V.waitLong(n), act: 'set-wait', arg: n, check: S.waitSec === n })) }),
+    heads: () => ({ title: 'Reminder', sub: 'A notification before apps lock.', rows: [0, 5, 15, 30].map((n) => ({ label: n ? n + ' minutes before' : 'Off', act: 'set-heads', arg: n, check: S.headsUp === n })) }),
     screentime: () => ({ title: 'Screen Time', sub: 'Later uses Screen Time to lock apps. Your activity stays on your phone.', rows: [{ label: 'Access', icon: 'smartphone', c: 'var(--indigo)', end: `<span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:${S.screenTime ? '#1DC35A' : 'var(--red)'}"></i>${S.screenTime ? 'On' : 'Off'}</span>` },{ label: 'Open iPhone Settings', icon: 'settings', act: 'help', arg: 'Opens iPhone Settings' }] }),
     plan: () => ({
       title: 'Later Pro', sub: V.planLine(S),
@@ -514,9 +515,9 @@
     // "Reset to default" row repeated it)
     cards: () => {
       const hid = S.cards.filter((c) => !c.shown);
-      return { title: 'Hidden cards', sub: hid.length ? '' : 'All cards are shown.', rows: hid.map((c) => ({ label: V.cardName(c.id), icon: 'circle-plus', c: 'var(--green)', act: 'card-show', arg: c.id })) };
+      return { title: 'Hidden Cards', sub: hid.length ? '' : 'All cards are shown.', rows: hid.map((c) => ({ label: V.cardName(c.id), icon: 'circle-plus', c: 'var(--green)', act: 'card-show', arg: c.id })) };
     },
-    try: () => ({ title: 'Open a locked app', sub: 'Shows what happens when you open one.', rows: S.apps.map((a) => ({ label: V.esc(a), app: a, act: 'try-app', arg: a })) }),
+    try: () => ({ title: 'Open A Locked App', sub: 'Shows what happens when you open one.', rows: S.apps.map((a) => ({ label: V.esc(a), app: a, act: 'try-app', arg: a })) }),
   };
 
   // ---------------------------------------------------------------- taps
@@ -769,7 +770,7 @@
     },
     // Log out asks first, the iOS way (Dec 12): an alert with Cancel and a destructive Log out. It was "Start over" until Dec 17 (Kyson: "just change it to log out");
     // with no accounts yet it still clears this phone and goes back to Welcome
-    'wipe-ask': () => openAlert('Log out', 'Deletes your snack times, apps and progress.', [['Cancel', 'alert-close'], ['Log out', 'wipe', 'danger']]),
+    'wipe-ask': () => openAlert('Log Out', 'Deletes your snack times, apps and progress.', [['Cancel', 'alert-close'], ['Log Out', 'wipe', 'danger']]),
     'alert-close': () => closeAlert(),
     wipe: () => { closeAlert(true); if (refuseUnlock(null)) { closeSheet(); return; } try { localStorage.removeItem(KEY); } catch (e) { /* */ } S = fresh(); applyTheme(); ui.lastPct = 0; ui.how2 = null; ui.how3 = false; closeSheet(); reset('welcome'); },   // applyTheme: the theme goes back to Auto (bug hunt, Dec 12)
 

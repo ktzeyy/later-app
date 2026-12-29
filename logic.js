@@ -195,7 +195,7 @@
     for (const e of events) D(dayOf(e.t))[e.kind]++;
     // a miss belongs to the day its snack time started (late night runs past midnight)
     const winDay = (e) => { const k = String(e.win || 'manual|0').split('|')[0]; if (k === 'manual') return dayOf(e.t); const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
-    const missed = new Set(events.filter((e) => e.kind === 'opened').map(winDay));
+    const openDays = events.filter((e) => e.kind === 'opened').map(winDay), missed = new Set(openDays);
     const info = (d) => {
       const x = days[d] || { wins: [], stopped: 0, opened: 0 };
       return { ...x, complete: x.wins.length > 0 && x.wins.every((w) => w.end <= now), missed: missed.has(d) };
@@ -229,14 +229,14 @@
     const week = [];
     for (let i = 6; i >= 0; i--) {
       const d = L.addDays(today, -i), x = info(d);
-      week.push({ day: d, letter: L.WEEKDAYS[new Date(d).getDay()][0], stopped: x.stopped, opened: x.opened, today: i === 0 });
+      week.push({ day: d, letter: L.WEEKDAYS[new Date(d).getDay()][0], stopped: x.stopped, opened: x.opened, missed: x.missed, today: i === 0 });
     }
 
     const tally = (list, keyOf) => { const m = new Map(); for (const e of list) { const k = keyOf(e); m.set(k, (m.get(k) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]); };
     const appsOf = (list) => tally(list, (e) => e.app);
     const timesOf = (list) => tally(list, (e) => String(e.win || 'manual|0').split('|')[1]).map(([id, n]) => {
       const s = id === 'manual' ? null : L.timeById(S, id);   // a deleted time keeps its tries (Dec 12)
-      return !s ? { id: 'manual', label: 'Lock now', icon: 'lock', color: 'var(--sub)', n } : { id, label: L.fmtRange(s.from, s.to), icon: s.icon, color: s.color, n };
+      return !s ? { id: 'manual', label: 'Extra Lock', icon: 'lock', color: 'var(--sub)', n } : { id, label: L.fmtRange(s.from, s.to), icon: s.icon, color: s.color, n };
     });
     const byApp = appsOf(inMonth), byTime = timesOf(inMonth);
     // Progress' Week / Month / All time (Dec 29): the same four numbers for each span; month is what the cards always showed
@@ -275,7 +275,7 @@
       first, since, monthName: L.MONTHS[new Date(now).getMonth()], monthLead: new Date(month0).getDay(),
       month: { stopped: count(inMonth, 'stopped'), opened: count(inMonth, 'opened'), held: held(monthEnded), total: monthEnded.length },
       all: { stopped: count(events, 'stopped'), held: held(ended), total: ended.length, streak, best },
-      week, weekHeld: held(weekEnded), weekTotal: weekEnded.length, weekStopped: week.reduce((s, x) => s + x.stopped, 0), weekOpened: week.reduce((s, x) => s + x.opened, 0),
+      week, weekHeld: held(weekEnded), weekTotal: weekEnded.length, weekStopped: week.reduce((s, x) => s + x.stopped, 0), weekOpened: openDays.filter((d) => d >= week[0].day).length,
       byApp, byTime, range, perWeek, change, weekday, cal,
     };
   };

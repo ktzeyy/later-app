@@ -80,9 +80,12 @@
   -webkit-mask: radial-gradient(circle at 0 188px, transparent 10px, #000 10.5px), radial-gradient(circle at 100% 188px, transparent 10px, #000 10.5px);
   -webkit-mask-composite: source-in; mask: radial-gradient(circle at 0 188px, transparent 10px, #000 10.5px), radial-gradient(circle at 100% 188px, transparent 10px, #000 10.5px); mask-composite: intersect; }
 .dark .h3-pass { --sub: rgba(255, 255, 255, 0.66); }
+/* its outline carried on round the two dips, as on the member card (more3d.css) */
+.h3-pass { --rim: rgba(255, 255, 255, 0.7); --dips: radial-gradient(circle at 0 188px, transparent 10.1px, var(--rim) 10.5px, var(--rim) 11.1px, transparent 11.5px), radial-gradient(circle at 100% 188px, transparent 10.1px, var(--rim) 10.5px, var(--rim) 11.1px, transparent 11.5px); }
+.dark .h3-pass { --rim: rgba(255, 255, 255, 0.10); }
 .h3-pass::before { content: ""; position: absolute; inset: 0; border-radius: 30px; pointer-events: none; z-index: 2;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 38%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 0.5px rgba(255, 255, 255, 0.7); }
-.dark .h3-pass::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 38%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
+  background: var(--dips), linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 38%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 0.5px rgba(255, 255, 255, 0.7); }
+.dark .h3-pass::before { background: var(--dips), linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 38%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
 /* the tints (light: the time's colour, soft; dark: the navy card, the time only as a glow round its object, no brown) */
 .p-eve { --p-bg: linear-gradient(158deg, #FFF3E6 0%, #FFDDBE 52%, #FFC39C 100%); --p-shadow: rgba(232, 120, 60, 0.22); --p-ink: #A3461A; }
 .p-aft { --p-bg: linear-gradient(158deg, #FFFBEA 0%, #FFF0B8 52%, #FFE08A 100%); --p-shadow: rgba(214, 160, 20, 0.22); --p-ink: #765400; }
@@ -215,7 +218,7 @@
 .h3-tiles, .h3-passw { container-type: inline-size; }
 @container (max-width: 300px) {
   .h3-wt { padding: 13px 12px 12px; }
-  .h3-wt .h3-tl { font-size: 13px; white-space: normal; }   /* "Snack times kept" wraps, never "..." (Safari text 125%, Dec 23) */
+  .h3-wt .h3-tl { font-size: 13px; letter-spacing: -0.3px; white-space: normal; }   /* "Snack times kept" wraps, never "..." (Safari text 125%, Dec 23) */
   .h3-wt .h3-obj { display: none; }
   .h3-stub .napps { display: none; }
   .h3-stack > :nth-child(n+4) { display: none; }
@@ -240,6 +243,9 @@
 .k3d .btn.off::before { display: none; }
 /* a countdown with hours ("17h 36m"): the sky object steps down a size, from its top right corner, so the digits have room */
 .h3-pass:has(.h3-big.long) .h3-sky { transform: scale(0.8); transform-origin: 100% 0; }
+/* small phones (Dec 30): the check clear of "Blocked Today" on an iPhone SE; at 320 "Today" clears a 3 digit streak, a long countdown has the room to itself */
+@media (max-width: 385px) { .h3-wt .h3-obj .h3-coin { width: 24px; height: 24px; } .h3-wt .h3-obj .h3-coin svg { width: 12px; height: 12px; } .h3-wt .h3-obj { right: 12px; top: 11px; } }
+@media (max-width: 359px) and (min-width: 301px) { .h3-h1 { font-size: 36px; letter-spacing: -1.4px; } .h3-pass:has(.h3-big.long) .h3-sky { display: none; } }
 
 /* ---------------------------------------------------------------- the shield pages (Dec 22 late): the locked page + the wait.
    V.SHIELD wall | pad | wallpad (home3d.js). The hero sits where the paywall's icon sits on the same w2 wall (centre 158 from the
@@ -326,7 +332,7 @@
   .device { --pad: 14px; }
   .h3-h1 { font-size: 11vw; line-height: 1.06; letter-spacing: -0.04em; }
   .h3-side { position: static; margin-top: 10px; display: inline-flex; }
-  .h3-pass { height: auto; -webkit-mask: none; mask: none; }
+  .h3-pass { height: auto; -webkit-mask: none; mask: none; --dips: linear-gradient(transparent, transparent); }
   .h3-sky { display: none; }
   .h3-in { height: auto; padding: 16px 16px 16px; }
   .h3-tt { flex-wrap: wrap; height: auto; row-gap: 8px; }

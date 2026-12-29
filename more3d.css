@@ -107,10 +107,14 @@
   -webkit-mask: radial-gradient(circle 9px at 0 86px, transparent 8.5px, #000 9px), radial-gradient(circle 9px at 100% 86px, transparent 8.5px, #000 9px);
   -webkit-mask-composite: source-in; mask: radial-gradient(circle 9px at 0 86px, transparent 8.5px, #000 9px), radial-gradient(circle 9px at 100% 86px, transparent 8.5px, #000 9px); mask-composite: intersect; }
 .m3-member.nofoot { height: 80px; -webkit-mask: none; mask: none; }
-.m3-member::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.55) 44%, rgba(255, 255, 255, 0) 58%); pointer-events: none; }
+/* the outline (an inset shadow) ends where a dip is cut out: a ring round each dip carries it on (Kyson, Dec 30: "the outline gets cut off") */
+.m3-member { --rim: rgba(160, 110, 20, 0.25); --rw: 9.6px; --dips: radial-gradient(circle at 0 86px, transparent 8.6px, var(--rim) 9px, var(--rim) var(--rw), transparent calc(var(--rw) + 0.4px)), radial-gradient(circle at 100% 86px, transparent 8.6px, var(--rim) 9px, var(--rim) var(--rw), transparent calc(var(--rw) + 0.4px)); }
+.dark .m3-member { --rim: rgba(255, 199, 44, 0.35); --rw: 10px; }
+.m3-member.nofoot { --dips: linear-gradient(transparent, transparent); }
+.m3-member::before { content: ""; position: absolute; inset: 0; background: var(--dips), linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.55) 44%, rgba(255, 255, 255, 0) 58%); pointer-events: none; }
 .dark .m3-member { color: #FFFFFF; background: linear-gradient(135deg, #2B2C36 0%, #17181F 55%, #0D0E13 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 199, 44, 0.35), 0 16px 34px rgba(0, 0, 0, 0.6); }
-.dark .m3-member::before { background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 220, 140, 0.12) 44%, rgba(255, 255, 255, 0) 58%); }
+.dark .m3-member::before { background: var(--dips), linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 220, 140, 0.12) 44%, rgba(255, 255, 255, 0) 58%); }
 .m3-member .r1 { position: relative; display: flex; align-items: center; gap: 12px; }
 .m3-member .r1 > div { flex: 1; min-width: 0; }
 .m3-member .crown { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; flex: none; color: #FFFFFF;
@@ -259,7 +263,7 @@
   .m3-at { grid-template-columns: minmax(0, 1fr); }
   .m3-at > div, .m3-at > div:nth-child(odd), .m3-at > div:nth-child(even) { padding: 9px 0 7px; box-shadow: inset 0 0.5px 0 var(--row-line); }
   .m3-at > div:first-child { box-shadow: none; }
-  .m3-member { height: auto; -webkit-mask: none; mask: none; }
+  .m3-member { height: auto; -webkit-mask: none; mask: none; --dips: linear-gradient(transparent, transparent); }
   .m3-member .perf { position: relative; display: block; top: auto; left: auto; right: auto; margin: 14px -6px 0; }
   .m3-member .r2 { position: relative; left: auto; right: auto; bottom: auto; margin-top: 10px; flex-wrap: wrap; white-space: normal; }
 }
