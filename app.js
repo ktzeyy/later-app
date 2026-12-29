@@ -1414,6 +1414,7 @@
     try {
       const v = ((await (await fetch(url, { cache: 'no-store' })).text()).match(/app\.js\?v=([\w.-]+)/) || [])[1];
       if (!v || v === myV) return;
+      if (/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) return;   // not in the middle of typing: next time
       try { const j = JSON.parse(sessionStorage.getItem(JUMP_KEY) || 'null'); if (j && j.v === v && Date.now() - j.t < 600000) return; } catch (e) { /* */ }
       try { sessionStorage.setItem(JUMP_KEY, JSON.stringify({ v, t: Date.now() })); } catch (e) { /* */ }
       try { sessionStorage.setItem(UPDATE_KEY, JSON.stringify({ t: Date.now(), stage: S.stage, route: ui.route, stack: ui.stack, params: ui.params })); } catch (e) { /* */ }
@@ -1424,6 +1425,7 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
   window.addEventListener('focus', checkUpdate); window.addEventListener('pageshow', (e) => { if (e.persisted) checkUpdate(); });
   window.__laterCheckUpdate = checkUpdate;
+  checkUpdate();   // on every open too (Dec 30: opened on slow internet it showed the saved old version, and never looked again)
   // the offline copy (sw.js, Dec 23 break-it test: with no signal it showed Safari's "not connected" page). Only on GitHub Pages,
   // where the web version lives (and in tests that ask, __laterSW), so a laptop's local copy or the Claude artifact never keeps
   // old files. Once the page is open it tells sw.js its version and the files it loaded

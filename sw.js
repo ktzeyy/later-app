@@ -1,6 +1,8 @@
 /* Later, the web version: the offline copy (Dec 23 break-it test: with no signal it showed Safari's "not connected" page).
    - The page itself comes from the network whenever it answers within 3 s, so an update shows at once, and from here when it
-     doesn't. A late answer still replaces the saved page for next time.
+     doesn't. A late answer still replaces the saved page for next time, and app.js looks for a newer version on every open.
+   - It always asks GitHub, never the phone's own 10 minute copy (Dec 30: Kyson's phone kept showing the old version), and the
+     reload onto a new version (?v=) waits for that version: the saved page is the old one.
    - The other files come from here first. A file with ?v= never changes; fonts and pictures refresh in the background.
    - The page says which version it runs (app.js, after it opens): files from older versions go.
    Only GitHub Pages registers it (app.js), never a laptop's local copy or the Claude artifact.
@@ -25,10 +27,10 @@ self.addEventListener('fetch', (e) => {
 
 async function page(e, r) {
   const c = await caches.open(CACHE), saved = await c.match(PAGE);
-  const net = fetch(r).then((res) => { if (res.ok) return c.put(PAGE, res.clone()).then(() => res, () => res); return res; });
+  const net = fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then((res) => { if (res.ok) return c.put(PAGE, res.clone()).then(() => res, () => res); return res; });
   e.waitUntil(net.catch(() => {}));
   if (!saved) return net;
-  const late = new Promise((ok) => setTimeout(() => ok(saved), 3000));
+  const late = new Promise((ok) => setTimeout(() => ok(saved), new URL(r.url).searchParams.has('v') ? 20000 : 3000));
   return Promise.race([net.then((res) => (res.ok ? res : saved)), late]).catch(() => saved);
 }
 
