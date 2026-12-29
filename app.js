@@ -37,7 +37,7 @@
     s.events = s.events.filter((e) => obj(e) && Number.isFinite(e.t) && typeof e.win === 'string' && e.win.includes('|') && typeof e.kind === 'string' && typeof e.app === 'string');
     for (const k of Object.keys(s.unlocks)) if (!Number.isFinite(s.unlocks[k])) delete s.unlocks[k];
     if (!Number.isFinite(s.startDay)) s.startDay = null;
-    if (![60, 180, 300, 600].includes(s.waitSec)) s.waitSec = f.waitSec;
+    if (!(s.waitSec >= 60 && s.waitSec <= 600 && s.waitSec % 60 === 0)) s.waitSec = f.waitSec;   // 1 to 10 whole minutes (the slider, Dec 30)
     if (![0, 5, 15, 30].includes(s.headsUp)) s.headsUp = f.headsUp;
     if (s.plan && !(obj(s.plan) && ['yearly', 'monthly', 'deal'].includes(s.plan.kind) && Number.isFinite(s.plan.start))) s.plan = null;
     if (s.manual && obj(s.manual) && !(s.manual.to > s.manual.from)) s.manual = null;
@@ -181,6 +181,7 @@
     } else { root.textContent = ''; root.appendChild(scr); }
     if (dir) scr.classList.add('in-' + (dir === 'down' ? 'none' : dir));
     scr.querySelectorAll('[data-keep]').forEach((el) => { const v = keep[el.dataset.keep]; if (v) { el.scrollTop = v; el.dataset.st = v; } });
+    if (TOUCH.open && lastRoute !== ui.route) TOUCH.close(true);   // something else opened a page
     lastRoute = ui.route;
     mount(scr);
     renderSheet();
@@ -317,6 +318,8 @@
     const sh = { kind: ui.sheet.kind, S, ...SHEETS[ui.sheet.kind](ui.sheet) };   // the kind and the state too: more3d.js draws each sheet its own way
     if (!host || host.classList.contains('closing')) { host = document.createElement('div'); host.className = 'sheet-host'; layer.appendChild(host); host.innerHTML = V.sheet(sh); busy(320); }   // sliding up: taps wait
     else { host.innerHTML = V.sheet(sh); host.querySelector('.sheet').style.animation = 'none'; host.querySelector('.scrim').style.animation = 'none'; }
+    const tw = host.querySelector('[data-wait]');   // Wait Time's slider saves when the finger lifts; the page behind catches up as the sheet closes
+    if (tw) TOUCH.slider(tw, { tick: haptic, held: (on) => { ui.dragging = on; }, pick: (n) => { S.waitSec = n * 60; save(); if (ui.sheet) ui.sheet.dirty = true; } });
   }
   function closeSheetAnim(host) {
     if (!host.classList.contains('closing')) busy(240);
@@ -335,7 +338,7 @@
     layer.appendChild(host);
   }
   function closeAlert(now) { layer.querySelectorAll('.alert-host').forEach((h) => { if (now) { h.remove(); return; } h.classList.add('closing'); setTimeout(() => h.remove(), 200); }); }
-  function closeSheet() { ui.sheet = null; renderSheet(); }
+  function closeSheet() { const dirty = ui.sheet && ui.sheet.dirty; ui.dragging = false; ui.sheet = null; if (dirty) render(); else renderSheet(); }
 
   // after a screen is drawn: things that need the real DOM
   function mount(root) {
@@ -650,10 +653,12 @@
     },
     'delete-time': () => {
       const i = S.times.findIndex((x) => x.id === ui.draft.id);
-      if (i >= 0 && refuseUnlock({ ...S, times: S.times.filter((x, k) => k !== i) })) return;
-      if (i >= 0) { if (S.times[i].id.startsWith('c')) S.times.splice(i, 1); else S.times[i].picked = false; }
+      if (i >= 0 && !dropTime(i)) return;
       save(); back(); toast('Snack time deleted');
     },
+    // hold a snack time (touch.js): its row in Settings, its card on Home
+    'hold-close': () => TOUCH.close(),
+    'hold-pick': (k) => { if (TOUCH.open) holdPick(k, TOUCH.open.id); },
     'times-next': () => editSeq(S.times.filter((t) => t.picked).map((t) => t.id), 0),
 
     // apps
@@ -746,7 +751,8 @@
       const t = S.times.find((x) => x.id === id);
       const S2 = { ...S, times: S.times.map((x) => (x.id === id ? { ...x, on: !x.on } : x)) };
       if ((!t.on && refuseTooLong(S2)) || refuseUnlock(S2)) return;
-      t.on = !t.on; save(); el.classList.toggle('on', t.on);
+      t.on = !t.on; save(); if (!el) return; haptic(); el.classList.toggle('on', t.on);
+      const row = V.NEW3.lit && el.closest('.m3-sr'); if (row) { row.classList.toggle('dim', !t.on); row.classList.remove('lit'); if (t.on) { void row.offsetWidth; row.classList.add('lit'); setTimeout(() => row.classList.remove('lit'), 800); } }
     },
     'set-wait': (n) => { S.waitSec = +n; save(); closeSheet(); render(); },
     'set-heads': (n) => { S.headsUp = +n; save(); closeSheet(); render(); },
@@ -839,6 +845,31 @@
     const fn = ACT[el.dataset.act];
     if (fn && el.closest('.o3d')) haptic();   // every onboarding and paywall tap clicks like an iPhone (Kyson, Dec 17)
     if (fn) fn(el.dataset.arg, el, e);
+  });
+
+  // ---------------------------------------------------------------- hold a snack time: Edit, Turn Off, Delete (touch.js, Dec 30)
+  function dropTime(i) {   // false: apps are locked by it right now, so it stays (the Locked pop-up says until when)
+    if (refuseUnlock({ ...S, times: S.times.filter((x, k) => k !== i) })) return false;
+    if (S.times[i].id.startsWith('c')) S.times.splice(i, 1); else S.times[i].picked = false;
+    return true;
+  }
+  const holdTile = (icon, c) => `<span class="h3-tile" style="--c:var(--${c})">${V.ic(icon, 19)}</span>`;
+  function holdPick(k, id) {
+    const t = S.times.find((x) => x.id === id); TOUCH.close(); if (!t) return;
+    if (k === 'edit') { ACT['edit-time-set'](id); return; }
+    busy(200); const from = ui.route;   // the row goes back down first, then you see it change
+    setTimeout(() => {
+      const i = S.times.indexOf(t); if (i < 0 || ui.route !== from) return;
+      if (k === 'delete') { if (!dropTime(i)) return; save(); render(); toast('Snack time deleted'); return; }
+      const was = t.on, sw = root.querySelector(`.m3-sw[data-arg="${CSS.escape(id)}"]`);
+      ACT['toggle-on'](id, sw); if (t.on !== was && !sw) { haptic(); render(); toast(`${t.name} is ${t.on ? 'on' : 'off'}`); }
+    }, 200);
+  }
+  TOUCH.hold(device, {
+    layer, tick: haptic, ready: () => !ui.sheet && !ui.dragging && !ui.menu && !layer.querySelector('.alert-host') && performance.now() >= busyUntil,
+    items: (id) => { const t = S.times.find((x) => x.id === id); if (!t) return null;
+      return [{ key: 'edit', label: 'Edit', tile: holdTile('pencil', 'blue') }, { key: 'toggle', label: t.on ? 'Turn Off' : 'Turn On', tile: holdTile(t.on ? 'lock-open' : 'lock', t.on ? 'gray' : 'green') }, { key: 'delete', label: 'Delete', tile: holdTile('trash-2', 'red') }]; },
+    lifted: () => { busy(260); if (TOUCH.open) root.inert = true; }, closed: () => { root.inert = false; }, pick: (k, id) => holdPick(k, id),
   });
 
   // keyboard and VoiceOver (Dec 17 check): to them every tap target is a button. Tab reaches it, Enter or Space presses it,

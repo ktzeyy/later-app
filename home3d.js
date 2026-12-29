@@ -88,7 +88,7 @@
     return '';
   };
   // a pass: inner = the top part's markup, stub = the foot's; cls adds states (locked, ready)
-  V.h3pass = (tint, inner, stub, cls = '', wcls = '', withSky = true) => `<div class="h3-passw ${wcls} p-${tint}"><div class="h3-pass p-${tint} ${cls}">${withSky ? sky(tint) : ''}
+  V.h3pass = (tint, inner, stub, cls = '', wcls = '', withSky = true, hold = '') => `<div class="h3-passw ${wcls} p-${tint}"${hold ? ` data-hold="${esc(hold)}"` : ''}><div class="h3-pass p-${tint} ${cls}">${withSky ? sky(tint) : ''}
       <div class="h3-in">${inner}</div><i class="h3-perf"></i><div class="h3-stub">${stub}</div></div></div>`;
   const slotOf = (lk) => { const w = lk.locked ? lk.win : lk.next; return w && (w.slot || { name: 'Extra Lock', icon: 'lock', color: 'gray' }); };
   const tt = (lead, n, r, right) => `<div class="h3-tt">${lead}<div style="min-width:0"><div class="n">${esc(n)}</div>${r ? `<div class="r">${r}</div>` : ''}</div>${right}</div>`;
@@ -144,7 +144,7 @@
       <div class="page scroll${first ? '' : ' nogrow'}" data-keep="home"${mirror ? '' : ' data-nav'} style="position:absolute;inset:0"><div style="position:relative;padding-top:var(--top);padding-bottom:calc(var(--home) + 120px)">
         <div class="hm-head"><h1 class="h3-h1">Today<span class="m">${side ? L.fmtDate(now).replace(/^([A-Za-z]{3})[a-z]+/, '$1') : L.fmtDate(now)}</span></h1>
           <div class="h3-side"><div class="hm-streak h3-glass${sk ? '' : ' zero'}" data-streak="${sk}">${sk ? V.flame(18) : ic('flame', 2)}<span>${cnt(sk)} ${sk === 1 ? 'day' : 'days'}</span></div><div class="hm-menu h3-glass press"${mirror ? '' : ' data-act="menu"'} aria-label="Menu">${MENU_IC}</div></div>${side ? V.panda(pz, 'hm-pnd') : ''}</div>
-        ${pz && !side ? `<div class="pnd-band">${V.panda(pz, 'hm-pnd')}</div>` : ''}${V.h3pass(tint, inner, stub, lk.locked ? 'locked' : '', 'chunk')}
+        ${pz && !side ? `<div class="pnd-band">${V.panda(pz, 'hm-pnd')}</div>` : ''}${V.h3pass(tint, inner, stub, lk.locked ? 'locked' : '', 'chunk', true, !mirror && slot && slot.id && slot.from != null ? slot.id : '')}
         <div class="h3-tiles">${V.statTile3d('Blocked Today', cnt(td.stopped), td.opened ? `${td.opened} opened` : 'None opened', td.opened ? V.coin3d('lock-open', 'cor') : td.stopped ? V.coin3d('check', 'ink') : '')}
           ${V.statTile3d('Locks Completed', wp.total ? `${cnt(wp.kept)}<small>of ${wp.total}</small>` : cnt(0), wp.pips.length ? V.pips3d(wp.pips) : 'This week')}</div>
         <div class="h3-week h3-glass"><div class="h3-wh"><div class="h">This Week</div><div class="tot">${cnt(held)}<small>blocked</small></div></div>${V.coinWeek(S, c, first)}</div>

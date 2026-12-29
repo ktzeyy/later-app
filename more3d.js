@@ -11,6 +11,7 @@
   const tcol = (c) => (!c || c === 'sub' || String(c).startsWith('var(') ? 'var(--gray)' : `var(--${c})`);
   const tile = (icon, c, cls = '') => `<span class="h3-tile ${cls}" style="--c:${c}">${ic(icon, 2.2)}</span>`;
   const appI = (n, s, r, hide) => V.appArt(n, 'h3-app', `width:${s}px;height:${s}px;border-radius:${r}px`, hide ? 'aria-hidden="true"' : `role="img" aria-label="${esc(n)}"`);   // our own tile, no logo (Dec 17)
+  const lamp = (t) => tile(t.icon, tcol(t.color), 'm3-t30').replace('</span>', `<i class="lamp-off">${ic(t.icon, 2.2)}</i><i class="lamp-glow"></i></span>`);   // touch.css: the dark copy fades in when it's off
   const chev = ic('chevron-right', 2.2).replace('<svg', '<svg class="m3-chev"');
   const cnt = (n) => `<span class="h3-tn" data-m3count="${n}">${n}</span>`;
   const tabs = (on) => (V.tabs3d ? V.tabs3d(on) : '');
@@ -149,7 +150,7 @@
     const T = (i, c) => tile(i, c, 'm3-t30');
     const times = S.times.filter((t) => t.picked).map((t) => {
       const days = L.fmtDays(t.days);
-      return `<div class="m3-sr two" data-act="edit-time-set" data-arg="${t.id}">${T(t.icon, tcol(t.color))}<div class="t"><div class="t-n">${esc(t.name)}</div><div class="s h3-lab"><span class="s-time">${L.fmtRange(t.from, t.to)}</span>${days === 'Every day' ? '' : `<span class="s-days"><span class="s-dot">&nbsp;· </span>${days}</span>`}</div></div>${sw(t.on, 'toggle-on', t.id)}</div>`;
+      return `<div class="m3-sr two${V.NEW3.lit && !t.on ? ' dim' : ''}" data-act="edit-time-set" data-arg="${t.id}" data-hold="${t.id}">${V.NEW3.lit ? lamp(t) : T(t.icon, tcol(t.color))}<div class="t"><div class="t-n">${esc(t.name)}</div><div class="s h3-lab"><span class="s-time">${L.fmtRange(t.from, t.to)}</span>${days === 'Every day' ? '' : `<span class="s-days"><span class="s-dot">&nbsp;· </span>${days}</span>`}</div></div>${sw(t.on, 'toggle-on', t.id)}</div>`;
     }).join('');
     const apps = S.apps;
     const logos = apps.slice(0, 3).map((a) => appI(a, 32, 9)).join('') + (apps.length > 3 ? `<span class="more">+${apps.length - 3}</span>` : '');
@@ -185,7 +186,7 @@
   const rowsOf = (rows) => `<div class="m3-sg m3-in">${rows.map((r) => `<div class="m3-sr${r.danger ? ' danger' : ''}"${r.act ? ` data-act="${r.act}"` : ''}${r.arg != null ? ` data-arg="${esc(r.arg)}"` : ''}>${r.icon ? tile(r.icon, r.c || 'var(--gray)', 'm3-t30') : ''}${r.app ? appI(r.app, 30, 8, true) : ''}<div class="t">${r.label}${r.sub ? `<div class="s h3-lab">${r.sub}</div>` : ''}</div>${r.end != null ? `<div class="e">${r.end}</div>` : ''}${r.check ? tick : ''}</div>`).join('')}</div>`;
   const mini = (k) => `<div class="m3-mini"><i class="isl"></i><div class="s ${k}"><i class="k"></i><i class="c"></i><i class="c"></i><i></i></div></div>`;
   const BODY = {
-    wait: (sh) => choices(sh.rows, 'set-wait'),
+    wait: (sh, S) => (V.NEW3.slider ? V.waitSlider(S.waitSec / 60) : choices(sh.rows, 'set-wait')),
     heads: (sh, S) => {
       const n = S.headsUp, what = S.apps.length === 1 ? `${esc(S.apps[0])} locks` : 'Food apps lock';
       return `${choices(sh.rows, 'set-heads')}<div class="m3-ban${n ? '' : ' off'}"><div class="mk">${raw(COOKIE, 2)}</div><div style="flex:1;min-width:0"><div class="bt">Later<span>now</span></div><div class="bb">${n ? `${what} in ${n}&nbsp;min` : 'No reminder'}</div></div></div>`;
