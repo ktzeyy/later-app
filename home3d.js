@@ -18,7 +18,7 @@
   // ---------------------------------------------------------------- the tab bar: screens.js's markup (mountTabs drives it), restyled in home3d.css
   const TABS = [['home', 'Home'], ['progress', 'Progress'], ['settings', 'Settings']];
   const tabIc = (k) => { const T = window.TAB_ICONS[k]; return `<i class="ic ti" aria-hidden="true"><svg class="ti-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${T.line}</svg><svg class="ti-f" viewBox="0 0 24 24" fill="currentColor">${T.fill}</svg></i>`; };
-  V.tabs3d = (on) => `<div class="tabs" role="tablist" data-tabs data-noswipe style="--i:${Math.max(0, TABS.findIndex(([k]) => k === on))}"><i class="tab-pill" aria-hidden="true"></i>${TABS
+  V.tabs3d = (on) => `<div class="tabs" role="tablist" data-tabs data-noswipe style="--i:${Math.max(0, TABS.findIndex(([k]) => k === on))}"><i class="tb-frost" aria-hidden="true"></i><i class="tab-pill" aria-hidden="true"></i>${TABS
     .map(([k, t]) => `<div class="tab${k === on ? ' on' : ''}" role="tab" aria-selected="${k === on}" aria-label="${t}" data-act="tab" data-arg="${k}">${tabIc(k)}</div>`).join('')}</div>`;
 
   // ---------------------------------------------------------------- small glossy objects
@@ -143,14 +143,34 @@
     return `<div class="scr hm h3 k3d${pz ? ` pz-${V.PANDA.home}` : ''}"${first && !mirror ? ' data-countup' : ''}>
       <div class="page scroll${first ? '' : ' nogrow'}" data-keep="home"${mirror ? '' : ' data-nav'} style="position:absolute;inset:0"><div style="position:relative;padding-top:var(--top);padding-bottom:calc(var(--home) + 120px)">
         <div class="hm-head"><h1 class="h3-h1">Today<span class="m">${side ? L.fmtDate(now).replace(/^([A-Za-z]{3})[a-z]+/, '$1') : L.fmtDate(now)}</span></h1>
-          <div class="h3-side"><div class="hm-streak h3-glass${sk ? '' : ' zero'}" data-streak="${sk}">${sk ? V.flame(18) : ic('flame', 2)}<span>${cnt(sk)} ${sk === 1 ? 'day' : 'days'}</span></div></div>${side ? V.panda(pz, 'hm-pnd') : ''}</div>
+          <div class="h3-side"><div class="hm-streak h3-glass${sk ? '' : ' zero'}" data-streak="${sk}">${sk ? V.flame(18) : ic('flame', 2)}<span>${cnt(sk)} ${sk === 1 ? 'day' : 'days'}</span></div><div class="hm-menu h3-glass press"${mirror ? '' : ' data-act="menu"'} aria-label="Menu">${MENU_IC}</div></div>${side ? V.panda(pz, 'hm-pnd') : ''}</div>
         ${pz && !side ? `<div class="pnd-band">${V.panda(pz, 'hm-pnd')}</div>` : ''}${V.h3pass(tint, inner, stub, lk.locked ? 'locked' : '', 'chunk')}
         <div class="h3-tiles">${V.statTile3d('Held off today', cnt(td.stopped), td.opened ? `${td.opened} opened` : 'None opened', td.opened ? V.coin3d('lock-open', 'cor') : td.stopped ? V.coin3d('check', 'ink') : '')}
           ${V.statTile3d('Snack times kept', wp.total ? `${cnt(wp.kept)}<small>of ${wp.total}</small>` : cnt(0), wp.pips.length ? V.pips3d(wp.pips) : 'This week')}</div>
         <div class="h3-week h3-glass"><div class="h3-wh"><div class="h">This week</div><div class="tot">${cnt(held)}<small>held off</small></div></div>${V.coinWeek(S, c, first)}</div>
       </div></div>
       ${mirror ? '' : `<div class="navbar"><div>${L.fmtDate(now)}</div></div>`}
-      <div class="status abs"></div>${V.tabs3d('home')}</div>`;
+      <div class="status abs"></div>${V.tabs3d('home')}${mirror ? '' : V.menu3d(S, c)}</div>`;
+  };
+
+  // ---------------------------------------------------------------- Home's frosted menu (Dec 29; glass.js moves it, glass.css): each row opens what its Settings row does
+  const MENU_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 8h14"/><path d="M5 16h14"/></svg>';
+  // the foot card: [label, time left, the time, button's words, what it does]; the time left moves each minute (app.js homeLive)
+  V.menuNext = (S, lk, now) => {
+    const left = (t) => `in ${L.fmtLeft(t - now)}`;
+    if (!S.apps.length) return ['Next lock', '', 'No apps', 'Pick apps', 'edit-apps'];
+    if (lk.locked) return ['Unlocks', left(lk.end), L.fmtClock(lk.end), '', ''];
+    return lk.next ? ['Next lock', left(lk.next.start), L.fmtClock(lk.next.start), 'Lock now', 'lock-now'] : ['Next lock', '', 'None', 'Lock now', 'lock-now'];
+  };
+  V.menu3d = (S, c) => {
+    const sk = c.stats.all.streak, times = S.times.filter((t) => t.picked && t.on).length, nx = V.menuNext(S, c.lock, c.now);
+    const rows = [['house', 'var(--navy)', 'Today', '', 'menu-close'], ['clock', 'var(--orange)', 'Snack times', times, 'tab', 'settings'], ['lock', 'var(--blue)', 'Food apps', S.apps.length, 'edit-apps'],
+      [S.instead.icon, V.insteadCol(S.instead), 'Do instead', esc(S.instead.name), 'open-instead'], ['hourglass', 'var(--indigo)', 'Wait', V.waitShort(S.waitSec), 'sheet', 'wait'], ['bell', 'var(--purple)', 'Heads-up', S.headsUp ? `${S.headsUp} min` : 'Off', 'sheet', 'heads']];
+    return `<div class="mn" role="dialog" aria-modal="true" aria-label="Menu" hidden><div class="mn-dim"></div><div class="mn-w"><div class="mn-g"></div><div class="mn-in">
+      <div class="mn-t it" style="--n:0">Menu</div><div class="mn-s it" style="--n:1">${sk ? V.flame(26) : ic('flame', 2)}${sk} ${sk === 1 ? 'day' : 'days'}<span>Streak</span></div>
+      <div class="mn-rs"><i class="mn-hl" aria-hidden="true"></i>${rows.map(([i, col, t, v, act, arg], n) => `<div class="mn-r it" style="--n:${2 + n}" data-act="menu-go" data-arg="${act}"${arg ? ` data-to="${arg}"` : ''}><span class="h3-tile" style="--c:${col}">${ic(i, 2.2)}</span><span>${t}</span>${v !== '' ? `<b>${v}</b>` : ''}</div>`).join('')}</div>
+      <div class="mn-n it" style="--n:7"><div class="mn-a"><span>${nx[0]}</span><span data-live="mnleft">${nx[1]}</span></div><div class="mn-b">${nx[2]}</div>${nx[3] ? `<div class="mn-btn press" data-act="menu-go" data-arg="${nx[4]}">${nx[3]}</div>` : ''}</div>
+    </div></div></div>`;
   };
 
   // ================================================================ the lock flow

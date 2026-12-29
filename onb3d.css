@@ -650,3 +650,6 @@
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 106px), transparent calc(100% - 78px));
   mask-image: linear-gradient(180deg, #000 calc(100% - 106px), transparent calc(100% - 78px)); }
 .o-art.o-w2 { background-image: url(img/pro-w2-light.webp); } .dark .o3d .o-art.o-w2 { background-image: url(img/pro-w2-dark.webp); }
+/* Dec 30 legal check: the Welcome headline on two lines, and who gets the scratch card's offer */
+.o-welcome .o-w-low .o-h1 { font-size: 49px; }
+.o-tk-n { position: absolute; left: 24px; right: 24px; top: 563px; margin: 0; text-align: center; }

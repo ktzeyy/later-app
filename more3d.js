@@ -49,8 +49,8 @@
   const changeTxt = (st) => (st.change == null ? '' : st.change < 0 ? `<span class="m3-dn">${-st.change}%</span> fewer` : st.change > 0 ? `${st.change}% more` : 'No change');
 
   const CARD = {
-    opens: (st) => tileW('Held off', cnt(st.month.stopped), esc(st.monthName), st.month.stopped ? coin('check', 'ink', 'm3-pop') : ''),
-    held: (st) => tileW(V.CARDS.held.name, `${cnt(st.month.held)}${st.month.total ? of(st.month.total) : ''}`, st.month.total ? gbar(st.month.held, st.month.total) : esc(st.monthName)),
+    opens: (st) => tileW('Held off', cnt(st.sp.stopped), esc(st.spName), st.sp.stopped ? coin('check', 'ink', 'm3-pop') : ''),
+    held: (st) => tileW(V.CARDS.held.name, `${cnt(st.sp.held)}${st.sp.total ? of(st.sp.total) : ''}`, st.sp.total ? gbar(st.sp.held, st.sp.total) : esc(st.spName)),
     week: (st, S, c, full) => {
       if (!full) return tileW('Last 7 days', cnt(st.weekStopped), 'held off', coin('check', 'ink', 'm3-pop'));
       const d0 = st.week[0].day, d1 = st.week[6].day, same = new Date(d0).getMonth() === new Date(d1).getMonth();
@@ -58,14 +58,14 @@
         <div class="m3-ch m3-foot"><div class="h3-lab m3-key">${st.weekOpened ? `<i></i>${st.weekOpened} opened anyway` : ''}</div><div class="h3-lab">${short(d0)} – ${same ? new Date(d1).getDate() : short(d1)}</div></div>`, 'm3-wk');
     },
     byapp: (st, S, c, full) => {
-      const top = st.byApp[0];
+      const top = st.sp.byApp[0];
       if (!full) return tileW(V.CARDS.byapp.name, top ? cnt(top[1]) : '0', top ? esc(top[0]) : 'No tries yet', top ? appI(top[0], 30, 9) : '');
-      return card(V.CARDS.byapp.name, esc(st.monthName), top ? hbars(st.byApp.slice(0, 4).map(([n, v]) => ({ lead: appI(n, 30, 9), n, v }))) : none);
+      return card(V.CARDS.byapp.name, esc(st.spName), top ? hbars(st.sp.byApp.slice(0, 4).map(([n, v]) => ({ lead: appI(n, 30, 9), n, v }))) : none);
     },
     bytime: (st, S, c, full) => {
-      const top = st.byTime[0];
+      const top = st.sp.byTime[0];
       if (!full) return tileW(V.CARDS.bytime.name, top ? cnt(top.n) : '0', top ? `<span class="st-time">${esc(top.label)}</span>` : 'No tries yet', top ? tile(top.icon, tcol(top.color), 'm3-t30') : '');
-      return card(V.CARDS.bytime.name, esc(st.monthName), top ? hbars(st.byTime.slice(0, 4).map((x) => ({ lead: tile(x.icon, tcol(x.color), 'm3-t30'), n: x.label, v: x.n }))) : none);
+      return card(V.CARDS.bytime.name, esc(st.spName), top ? hbars(st.sp.byTime.slice(0, 4).map((x) => ({ lead: tile(x.icon, tcol(x.color), 'm3-t30'), n: x.label, v: x.n }))) : none);
     },
     alltime: (st) => {
       const t = (label, v) => `<div><div class="h3-lab">${label}</div><div class="v">${v}</div></div>`;
@@ -93,23 +93,37 @@
     },
   };
 
-  SC.progress = (S, ui, c) => {
-    const st = c.stats, ed = !!ui.progEdit;
-    const shown = S.cards.filter((x) => x.shown), lay = V.cardLayout(shown);
-    const cards = shown.map((x, i) => {
+  // Week / Month / All time (Dec 29; glass.js stretches the highlight): it drives these four cards, the rest keep their own spans
+  const SPANS = [['week', 'Week'], ['month', 'Month'], ['all', 'All time']], SPAN_CARDS = ['opens', 'held', 'byapp', 'bytime'];
+  V.SPANS = SPANS.map((x) => x[0]); V.SPAN_CARDS = SPAN_CARDS;
+  const withSpan = (st, k) => ({ ...st, sp: st.range[k], spName: k === 'week' ? 'Last 7 days' : k === 'all' ? `Since ${short(st.first)}` : st.monthName });
+  const picker = (k) => {
+    const i = V.SPANS.indexOf(k), row = (live) => `<div class="rg-l">${SPANS.map(([id, t], n) => (live ? `<div role="radio" aria-checked="${n === i}" data-act="range" data-arg="${id}">${t}</div>` : `<div>${t}</div>`)).join('')}</div>`;
+    return `<div class="rg" role="radiogroup" aria-label="Time span" data-range data-noswipe style="--i:${i}">${row(true)}<i class="rg-sh" aria-hidden="true"></i><div class="rg-c" aria-hidden="true">${row(false)}</div></div>`;
+  };
+
+  // the cards on the page in order: all of them, or only some (a new span redraws just its four, app.js setRange)
+  const spanOf = (ui) => (V.SPANS.includes(ui.range) ? ui.range : 'month');
+  V.progCards = (S, ui, c, only) => {
+    const st = withSpan(c.stats, spanOf(ui)), shown = S.cards.filter((x) => x.shown), lay = V.cardLayout(shown);
+    return shown.map((x, i) => {
+      if (only && !only.includes(x.id)) return '';
       const full = lay[i], two = V.CARDS[x.id].sizes.length > 1;
       const flip = two && V.cardLayout(shown.map((y) => (y === x ? { ...y, size: y.size === 'full' ? 'half' : 'full' } : y)))[i] !== full;
       const jd = ([...x.id].reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7) % 32) / 100;
       return `<div class="pc${full ? ' full' : ''}" data-card="${x.id}" data-sig="${full ? 1 : 0}${flip ? 1 : 0}" style="--jd:-${jd.toFixed(2)}s"><div class="pc-j">${CARD[x.id](st, S, c, full)}
         <div class="pc-rm" data-act="card-hide" data-arg="${x.id}" aria-label="Hide ${esc(V.cardName(x.id))}">${V.ic('minus', 14, '', 3)}</div>${flip ? `<div class="pc-sz" data-act="card-size" data-noswipe data-arg="${x.id}" aria-label="${full ? 'Half' : 'Full'} width">${V.ic(full ? 'minimize-2' : 'maximize-2', 13, '', 2.5)}</div>` : ''}</div></div>`;
     }).join('');
+  };
+  SC.progress = (S, ui, c) => {
+    const span = spanOf(ui), ed = !!ui.progEdit, shown = S.cards.filter((x) => x.shown), cards = V.progCards(S, ui, c);
     const first = !ui.progGrown; ui.progGrown = true;   // bars grow, coins pop and numbers count up on the first open only
     const x = (cls, act, arg, inner) => `<div class="press ${cls}" data-act="${act}"${arg ? ` data-arg="${arg}"` : ''}>${inner}</div>`;
     const add = (k) => x(`pg-add ${k}`, 'sheet', 'cards', `${ic('plus', 2.5)}Add`), rst = (k) => x(`pg-reset ${k}`, 'cards-reset-ask', '', `${ic('rotate-ccw', 2.5)}Reset`), done = (k) => x(`pg-done ${k}`, 'prog-done', '', 'Done');
     return `<div class="scr prog m3 k3d${ed ? ' editing' : ''}">
       <div class="page scroll${first ? ' m3-first' : ' nogrow'}" data-keep="progress" data-nav style="position:absolute;inset:0"><div style="position:relative;padding-top:var(--top);padding-bottom:calc(var(--home) + 120px)">
         <div class="pg-head m3-pghead">${head('Your', 'progress', `<div class="press pg-edit h3-glass" data-act="prog-edit">Edit</div>`)}${add('pg-x')}${rst('pg-x')}${done('pg-x')}</div>
-        <div class="m3-cards" data-cards>${cards || '<p class="h3-lab m3-empty">No cards shown</p>'}</div>
+        ${shown.some((x) => SPAN_CARDS.includes(x.id)) ? picker(span) : ''}<div class="m3-cards" data-cards>${cards || '<p class="h3-lab m3-empty">No cards shown</p>'}</div>
       </div></div>
       <div class="navbar"><div>Progress</div>${add('pg-nb')}${rst('pg-nb')}${done('pg-nb')}</div><div class="status abs"></div>${tabs('progress')}</div>`;
   };
@@ -149,7 +163,7 @@
         ${grp('When an app is locked', sr(T(S.instead.icon, V.insteadCol(S.instead)), 'Do instead', `<span class="end-v">${esc(S.instead.name)}</span>`, 'instead-set') + sr(T('hourglass', 'var(--indigo)'), 'Wait before opening', V.waitShort(S.waitSec), 'sheet', 'wait'), 's2')}
         ${grp('App', sr(T('smartphone', 'var(--purple)'), 'Screen Time', `<span class="m3-on">${dot(S.screenTime)}</span>`, 'sheet', 'screentime') + sr(T('bell', 'var(--blue)'), 'Heads-up before lock', S.headsUp ? S.headsUp + ' min' : 'Off', 'sheet', 'heads') + sr(T('chart-column', 'var(--navy)'), 'Edit Progress', '', 'prog-edit-open'))}
         ${grp('Plan', sr(T('crown', 'var(--gold)'), 'Manage plan', S.plan && S.plan.kind === 'monthly' ? 'Monthly' : 'Yearly', 'plan') + sr(T('rotate-ccw', 'var(--gray)'), 'Restore purchases', '', 'restore-set'))}
-        ${grp('Help', sr(T('message-circle', 'var(--green)'), 'Contact us', '', 'help', 'Opens Mail') + sr(T('shield', 'var(--blue)'), 'Privacy', '', 'go', 'privacy') + sr(T('book-open', 'var(--gray)'), 'Terms', '', 'go', 'terms') + sr(T('life-buoy', 'var(--teal, var(--blue))'), 'Get help with eating', '', 'go', 'eathelp') + sr(T('flag', 'var(--gray)'), 'Report a problem', '', 'go', 'report'))}
+        ${grp('Help', sr(T('message-circle', 'var(--green)'), 'Contact us', '', 'help', 'Opens Mail') + sr(T('shield', 'var(--blue)'), 'Privacy', '', 'go', 'privacy') + sr(T('book-open', 'var(--gray)'), 'Terms', '', 'go', 'terms') + sr(T('info', 'var(--gray)'), 'Licenses', '', 'go', 'licenses') + sr(T('life-buoy', 'var(--teal, var(--blue))'), 'Get help with eating', '', 'go', 'eathelp') + sr(T('flag', 'var(--gray)'), 'Report a problem', '', 'go', 'report'))}
         ${grp('Prototype', `${V.owner ? sr(T('inbox', 'var(--blue)'), 'Reports', '', 'open-reports') : ''}${sr(T('play', 'var(--green)'), 'Open a locked app', '', 'sheet', 'try')}${sr(T('bell', 'var(--blue)'), 'Show heads-up', null, 'demo-heads')}${sr(T('chart-column', 'var(--cyan)'), 'Sample history', null, 'demo-sample', null, sw(S.sample))}${sr(T('sun-moon', 'var(--blue)'), 'Appearance', theme, 'sheet', 'theme')}${sr(T('log-out', 'var(--red)'), 'Log out', null, 'wipe-ask', null, '', 'danger')}`)}
         <p class="h3-lab m3-ver">Version 1.0</p>
       </div></div>

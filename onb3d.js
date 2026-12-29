@@ -56,7 +56,7 @@
     <div class="o-fl" style="left:${x}px;top:${y}px;width:${w}px;animation-delay:${d}s"><img src="img/snack-${k}.webp" alt="" style="width:100%;transform:rotate(${r}deg);${b ? `filter:blur(${b}px)` : ''}"></div>`;
   SC.welcome = () => page('o-welcome', `${HERO.map(place).join('')}
 
-    <div class="o-w-low"><h1 class="o-h1">Snack less<span class="o-m">without trying harder.</span></h1>
+    <div class="o-w-low"><h1 class="o-h1">Lock food apps<span class="o-m">at snack time.</span></h1>
       ${btn('Get started', 'go', 'how1')}</div>`);
 
   // ================================================================ O2 How it works 1: Today as a bar, then the three preset times
@@ -138,10 +138,10 @@
   const sciChart = () => `<div class="o-sb">
         <div><div class="o-sb-h o-lab"><span>Week 1</span><b>166</b></div><div class="o-sb-t"><i class="o-sb-bar" style="width:100%"></i></div></div>
         <div><div class="o-sb-h o-lab"><span class="on">Week 6</span><b>105</b></div><div class="o-sb-t"><i class="o-sb-bar o-last" style="width:63.3%"></i><i class="o-sb-cut"><span>${MINUS}37%</span></i></div></div></div>`;
-  SC.science = (S, ui) => page('o-science', pg(ui, 57, ['Why', 'waiting works'], '', `
+  SC.science = (S, ui) => page('o-science', pg(ui, 57, ['Why', 'a pause helps'], '', `
       <div class="o-card3 o-scard"><div class="o-c-h">Tries to open an app</div><div class="o-sval">37%<span>fewer</span></div>
         ${sciChart()}</div>
-      <p class="o-lab o-src">one sec app · 280 people · <a href="https://doi.org/10.1073/pnas.2213114120" target="_blank" rel="noopener">Grüning et al., PNAS, 2023</a></p>`, btn('Continue', 'go', 'times')));
+      <p class="o-lab o-src">Study of another app, one sec, with 280 people,<br>mostly on social media. <a href="https://doi.org/10.1073/pnas.2213114120" target="_blank" rel="noopener">Grüning et al., PNAS, 2023</a></p>`, btn('Continue', 'go', 'times')));
 
   // ================================================================ O6 When you order: the snack times (pick all that apply), Custom last
   SC.times = (S, ui) => {
@@ -294,9 +294,9 @@
     return page('o-pro', `${S.dealSeen ? '' : `<div class="back o-close o-pwc" data-act="pw-close" aria-label="Close">${ic('x', 2.2)}</div>`}
       <div class="o-art o-w2" aria-hidden="true"></div>
       <div class="o-lit"><img class="o-app o-icon" src="icon/icon-512.png" alt="Later app icon" draggable="false"><span class="o-badge">${ic('lock', 2.6)}</span></div>
-      <div class="o-hl"><div class="o-l1">In a study, apps opened</div><div class="o-l2"><b>57%</b> <span class="o-m">less</span></div></div>
+      <div class="o-hl"><div class="o-l1">In a study of another app, opens</div><div class="o-l2"><span class="o-m">fell</span> <b>57%</b></div></div>
       ${proFeat()}
-      ${plans(yearly, 'POPULAR', `<div class="o-pr">${V.PRICES.yearly}</div><div class="o-mo">${V.PRICES.yearlyMo}/mo</div>`)}
+      ${plans(yearly, 'BEST VALUE', `<div class="o-pr">${V.PRICES.yearly}</div><div class="o-mo">${V.PRICES.yearlyMo}/mo</div>`)}
       <div class="o-pnote" data-live="pnote">${b.note}</div>
       <div class="o-cta">${btn(b.cta, 'go', 'trial', 'o-pcta')}</div>
       <div class="o-links"><a data-act="restore">Restore</a><span>·</span><a data-act="terms">Terms</a><span>·</span><a data-act="privacy">Privacy</a><span>·</span><a href="https://doi.org/10.1073/pnas.2213114120" target="_blank" rel="noopener" aria-label="The 57% study (PNAS, 2023)">Study</a></div>`);
@@ -309,16 +309,21 @@
     cta: yearly ? 'Start free trial' : 'Continue',
     note: `${yearly ? `3 days free, then ${V.PRICES.yearly} a year.` : `${V.PRICES.monthly} a month.`}<br>${AUTO}`,
   });
+  // Monthly has no trial, so it never says so: its own title and rows (Dec 30 legal check). Three rows either way, so nothing jumps.
+  // Apple wants a trial cancelled a day before it ends, so day 2 is the last day to cancel. A reminder is only promised once one is really sent
+  const nextMonth = (t) => { const d = new Date(t), n = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + 1); d.setDate(Math.min(n, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return d.getTime(); };
+  const trialTitle = (yearly) => (yearly ? 'Your <span class="o-m">3-day free trial</span>' : 'Later Pro, <span class="o-m">monthly</span>');
+  const trialRows = (yearly) => {
+    const now = Date.now(), row = (icon, c, t, s, gold) => `<div class="o-tl-row"><span class="o-tile${gold ? ' o-t-gold' : ''}" style="--c:var(--${c})">${ic(icon, 2.2)}</span><div><div class="o-t">${t}</div><div class="o-s">${s}</div></div></div>`;
+    return yearly ? row('crown', 'gold', 'Today', 'Full access to Later Pro.', true) + row('bell', 'bellred', longDate(L.addDays(now, 2)), 'Last day to cancel.') + row('calendar', 'indigo', longDate(L.addDays(now, 3)), `Billing starts, ${V.PRICES.yearly} a year.`)
+      : row('crown', 'gold', 'Today', `Full access. ${V.PRICES.monthly} charged.`, true) + row('calendar', 'indigo', longDate(nextMonth(now)), `Renews at ${V.PRICES.monthly} a month.`) + row('settings', 'gray', 'Any time', 'Cancel in iPhone Settings.');
+  };
   SC.trial = (S, ui) => {
-    const yearly = (ui.plan || 'yearly') === 'yearly', now = Date.now(), b = trialBits(yearly);
-    const row = (icon, c, t, s, gold) => `<div class="o-tl-row"><span class="o-tile${gold ? ' o-t-gold' : ''}" style="--c:var(--${c})">${ic(icon, 2.2)}</span><div><div class="o-t">${t}</div><div class="o-s">${s}</div></div></div>`;
+    const yearly = (ui.plan || 'yearly') === 'yearly', b = trialBits(yearly);
     return page('o-trial', `<div class="back o-close o-x" data-act="trial-close" aria-label="Close">${ic('x', 2.2)}</div><div class="o-restore" data-act="restore">Restore</div>
-      <div class="o-ttl"><h1 class="o-h1">Your <span class="o-m">3-day free trial</span></h1></div>
+      <div class="o-ttl"><h1 class="o-h1" data-live="ttitle">${trialTitle(yearly)}</h1></div>
       ${glow(234, 420, 300)}
-      <div class="o-tl-card o-glass"><i class="o-tl-line"></i>
-        ${row('crown', 'gold', 'Today', 'Full access to Later Pro.', true)}
-        ${row('bell', 'bellred', longDate(L.addDays(now, 2)), 'Reminder before the trial ends.')}
-        ${row('calendar', 'indigo', longDate(L.addDays(now, 3)), 'Billing starts. Cancel any time before.')}</div>
+      <div class="o-tl-card o-glass"><i class="o-tl-line"></i><div class="o-tl-rows" data-live="trows">${trialRows(yearly)}</div></div>
       ${plans(yearly, '3 DAYS FREE', `<div class="o-pr">${V.PRICES.yearly}<span>/yr</span></div><div class="o-mo">${V.PRICES.yearlyMo}/mo</div>`, 'o-p2')}
       <div class="o-chk${yearly ? '' : ' o-gone'}">${ic('check', 3)}No payment due now</div>
       <div class="o-cta2">${btn(b.cta, 'trial-start')}</div>
@@ -332,6 +337,7 @@
     const cta = scr.querySelector('[data-act="trial-start"]'); if (cta) cta.textContent = b.cta;
     const pb = proBits(yearly), pn = scr.querySelector('[data-live="pnote"]'), pc = scr.querySelector('.o-pcta'); if (pn) pn.innerHTML = pb.note; if (pc) pc.textContent = pb.cta;
     const note = scr.querySelector('[data-live="tnote"]'); if (note) note.innerHTML = b.note;
+    const tt = scr.querySelector('[data-live="ttitle"]'), tr = scr.querySelector('[data-live="trows"]'); if (tt) tt.innerHTML = trialTitle(yearly); if (tr) tr.innerHTML = trialRows(yearly);
   };
 
   // ================================================================ P4 Scratch: the gold foil (app.js mountScratch) over 50% OFF; Continue once it's off
@@ -340,11 +346,12 @@
     <div class="o-tkw" style="width:310px;margin-left:-155px;top:349px"><i class="o-tk-sh"></i>
       <div class="o-ticket o-tk-under" style="width:310px;height:190px"><div class="o-deal-in"><div class="o-pct">50% OFF</div><div class="o-tk-sub">Yearly plan</div></div><canvas data-scratch></canvas><i class="o-shine"></i></div>
       <canvas class="o-fx" data-fx></canvas></div>
+    <p class="o-lab o-tk-n">Every new member gets this offer.</p>
     <div class="o-cta2 o-low">${btn('Continue', 'go', 'deal', 'off')}</div>`);
 
   // ================================================================ P5 the deal: half off the yearly plan, the 3 free days included
   SC.deal = () => page('o-deal', `<div class="back o-close o-x" data-act="deal-skip" aria-label="Close">${ic('x', 2.2)}</div>
-    <div class="o-ttl"><h1 class="o-h1">Half off <span class="o-m">the yearly plan</span></h1></div>
+    <div class="o-ttl"><h1 class="o-h1">Half off <span class="o-m">Later Pro, yearly</span></h1></div>
     ${glow(250, 440, 340, 'o-pinkglow')}
     <div class="o-deal-mid"><div class="o-pcard o-glass"><div class="o-pc-h">Yearly plan</div>
       <div class="o-was"><s>${V.PRICES.yearly}</s><span class="o-offtag">50% off</span></div>

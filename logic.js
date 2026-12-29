@@ -233,11 +233,17 @@
     }
 
     const tally = (list, keyOf) => { const m = new Map(); for (const e of list) { const k = keyOf(e); m.set(k, (m.get(k) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]); };
-    const byApp = tally(inMonth, (e) => e.app);
-    const byTime = tally(inMonth, (e) => String(e.win || 'manual|0').split('|')[1]).map(([id, n]) => {
+    const appsOf = (list) => tally(list, (e) => e.app);
+    const timesOf = (list) => tally(list, (e) => String(e.win || 'manual|0').split('|')[1]).map(([id, n]) => {
       const s = id === 'manual' ? null : L.timeById(S, id);   // a deleted time keeps its tries (Dec 12)
       return !s ? { id: 'manual', label: 'Lock now', icon: 'lock', color: 'var(--sub)', n } : { id, label: L.fmtRange(s.from, s.to), icon: s.icon, color: s.color, n };
     });
+    const byApp = appsOf(inMonth), byTime = timesOf(inMonth);
+    // Progress' Week / Month / All time (Dec 29): the same four numbers for each span; month is what the cards always showed
+    const span = (list, ws) => ({ stopped: count(list, 'stopped'), opened: count(list, 'opened'), held: held(ws), total: ws.length, byApp: appsOf(list), byTime: timesOf(list) });
+    // each is counted when a page first asks for it: Home never does, Progress only for the one picked (Dec 30: with years of history all three slowed every draw)
+    const week0 = L.addDays(today, -6), spans = { week: () => span(events.filter((e) => dayOf(e.t) >= week0), weekEnded), month: () => span(inMonth, monthEnded), all: () => span(events, ended) }, range = {};
+    for (const k of Object.keys(spans)) { let made; Object.defineProperty(range, k, { enumerable: true, get: () => made || (made = spans[k]()) }); }
 
     // tries per week: three 7 day spans ending today
     const perWeek = [];
@@ -250,7 +256,7 @@
     const w0 = perWeek[0].n, w2 = perWeek[2].n;
     const change = w0 && perWeek[0].from >= first ? Math.round((w2 - w0) / w0 * 100) : null;   // only once all three weeks are theirs
 
-    const weekday = [0, 1, 2, 3, 4, 5, 6].map((wd) => ({ wd, letter: L.WEEKDAYS[wd][0], n: events.filter((e) => new Date(e.t).getDay() === wd).length }));
+    const weekday = [0, 1, 2, 3, 4, 5, 6].map((wd) => ({ wd, letter: L.WEEKDAYS[wd][0], n: 0 })); for (const e of events) { const x = weekday[new Date(e.t).getDay()]; if (x) x.n++; }
 
     // this month's calendar
     const cal = [];
@@ -270,7 +276,7 @@
       month: { stopped: count(inMonth, 'stopped'), opened: count(inMonth, 'opened'), held: held(monthEnded), total: monthEnded.length },
       all: { stopped: count(events, 'stopped'), held: held(ended), total: ended.length, streak, best },
       week, weekHeld: held(weekEnded), weekTotal: weekEnded.length, weekStopped: week.reduce((s, x) => s + x.stopped, 0), weekOpened: week.reduce((s, x) => s + x.opened, 0),
-      byApp, byTime, perWeek, change, weekday, cal,
+      byApp, byTime, range, perWeek, change, weekday, cal,
     };
   };
 })(window.L = window.L || {});

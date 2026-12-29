@@ -136,7 +136,7 @@
       <div class="apy-head"><div class="apy-store">App Store</div><div class="apy-cancel" data-act="pay-cancel">Cancel</div></div>
       <div class="apy-app"><div class="apy-ic">${ic('cookie', 32)}</div><div><div class="apy-name">Later Pro</div><div class="apy-dev">Later · ${kind === 'monthly' ? 'Monthly' : 'Yearly'}</div></div></div>
       <div class="apy-group">${rows}</div>
-      <div class="apy-note">Renews automatically until canceled. Cancel any time in Settings.</div>
+      <div class="apy-note">Renews automatically until canceled. Cancel in Settings at least a day before it renews.<br><b>Preview. Nothing is charged.</b></div>
       <div class="apy-buy" data-act="pay-subscribe">Subscribe</div>
     </div>`;
   };
@@ -383,7 +383,7 @@
   // ---------------------------------------------------------------- Privacy, Terms, Get help (launch safety plan, Dec 17)
   // Plain-English drafts: a lawyer checks them before launch (docs/launch-safety-plan.md). "Later" is a working name.
   // When the name, the contact email or what the app collects changes, these change with it.
-  const LG_DATE = 'Last updated December 17, 2026';
+  const LG_DATE = 'Last updated December 30, 2026';
   const lgPage = (title, body) => `<div class="scr ep rp lg">${status()}
       ${navTop(`<div class="back" data-act="back" aria-label="Back">${ic('arrow-left', 22)}</div>`, title, '')}
       <div class="scroll" style="flex:1;min-height:0;padding-bottom:calc(var(--home) + 24px)">${body}</div></div>`;
@@ -391,26 +391,31 @@
   const lgList = (items) => `<ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
   SC.privacy = () => lgPage('Privacy Policy', `<p class="lg-date">${LG_DATE}</p>
     ${lgSec('The short version', '<p>Your snack plan stays on your phone. We don\'t sell or share your data. There are no ads, trackers or analytics in Later.</p>')}
-    ${lgSec('What stays on your phone', `${lgList(['Your snack times, the apps you lock, your wait time and what you do instead', 'Your history: when you held off and when you opened an app'])}<p>This never leaves your phone. Deleting the app deletes it.</p>`)}
-    ${lgSec('What we get', '<p>Only what you send us with Report a problem: your message, the date and time, the app version, your phone type (like iPhone), light or dark mode, and your plan. We use it to fix problems and nothing else.</p>')}
+    ${lgSec('What stays on your phone', `${lgList(['Your snack times, the apps you lock and your wait time', 'What you do instead, including anything you type', 'Your settings and your plan', 'Your history: when you held off and when you opened an app'])}<p>We never get it. If you back up your phone, the backup may include it. Deleting the app deletes it from your phone.</p>`)}
+    ${lgSec('Later on the web', '<p>On the web, all of that stays in your browser until you clear it. GitHub hosts the site and logs visitors\' IP addresses for security.</p>')}
+    ${lgSec('What we get', '<p>Only what you send us with Report a problem: your message, the date and time, the app version, your phone type (like iPhone), light or dark mode, your plan, and an ID that keeps your reports together. They\'re stored with the company that hosts the app. We use them to fix problems and nothing else. Please don\'t include health details.</p>')}
     ${lgSec('Screen Time', '<p>Later uses Apple\'s Screen Time to lock apps. Apple keeps that information on your phone. We can\'t see which apps you use or for how long.</p>')}
     ${lgSec('Payments', '<p>Apple handles all payments. We never see your card details.</p>')}
-    ${lgSec('What we never do', lgList(['Sell or share your data', 'Show ads or use tracking or analytics', 'Text or email you', 'Send notifications you didn\'t turn on']))}
+    ${lgSec('What we never do', lgList(['Sell or share your data', 'Show ads or use tracking or analytics', 'Text or email you, unless you write to us first', 'Send notifications you didn\'t turn on']))}
+    ${lgSec('Do Not Track', '<p>We don\'t track you across other apps or sites, so a Do Not Track signal changes nothing.</p>')}
     ${lgSec('Kids', '<p>Later is for people 13 and older. We don\'t knowingly collect anything from children under 13. If a child under 13 sent us a report, tell us and we\'ll delete it.</p>')}
-    ${lgSec('Your choices', '<p>You can ask what we have from you, or ask us to delete it. Use Report a problem in Settings.</p>')}
+    ${lgSec('Your choices', '<p>You can ask for a copy of what you sent us, or ask us to correct or delete it. Use Report a problem in Settings.</p>')}
     ${lgSec('Changes', '<p>If this policy changes, we\'ll update the date at the top and tell you in the app.</p>')}`);
   SC.terms = () => lgPage('Terms of Use', `<p class="lg-date">${LG_DATE}</p>
     ${lgSec('Using Later', '<p>Later locks food apps at the snack times you pick and makes you wait before opening them. By using Later, you agree to these terms.</p>')}
     ${lgSec('Age', '<p>You need to be 13 or older to use Later. If you\'re under 18, a parent or guardian needs to agree to these terms too.</p>')}
     ${lgSec('Not medical advice', `<p>Later isn't medical advice, diagnosis or treatment. It doesn't count calories or tell you what to eat. If you're worried about your eating or your health, talk to a doctor.</p><p>Free support lines are in <a class="lg-in" data-act="go" data-arg="eathelp">Get help with eating</a>.</p>`)}
     ${lgSec('Subscriptions', lgList(['Later Pro is billed to your Apple ID.', 'A free trial turns into a paid subscription when it ends, unless you cancel before then.', 'Subscriptions renew automatically unless you cancel at least 24 hours before the current period ends.', 'You can manage or cancel in iPhone Settings, under your name, then Subscriptions.', 'Refunds go through Apple.']))}
-    ${lgSec('How locking works', '<p>Later uses Apple\'s Screen Time to lock apps. A lock may not work if Screen Time is turned off or Apple changes how it works. Later is provided as it is, without promises that it will always work.</p>')}
+    ${lgSec('How locking works', '<p>Later uses Apple\'s Screen Time to lock apps. A lock may not work if Screen Time is turned off or Apple changes how it works. We can\'t promise a lock will always work. Nothing in these terms takes away rights you have under consumer law where you live.</p>')}
     ${lgSec('Other companies', '<p>DoorDash, Uber Eats, McDonald\'s and other names in Later belong to their owners. Later isn\'t connected to, approved by or sponsored by them.</p>')}
     ${lgSec('Changes', '<p>We may update these terms. We\'ll change the date at the top and tell you in the app.</p>')}
     ${lgSec('Contact', '<p>Use Report a problem in Settings.</p>')}`);
+  // the makers of the icons and fonts ask for their licence to come with every copy (tools/licenses.mjs writes licenses.js)
+  SC.licenses = () => lgPage('Licenses', `<p class="lg-date lg-lead">Later uses icons and fonts made by other people. These are their licenses.</p>
+    ${(window.LICENSES || []).map((x) => lgSec(V.esc(x.name), `<p class="lg-lic">${V.esc(x.text)}</p>`)).join('')}`);
   const lgLine = (href, label, sub, icon) => `<a class="lg-link" href="${href}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${ic(icon, 20, '--c:var(--blue)')}<div class="t">${label}${sub ? `<div class="label">${sub}</div>` : ''}</div>${ic('chevron-right', 16, '--c:var(--faint)')}</a>`;
   SC.eathelp = () => lgPage('Get help', `<p class="lg-date lg-lead">If eating feels out of control, or you're worried about yourself or a friend, you can talk to someone. These are free.</p>
-    ${lgSec('ANAD Eating Disorders Helpline', `<p>Support from trained volunteers, on weekdays.</p>${lgLine('tel:+18883757767', 'Call 1-888-375-7767', '', 'message-circle')}${lgLine('https://anad.org/get-support/eating-disorders-helpline/', 'Visit anad.org', 'Hours and chat', 'external-link')}`)}
+    ${lgSec('ANAD Eating Disorders Helpline', `<p>Support from trained volunteers, Monday to Friday, 9 AM to 9 PM Central.</p>${lgLine('tel:+18883757767', 'Call 1-888-375-7767', '', 'message-circle')}${lgLine('https://anad.org/get-support/eating-disorders-helpline/', 'Visit anad.org', 'Hours and referrals', 'external-link')}`)}
     ${lgSec('988 Suicide & Crisis Lifeline', `<p>Any time, day or night.</p>${lgLine('tel:988', 'Call 988', '', 'message-circle')}${lgLine('sms:988', 'Text 988', '', 'message-circle')}`)}
     <p class="lg-date">In danger right now? Call 911.</p>
     <p class="lg-date">Later isn't medical advice or treatment.</p>`);

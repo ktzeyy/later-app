@@ -1,8 +1,4 @@
 /* Later app. Tokens and parts come from screens/index.html (the designed screens); keep them in step. */
-@font-face { font-family: "General Sans"; src: url(fonts/GeneralSans-400.woff2) format("woff2"); font-weight: 400; font-display: block; }
-@font-face { font-family: "General Sans"; src: url(fonts/GeneralSans-500.woff2) format("woff2"); font-weight: 500; font-display: block; }
-@font-face { font-family: "General Sans"; src: url(fonts/GeneralSans-600.woff2) format("woff2"); font-weight: 600; font-display: block; }
-@font-face { font-family: "General Sans"; src: url(fonts/GeneralSans-700.woff2) format("woff2"); font-weight: 700; font-display: block; }
 @font-face { font-family: "Inter"; src: url(fonts/Inter-600.woff2) format("woff2"); font-weight: 600; font-display: block; }
 /* Inter (SIL OFL): stands in for Apple's San Francisco where the device has no SF (the try-out page asks for SF first) */
 @font-face { font-family: "InterV"; src: url(fonts/Inter-var.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -14,7 +10,7 @@
   --muted: #8E8D94; --faint: #B7B6BD; --sub: #3C3A42; --red: #FF3B30; --orange: #FF9500; --blue: #007AFF;
   --shadow: 0 2px 14px rgba(30, 26, 36, 0.06); --wash1: #E4E5E9; --wash2: #F1F1F4;
   --alert: #EDECF0; --alert-line: #D6D5DB; --notif: rgba(250, 249, 252, 0.98); --scrim: rgba(20, 18, 24, 0.32);
-  --font: "General Sans", system-ui, sans-serif; --pad: 24px; --opt-radius: 36px;
+  --font: "InterV", system-ui, sans-serif; --pad: 24px; --opt-radius: 36px;
   --top: 54px;    /* status bar */
   --home: 34px;   /* home indicator area */
 }
@@ -1070,6 +1066,7 @@ body.mobile .lf-num { font-size: 58px; line-height: 64px; }
 .lg .lg-sec ul + p { margin-top: 8px; }
 .lg .lg-in { color: var(--blue); text-decoration: none; font-weight: 600; }
 .lg .lg-link { display: flex; align-items: center; gap: 12px; margin: 10px -4px 0; padding: 10px 4px; border-radius: 12px; text-decoration: none; color: var(--text); }
+.lg .lg-sec .lg-lic { font: 400 13px/18px var(--font); white-space: pre-line; overflow-wrap: anywhere; }
 .lg .lg-link .t { flex: 1; font: 600 16px/20px var(--font); }
 .lg .lg-link + .lg-link { margin-top: 0; box-shadow: inset 0 0.5px 0 var(--tick-line); border-radius: 0; }
 .lg .lg-link:focus-visible { outline: 3px solid #0A84FF; outline-offset: 2px; }

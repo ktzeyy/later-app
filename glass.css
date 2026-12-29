@@ -1,0 +1,79 @@
+/* Later app: the three glass controls at rest (MAIN, Dec 29; glass.js moves them). Tokens: home3d.css .k3d.
+   Motion: transform and opacity, plus the two small cut-outs (clip-path) of the bar and the highlight. */
+
+/* ---- the tab bar: app.css .tabs + home3d.css keep its look. Here: the frost sits in its own layer, taller than the bar,
+   so the bar can bend out of its box; while it bends (.bend) the drawing in .tb-svg stands in for the CSS */
+.device .tabs { -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-touch-callout: none; }
+.tb-frost { position: absolute; left: 0; right: 0; top: -30px; bottom: -30px; pointer-events: none; clip-path: inset(30px 0 round calc(var(--tb-h) / 2));
+  -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); }
+.tb-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; visibility: hidden; }
+.tb-svg .l { color: #8A8992; } .dark .tb-svg .l { color: #8D8E9C; }
+.tb-svg .h { color: #FFFFFF; } .dark .tb-svg .h { color: #15172A; }
+.device .tab-pill { transition: none; }
+.device .tabs.bend { background: none; box-shadow: 0 14px 34px rgba(60, 40, 30, 0.16), 0 1px 3px rgba(0, 0, 0, 0.05); }
+.device.dark .tabs.bend { background: none; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6); }
+.tabs.bend .tb-svg { visibility: visible; }
+.tabs.bend .tab .ti { visibility: hidden; }
+/* its shadow only, from a box 8 smaller all round (spread 8 back out): a shadow isn't drawn under its own box, and that gap showed beside the bent capsule */
+.device .tabs.bend .tab-pill::before { inset: 8px; background: none; transform: none; transition: none; box-shadow: 0 6px 14px 8px rgba(47, 54, 87, 0.28); }
+.device.dark .tabs.bend .tab-pill::before { background: none; box-shadow: 0 6px 16px 8px rgba(0, 0, 0, 0.5); }
+.device .tabs.bend .tab-pill::after { display: none; }
+
+/* ---- Progress: Week / Month / All time */
+.rg { position: relative; z-index: 1; height: 48px; margin: 18px var(--pad) 0; border-radius: 24px; background: var(--card); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 0.5px var(--card-line), 0 8px 22px rgba(60, 50, 30, 0.07); transition: opacity 0.2s, visibility 0s; }
+.dark .rg { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 0.5px rgba(255, 255, 255, 0.10); }
+.rg + .m3-cards { margin-top: 12px; }
+.rg-l { position: absolute; inset: 0 4px; display: flex; }
+.rg-l > * { flex: 1; min-width: 0; display: grid; place-items: center; font: 650 15px/20px "InterV", sans-serif; letter-spacing: -0.2px; color: var(--sub); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.rg-c { position: absolute; inset: 0; pointer-events: none; clip-path: inset(4px calc(4px + (100% - 8px) / 3 * (2 - var(--i))) 4px calc(4px + (100% - 8px) / 3 * var(--i)) round 20px); }
+.rg-c::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; bottom: 4px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 50%), var(--gloss-ink); }
+.rg-c .rg-l > * { color: var(--on-gloss); }
+.rg-sh { position: absolute; left: 4px; top: 10px; bottom: 4px; width: calc((100% - 8px) / 3); border-radius: 17px; transform-origin: 0 50%; transform: translateX(calc(var(--i) * 100%)); pointer-events: none;
+  box-shadow: 0 4px 10px rgba(47, 54, 87, 0.26); }
+.dark .rg-sh { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); }
+.m3.editing .rg { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }   /* it keeps its room, so no card jumps when Edit starts */
+/* a pick: the kept bar and the bars across glide to the new span */
+.m3 .rg-go .m3-gx { transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1); }
+
+/* ---- Home: the menu button and the frosted menu */
+.hm-menu { flex: none; width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; color: var(--ink); }
+.hm-menu svg { width: 18px; height: 18px; }
+.h3-side { transition: opacity 0.2s; } .scr.menu-on .h3-side { opacity: 0; }   /* under the glass while the menu is open */
+.mn { position: absolute; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
+.mn[hidden] { display: none; }
+.mn.on { pointer-events: auto; }
+.mn-dim { position: absolute; inset: 0; background: rgba(12, 12, 24, 0.24); opacity: 0; }
+.dark .mn-dim { background: rgba(0, 0, 0, 0.42); }
+.mn-w { position: absolute; right: 14px; top: max(calc(var(--top) + 4px), 14px); bottom: max(calc(var(--home) - 8px), 14px); width: 290px; max-width: calc(100% - 28px); transform: translate3d(320px, 0, 0); will-change: transform;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; --sub: #55534D; --navy: #3A4270; border-radius: 38px; box-shadow: 0 24px 60px rgba(40, 24, 30, 0.30), 0 2px 8px rgba(40, 24, 30, 0.10); }
+.dark .mn-w { --sub: #B6B7C2; --navy: #B4BEDF; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7); }
+.mn-g { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+/* the blur reaches past the panel: near its own edge a browser lets a faint sharp copy of the page through */
+.mn-g::before { content: ""; position: absolute; inset: -60px; -webkit-backdrop-filter: blur(34px) saturate(1.7); backdrop-filter: blur(34px) saturate(1.7); }
+.mn-g::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0.62)); box-shadow: inset 0 1px 0 #FFFFFF, inset 0 0 0 0.5px rgba(255, 255, 255, 0.9); }
+.dark .mn-g::after { background: linear-gradient(180deg, rgba(50, 53, 82, 0.70), rgba(24, 26, 44, 0.70)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14); }
+.mn-in { position: absolute; inset: 0; padding: 24px 14px 14px; display: flex; flex-direction: column; color: var(--ink); font-variant-numeric: tabular-nums; --lift: rgba(255, 255, 255, 0.82); --rim: inset 0 1px 0 #FFFFFF, inset 0 0 0 0.5px rgba(255, 255, 255, 0.9); }
+.dark .mn-in { --lift: rgba(255, 255, 255, 0.13); --rim: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14); }
+.mn-t { flex: none; padding: 0 10px; font: 800 34px/40px "InterV", sans-serif; letter-spacing: -1.2px; }
+.mn-s { flex: none; height: 40px; margin-top: 12px; padding: 0 10px; display: flex; align-items: center; gap: 12px; font: 650 16px/20px "InterV", sans-serif; letter-spacing: -0.3px; }
+.mn-s svg { width: 26px; height: 26px; margin: 0 3px; }
+.mn-s span, .mn-r b, .mn-a { font: 550 14px/18px "InterV", sans-serif; letter-spacing: -0.1px; color: var(--sub); }
+.mn-s span { margin-left: auto; }
+.mn-rs { position: relative; flex: none; margin-top: 20px; display: flex; flex-direction: column; gap: 4px; }
+.mn-hl { position: absolute; left: 0; right: 0; top: 0; height: 52px; }
+.mn-hl::before { content: ""; position: absolute; inset: 0; border-radius: 18px; background: var(--lift); box-shadow: var(--rim), 0 6px 16px rgba(60, 40, 40, 0.10); }
+.mn-r { position: relative; height: 52px; padding: 0 14px 0 10px; border-radius: 18px; display: flex; align-items: center; gap: 12px; font: 650 16px/20px "InterV", sans-serif; letter-spacing: -0.3px; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.mn-r .h3-tile { width: 32px; height: 32px; } .mn-r .h3-tile svg { width: 18px; height: 18px; }
+.mn-r b { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mn-n { flex: none; margin-top: auto; border-radius: 26px; padding: 15px 16px 14px; background: var(--lift); box-shadow: var(--rim), 0 8px 20px rgba(60, 40, 40, 0.10); }
+.mn-a { display: flex; justify-content: space-between; }
+.mn-b { margin-top: 4px; font: 800 34px/40px "InterV", sans-serif; letter-spacing: -1.3px; }
+.mn-btn { position: relative; overflow: hidden; margin-top: 21px; height: 46px; border-radius: 23px; display: grid; place-items: center; font: 650 16px/20px "InterV", sans-serif; letter-spacing: -0.3px; color: var(--on-gloss); background: var(--gloss-ink); box-shadow: var(--gloss-edge); }
+.mn-btn::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0)); }
+/* a short phone: tighter rows, no streak line (Home's pill shows it) */
+.mn.short .mn-s { display: none; } .mn.short .mn-in { padding-top: 16px; overflow-y: auto; } .mn.short .mn-rs { margin-top: 8px; gap: 2px; } .mn.short .mn-r, .mn.short .mn-hl { height: 44px; } .mn.short .mn-btn { margin-top: 12px; }
+/* the rows come in one after another behind the glass */
+.mn.in .it { animation: mn-in 0.3s cubic-bezier(0.215, 0.61, 0.355, 1) calc(90ms + var(--n) * 42ms) both; }
+@keyframes mn-in { from { opacity: 0; transform: translate3d(22px, 0, 0); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mn.in .it { animation: none; } .m3 .rg-go .m3-gx { transition: none; } }

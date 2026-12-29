@@ -372,7 +372,8 @@
     const list = root.querySelector('[data-list]'); if (list) list.querySelectorAll('[data-grip]').forEach((g) => g.addEventListener('pointerdown', (e) => startDrag(e, g)));
     root.querySelectorAll('[data-cards]').forEach(mountCardDrag);
     root.querySelectorAll('[data-tabs]').forEach((b) => { if (!b.closest('.mirror, .leaving')) mountTabs(b); });
-    const hm = [root, ...root.querySelectorAll('.scr.hm')].find((x) => x.matches && x.matches('.scr.hm') && !x.closest('.mirror')); if (hm) mountHome(hm);
+    root.querySelectorAll('[data-range]').forEach((el) => { if (!el.closest('.mirror, .leaving')) mountRange(el); });
+    const hm = [root, ...root.querySelectorAll('.scr.hm')].find((x) => x.matches && x.matches('.scr.hm') && !x.closest('.mirror')); if (hm) { mountHome(hm); mountMenu(hm); } else { ui.menu = false; menuCtl = null; }
     if (ui.route === 'wait') updateWait();
     const ts = root.querySelector('[data-tslide]'); if (ts) mountTime(ts);
     const au = root.querySelector('[data-how2auto]'); if (au && !au.closest('.mirror, .leaving') && !au.dataset.on) { au.dataset.on = '1'; playHow2(au); }
@@ -547,7 +548,7 @@
   function buy(kind) {
     S.plan = { kind, start: Date.now(), trial: kind !== 'monthly' };
     S.stage = 'app'; save(); reset('home', 'up');
-    toast(S.plan.trial ? 'Free trial started' : 'Subscribed');
+    toast('Preview only. Nothing was charged.');   // no real payments here yet (Dec 30 legal check)
   }
   // ---------------------------------------------------------------- Report a problem (Kyson, Dec 12)
   // Each person's reports sit in one document, reports/<their id>, in the artifact's database. Only they can write it;
@@ -607,6 +608,9 @@
     go: (a) => go(a),
     back: () => back(),
     tab: (a) => { if (ui.route !== a) { if (a !== 'progress') ui.progEdit = false; ui.stack = []; ui.route = a; ui.params = {}; ui.dir = 'fade'; render(); } },
+    menu: () => { if (menuCtl) { haptic(); menuCtl.open(); } },
+    // a row: the menu slides away and what it stands for opens. A page or a tab takes the menu with it
+    'menu-go': (a, el) => { haptic(); if (menuCtl) menuCtl.close(); if (a !== 'menu-close') ACT[a](el.dataset.to, el); },
     'sheet-close': () => closeSheet(),
     sheet: (a) => openSheet(a),
 
@@ -746,7 +750,7 @@
     'set-wait': (n) => { S.waitSec = +n; save(); closeSheet(); render(); },
     'set-heads': (n) => { S.headsUp = +n; save(); closeSheet(); render(); },
     plan: () => openSheet('plan'),
-    'restore-set': () => toast('Purchases restored'),
+    'restore-set': () => toast('No purchases found'),
     help: (msg) => toast(msg),
     'report-send': () => sendReport(),
     'open-reports': () => { ui.reports = null; go('reports'); },
@@ -861,52 +865,61 @@
     e.preventDefault(); if (!e.repeat) el.click();
   });
 
-  // ---------------------------------------------------------------- the tab bar (3RD CLAUDE, Dec 13)
-  // A tap switches as before (the click handler). Hold (260ms) or slide sideways (8px) on the bar: the capsule follows the
-  // finger (transform only), the icon under it fills, and letting go switches to that tab. A mostly vertical move lets go.
-  // touch-action: none on the bar, so it never scrolls the page. After a tab switch the new bar's capsule slides over
-  // from the old tab
+  // ---------------------------------------------------------------- the glass controls (glass.js moves them, Dec 29)
+  // The tab bar: a tap opens a tab (the click handler). Hold (260ms) or slide sideways (8px): the bar bends under the finger and
+  // the capsule follows it; letting go opens that tab. A mostly vertical move lets go. touch-action: none on the bar.
   function mountTabs(bar) {
-    const pill = bar.querySelector('.tab-pill'), tabsEl = [...bar.querySelectorAll('.tab')], n = tabsEl.length;
-    const cur = tabsEl.findIndex((t) => t.classList.contains('on'));
-    if (ui.tabFrom != null && ui.tabFrom !== cur && pill) {
-      pill.style.transition = 'none'; pill.style.transform = `translateX(${ui.tabFrom * 100}%)`; void pill.offsetWidth;
-      pill.style.transition = ''; pill.style.transform = '';
-    }
-    ui.tabFrom = null;
-    let g = null, dragged = false;
-    const geo = () => { const b = bar.getBoundingClientRect(), k = b.width / bar.offsetWidth, p = parseFloat(getComputedStyle(bar).paddingLeft) || 0, w = (bar.offsetWidth - 2 * p) / n; return { b, k, p, w }; };
-    const at = (x) => { const { b, k, p, w } = geo(); return Math.max(0, Math.min(n - 1, Math.floor(((x - b.left) / k - p) / w))); };
-    const follow = (x) => {
-      const { b, k, p, w } = geo(), px = Math.max(0, Math.min((n - 1) * w, (x - b.left) / k - p - w / 2)), hi = at(x);
-      pill.style.transform = `translateX(${px.toFixed(1)}px)`; tabsEl.forEach((t, i) => t.classList.toggle('hot', i === hi));
-    };
-    const start = () => { g.on = true; ui.dragging = true; bar.classList.add('drag'); try { bar.setPointerCapture(g.id); } catch (err) { /* */ } follow(g.x); };
-    const stop = () => { if (g) { clearTimeout(g.hold); if (g.on) ui.dragging = false; } bar.classList.remove('drag'); tabsEl.forEach((t) => t.classList.remove('hot')); g = null; };
-    bar.addEventListener('pointerdown', (e) => {
-      if (g || e.button > 0 || !pill) return;
-      g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, on: false };
-      const mine = g; g.hold = setTimeout(() => { if (g === mine && !g.on) start(); }, 260);
+    const tabsEl = [...bar.querySelectorAll('.tab')];
+    GLASS.tabs(bar, {
+      cur: tabsEl.findIndex((t) => t.classList.contains('on')), tick: haptic, drag: (on) => { ui.dragging = on; },
+      busy: () => performance.now() < busyUntil || Date.now() - swipedAt < 450, pick: (i) => ACT.tab(tabsEl[i].dataset.arg),
     });
-    bar.addEventListener('pointermove', (e) => {
-      if (!g || e.pointerId !== g.id) return;
-      g.x = e.clientX; const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
-      if (!g.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { stop(); return; } if (Math.abs(dx) > 8) start(); else return; }
-      e.preventDefault(); follow(e.clientX);
-    });
-    bar.addEventListener('pointerup', (e) => {
-      if (!g || e.pointerId !== g.id) return;
-      if (!g.on) { stop(); return; }
-      const i = at(e.clientX); stop(); dragged = true; setTimeout(() => { dragged = false; }, 400);
-      pill.style.transform = `translateX(${i * 100}%)`;
-      if (i !== cur) ACT.tab(tabsEl[i].dataset.arg);
-    });
-    bar.addEventListener('pointercancel', () => { if (g) { stop(); pill.style.transform = ''; } });
-    bar.addEventListener('click', (e) => {
-      if (dragged) { e.stopPropagation(); dragged = false; return; }
-      const t = e.target.closest('.tab'); if (t && !t.classList.contains('on') && Date.now() - swipedAt >= 450 && performance.now() >= busyUntil) ui.tabFrom = cur;
-    }, true);
   }
+  // Progress' Week / Month / All time: only the four cards it drives change, in place; the numbers count and the bars glide
+  function mountRange(el) {
+    GLASS.range(el, { cur: +el.style.getPropertyValue('--i') || 0, tick: haptic, busy: () => performance.now() < busyUntil || !!ui.progEdit, pick: (i) => setRange(V.SPANS[i]) });
+  }
+  let countRun = 0;
+  function setRange(k) {
+    ui.range = k; const grid = liveScr() && liveScr().querySelector('[data-cards]'); if (!grid || ui.route !== 'progress') return;
+    const still = reduced(), before = cardBoxes(grid), fresh = document.createElement('div'), counts = [], mine = ++countRun;
+    fresh.innerHTML = V.progCards(S, ui, ctx(), V.SPAN_CARDS);
+    const page = grid.closest('.page'); page.classList.remove('m3-first', 'm3-go'); page.classList.add('nogrow');   // the first open's count and grow end here: these take over
+    for (const id of V.SPAN_CARDS) {
+      const o = grid.querySelector(`[data-card="${id}"]`), n = fresh.querySelector(`[data-card="${id}"]`); if (!o || !n) continue;
+      const num = (x) => [...x.querySelectorAll('[data-m3count]')], bars = (x) => new Map([...x.querySelectorAll('.m3-gx')].map((b, i) => { const t = b.parentElement.previousElementSibling; return [t && t.classList.contains('n') ? t.textContent : i, b]; }));
+      const a = num(o).map((e) => +e.textContent || 0), was = new Map([...bars(o)].map(([key, b]) => [key, new DOMMatrix(getComputedStyle(b).transform).a]));
+      o.firstElementChild.replaceChildren(...n.firstElementChild.childNodes);
+      if (still) continue;
+      num(o).forEach((e, i) => { const to = +e.dataset.m3count, from = a[i] || 0; if (from !== to) { counts.push([e, from, to]); e.textContent = from; } });
+      for (const [key, b] of bars(o)) { const from = was.get(key) || 0, to = b.style.getPropertyValue('--s'); b.animate([{ transform: `scaleX(${from.toFixed(4)})` }, { transform: `scaleX(${to})` }], { duration: 450, easing: EASE }); }
+    }
+    if (still) return;
+    grid.querySelectorAll('.pc').forEach((el) => {   // a card that got taller or shorter moves the ones under it
+      const a = before.get(el.dataset.card), dy = a ? a.y - el.offsetTop : 0;
+      if (Math.abs(dy) > 0.5) el.animate([{ transform: `translate(0, ${dy}px)` }, { transform: 'none' }], { duration: 300, easing: EASE });
+    });
+    if (!counts.length) return;
+    let t0 = null; const step = (t) => {
+      if (mine !== countRun) return; if (t0 === null) t0 = t;
+      const q = Math.min(1, (t - t0) / 400), e = 1 - Math.pow(1 - q, 3);
+      for (const [el, from, to] of counts) { const x = String(Math.round(from + (to - from) * e)); if (el.textContent !== x) el.textContent = x; }
+      if (q < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  // Home's frosted menu. While it's open the page behind takes no taps, no keys and no VoiceOver
+  let menuCtl = null;
+  function mountMenu(scr) {
+    const mn = scr.querySelector(':scope > .mn'), page = scr.querySelector('.page'); menuCtl = null; if (!mn || !page) return;
+    const behind = [page, scr.querySelector(':scope > .tabs'), scr.querySelector(':scope > .navbar')].filter(Boolean);
+    const lock = (on) => { behind.forEach((x) => { x.inert = on; }); ui.menu = on; scr.classList.toggle('menu-on', on); };
+    const btn = scr.querySelector('.hm-menu'), ctl = GLASS.menu(mn, page, { tick: haptic, closed: () => { const had = mn.contains(document.activeElement); lock(false); if (had && btn) btn.focus({ preventScroll: true }); } });
+    if (btn) GLASS.quick(btn, () => btn);
+    menuCtl = { open: () => { lock(true); ctl.open(); const r = mn.querySelector('.mn-r'); if (r && document.activeElement === btn) r.focus({ preventScroll: true }); }, close: ctl.close };
+    if (ui.menu) { lock(true); ctl.at(); }   // Home redrew while it was open (a lock started or ended)
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ui.menu && menuCtl && !ui.sheet) { e.preventDefault(); menuCtl.close(); } });
 
   // ---------------------------------------------------------------- time wheel (iOS style, scroll snap)
   // Built once per editor. Switching From/To only scrolls the columns. While a column scrolls, only the big
@@ -1312,6 +1325,7 @@
     const scr = liveScr(), big = scr && scr.querySelector('[data-live="hbig"]'); if (!big) return false;
     const v = V.homeLive(lk, now); if (String(v.day) !== big.dataset.day) return false; // a new day: date and week change
     big.textContent = v.big; const fill = scr.querySelector('[data-live="hfill"]'); if (fill) fill.style.width = v.fill + '%';
+    const ml = scr.querySelector('[data-live="mnleft"]'); if (ml) ml.textContent = V.menuNext(S, lk, now)[1];
     return true;
   }
   let sig = '', sigDay = 0;
