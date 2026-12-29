@@ -69,21 +69,24 @@
 
   // ================================================================ O3 How it works 2: drag the time; from 6 PM the apps lock one by one (app.js mountTime)
   // How it works 2 (Kyson, Dec 18): the app names as even pills (no pictures: logos aren't allowed and the food art didn't work).
-  // V.HOW2_LAYOUT 'chips' (live) or 'grid' (the old food tiles). V.HOW2_AUTO (live): no slider; the clock ticks 5:57 to 6:00 PM
-  // and the pills press down and lock one at a time (app.js playHow2); Continue waits until they've all locked once
+  // V.HOW2_LAYOUT 'chips' (live) or 'grid' (the old food tiles). V.HOW2_AUTO (live): no slider; the clock says 6:00 PM and the
+  // moment the page opens the pills press down and lock one after another, once, and stay locked (app.js playHow2; Kyson on
+  // his iPhone, Dec 23). Continue waits until they've all locked; coming back shows them locked (ui.how2Seen)
   V.HOW2_LAYOUT = 'chips';
   V.HOW2_AUTO = true;
   const HOW2_NAMES = ['DoorDash', 'Uber Eats', 'Grubhub', 'Instacart', 'Gopuff', "Domino's"];
-  const lk2 = (t, i) => `o-lk${!V.HOW2_AUTO && t >= V.how2At(i) ? ' locked' : ''}`;   // the self-playing one starts open
-  const how2Top = (t) => (V.HOW2_LAYOUT === 'chips'
-    ? `<div class="o-card3 o-nchips" role="img" aria-label="Food apps: ${HOW2_NAMES.join(', ')}">${HOW2_NAMES.map((n, i) => `<div class="${lk2(t, i)} o-npill">${ic('lock', 2.6)}<span>${esc(n)}</span></div>`).join('')}</div>`
-    : `<div class="o-card3 o-grid6" role="img" aria-label="Food apps">${[0, 1, 2, 3, 4, 5].map((i) => `<div class="${lk2(t, i)}">${food(i, 'o-appi')}<b>${ic('lock', 2.6)}</b></div>`).join('')}</div>`);
+  // the self-playing one: the first n are drawn locked already, without the press (o-was), and it carries on from there
+  const lk2 = (t, i, n) => `o-lk${V.HOW2_AUTO ? (i < n ? ' locked o-was' : '') : t >= V.how2At(i) ? ' locked' : ''}`;
+  const how2Top = (t, k) => (V.HOW2_LAYOUT === 'chips'
+    ? `<div class="o-card3 o-nchips" role="img" aria-label="Food apps: ${HOW2_NAMES.join(', ')}">${HOW2_NAMES.map((n, i) => `<div class="${lk2(t, i, k)} o-npill">${ic('lock', 2.6)}<span>${esc(n)}</span></div>`).join('')}</div>`
+    : `<div class="o-card3 o-grid6" role="img" aria-label="Food apps">${[0, 1, 2, 3, 4, 5].map((i) => `<div class="${lk2(t, i, k)}">${food(i, 'o-appi')}<b>${ic('lock', 2.6)}</b></div>`).join('')}</div>`);
   SC.how2 = (S, ui) => {
     const H = V.HOW2;
     const t = ui.how2 ?? H.start, P = V.how2Pos((t - H.from) / (H.to - H.from));
+    const k = ui.how2Seen ? HOW2_NAMES.length : ui.how2N || 0;   // how many have locked so far
     return page('o-how2', pg(ui, 28, ['Food apps', 'get locked'], '', `
-      ${how2Top(t)}
-      ${V.HOW2_AUTO ? `<div class="o-card3 o-tcard o-auto" data-how2auto><div class="o-ttop"><div class="o-tbig" data-live="tnow">${L.fmtTime(H.lock - 3, true)}</div>
+      ${how2Top(t, k)}
+      ${V.HOW2_AUTO ? `<div class="o-card3 o-tcard o-auto${k ? ' on' : ''}" data-how2auto><div class="o-ttop"><div class="o-tbig">${L.fmtTime(H.lock, true)}</div>
           <div class="o-state"><span class="o-pill3 o-st-open">${ic('lock-open', 2.4)}Open</span><span class="o-pill3 o-st-lock">${ic('lock', 2.4)}Locked</span></div></div></div>` : `<div class="o-card3 o-tcard${t >= H.lock ? ' on' : ''}" data-tslide data-noswipe>
         <div class="o-ttop"><div class="o-tbig" data-live="tnow">${L.fmtTime(t, true)}</div>
           <div class="o-state"><span class="o-pill3 o-st-open">${ic('lock-open', 2.4)}Open</span><span class="o-pill3 o-st-lock">${ic('lock', 2.4)}Locked</span></div></div>
@@ -92,19 +95,20 @@
       </div>`}`, btn('Continue', 'go', 'how3', V.HOW2_AUTO && !ui.how2Seen ? 'off' : '')));
   };
 
-  // ================================================================ O4 How it works 3: the wait. A phone with a food app locked, then the three steps.
+  // ================================================================ O4 How it works 3: the wait. A phone with the shiny padlock, then the three steps.
+  // Kyson on his iPhone (Dec 23): no burger anywhere on the page, so the phone shows the locked and wait pages' padlock (no
+  // badge) in the 62 px slot the food tile had, and the third step is a green open lock
   // The story plays by itself (app.js playDemo, data-step 0..5): the steps tick off in turn, the wait counts down on step 2
   SC.how3 = (S, ui) => {
     const now = L.at(L.dayStart(Date.now()), 912), opens = now + S.waitSec * 1000;   // the demo's "now" is 3:12 PM
-    const lock = ic('lock', 2.8).replace('<svg', '<svg class="o-lo"'), open = ic('lock-open', 2.8).replace('<svg', '<svg class="o-un"');
     const done = `<span class="o-done">${ic('check', 3.2)}</span>`;
     return page('o-how3', pg(ui, 42, [`A ${V.waitAdj(S.waitSec)}`, 'wait to open'], '', `<div class="o-d3" data-step="0" style="display:contents">
       <div class="o-phw"><div class="o-phone3"><div class="o-scr3"><i class="o-isl3"></i>
-        ${food(0, 'o-dd', 'role="img" aria-label="Food app"', `<b>${lock}${open}</b>`)}
+        <div class="o-pad3" role="img" aria-label="Locked app"><img class="l" src="img/tiles/hero-pad-pink-light.webp" alt="" draggable="false"><img class="d" src="img/tiles/hero-pad-indigo-dark.webp" alt="" draggable="false"></div>
         <div class="o-big" data-live="d3left">${V.mm(S.waitSec)}</div><div class="o-cap">The app opens at ${L.fmtClock(opens)}</div></div></div></div>
       <div class="o-card3 o-steps"><div>${tl('lock', 'var(--orange)')}${done}<div class="o-n">Open a<br>locked app</div></div>
         <div>${tl('hourglass', 'var(--indigo)')}${done}<div class="o-n">Wait<br>${V.waitLong(S.waitSec)}</div></div>
-        <div>${food(0, 'o-appi')}${done}<div class="o-n">It<br>opens</div></div></div>
+        <div>${tl('lock-open', 'var(--green)')}${done}<div class="o-n">It<br>opens</div></div></div>
     </div>`, btn('Continue', 'go', 'science')));
   };
   // the wait counts down while step 2 plays (as long as that step lasts); app.js playDemo calls this on each step
@@ -124,14 +128,20 @@
   };
 
   // ================================================================ O5 The science (Grüning et al., PNAS 2023, the "one sec" app: 280 people, 6 weeks,
-  // mostly social media apps): "reduction of actual target app openings by 57% after having used one sec for 6 wk". Dec 22 (Kyson: every
-  // stat legit): only the two numbers the paper gives, week 1 and week 6; the old 6-week curve was made up.
-  SC.science = (S, ui) => { const wk = [100, 43], at = [1, 6];
-    return page('o-science', pg(ui, 57, ['Why', 'waiting works'], '', `
-      <div class="o-card3 o-scard"><div class="o-c-h">App opens in a study</div><div class="o-sval">57%<span>fewer</span></div>
-        <div class="o-chart">${[100, 50, 0].map((v) => `<div class="o-g" style="top:${100 - v}%"><span class="o-lab">${v}%</span></div>`).join('')}<div class="o-bars">${wk.map((v, i) => `<i class="${i === 1 ? 'o-last' : ''}" style="height:${v}%;animation-delay:${140 + i * 70}ms"></i>`).join('')}</div></div>
-        <div class="o-sx o-lab">${at.map((w, i) => `<span class="${i === 1 ? 'on' : ''}">Week ${w}</span>`).join('')}</div></div>
-      <p class="o-lab o-src">one sec app · 280 people · <a href="https://doi.org/10.1073/pnas.2213114120" target="_blank" rel="noopener">Grüning et al., PNAS, 2023</a></p>`, btn('Continue', 'go', 'times'))); };
+  // mostly social media apps). Kyson: every stat legit, so only numbers the paper prints: "highest in the first week (166 initial app opening attempts
+  // per user on average) and lowest in the last week (105 initial openings)", "reduction by 37%". Dec 29: it was 100% to 43%, from the paper's 57%
+  // fewer opens, but the paper never says what that 57% is measured against, so those two bars weren't its numbers.
+  // The graph: a bar per week lying down, those two points only. Week 1 full (166), week 6 at 105 / 166 = 63.3% with the 37% that went
+  // dashed beside it; the bars grow in from the left, then the dashed part fades in. Kyson's pick (B) of the Dec 24 versions on the
+  // board ("more of a visual demonstration and less reading"); the other four are in git (e2f23bd).
+  const MINUS = '\u2212';
+  const sciChart = () => `<div class="o-sb">
+        <div><div class="o-sb-h o-lab"><span>Week 1</span><b>166</b></div><div class="o-sb-t"><i class="o-sb-bar" style="width:100%"></i></div></div>
+        <div><div class="o-sb-h o-lab"><span class="on">Week 6</span><b>105</b></div><div class="o-sb-t"><i class="o-sb-bar o-last" style="width:63.3%"></i><i class="o-sb-cut"><span>${MINUS}37%</span></i></div></div></div>`;
+  SC.science = (S, ui) => page('o-science', pg(ui, 57, ['Why', 'waiting works'], '', `
+      <div class="o-card3 o-scard"><div class="o-c-h">Tries to open an app</div><div class="o-sval">37%<span>fewer</span></div>
+        ${sciChart()}</div>
+      <p class="o-lab o-src">one sec app · 280 people · <a href="https://doi.org/10.1073/pnas.2213114120" target="_blank" rel="noopener">Grüning et al., PNAS, 2023</a></p>`, btn('Continue', 'go', 'times')));
 
   // ================================================================ O6 When you order: the snack times (pick all that apply), Custom last
   SC.times = (S, ui) => {

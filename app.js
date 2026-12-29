@@ -408,24 +408,21 @@
   // opacity). 0 locked, 1 opened, 2 the track fills (3 s, as long as its CSS transition), 3 waited, 4 open, held, 5 fades
   // back, then again. Reduced motion: the end, still. V.D3_MS is the timeline (capture-app and the tests read it).
   V.D3_MS = [900, 600, 3000, 500, 3200, 600];   // how long each step lasts, 0..5
-  // How it works 2 with no slider (V.HOW2_AUTO): 5:57, 5:58, 5:59, 6:00 PM, then the apps lock one by one, hold, unlock, again
+  // How it works 2 with no slider (V.HOW2_AUTO): 6:00 PM, and the moment the page opens the apps lock one after another (300 ms,
+  // then one every 380 ms), each with a tick, the clock's Open turning to Locked with the first. Once, and they stay locked
+  // (Kyson on his iPhone, Dec 23: "as soon as you go onto that page, everything slowly gets locked", not after a 3 s clock, not
+  // over and over). ui.how2N counts the ones locked, so a redraw carries on from there; once seen it opens with all locked
   function playHow2(card) {
-    const H = V.HOW2, now = card.querySelector('[data-live="tnow"]'), tiles = [...card.parentElement.querySelectorAll('.o-lk')];
+    const tiles = [...card.parentElement.querySelectorAll('.o-lk')];
     // Continue stays off until every pill has locked once (Kyson, Dec 18: "you can't continue until it's done"); once seen, it stays on
     const go = () => { ui.how2Seen = true; const b = card.closest('.scr') && card.closest('.scr').querySelector('.btn.off[data-act="go"]'); if (b) b.classList.remove('off'); };
     // reduced motion (Kyson's PC has Windows animations off, Dec 18: "it did not work"): the same story still plays, since only the
     // time and the colours change; the press-down movement is the part the reduced-motion CSS drops
     const gone = () => !card.isConnected || card.closest('.leaving');
-    const at = (m) => { now.textContent = L.fmtTime(m, true); card.classList.toggle('on', m >= H.lock); };
-    const run = () => {
-      if (gone()) return;
-      tiles.forEach((tl) => tl.classList.remove('locked')); at(H.lock - 3);
-      [2, 1].forEach((k, n) => setTimeout(() => { if (!gone()) at(H.lock - k); }, 800 * (n + 1)));
-      setTimeout(() => { if (gone()) return; at(H.lock); tiles.forEach((tl, i) => setTimeout(() => { if (!gone()) tl.classList.add('locked'); }, 300 + 380 * i)); }, 2400);   // one at a time (Kyson, Dec 18)
-      if (!ui.how2Seen) setTimeout(() => { if (!gone()) go(); }, 2400 + 300 + 380 * tiles.length + 250);   // just after the last one locks
-      setTimeout(run, 7800);
-    };
-    setTimeout(run, 500);
+    if (ui.how2Seen) return;
+    const n0 = Math.min(ui.how2N || 0, tiles.length);
+    for (let i = n0; i < tiles.length; i++) setTimeout(() => { if (gone()) return; tiles[i].classList.add('locked'); card.classList.add('on'); ui.how2N = i + 1; haptic(); }, 300 + 380 * (i - n0));   // one at a time (Kyson, Dec 18)
+    setTimeout(() => { if (!gone()) go(); }, 300 + 380 * (tiles.length - 1 - n0) + 250);   // just after the last one locks
   }
   function playDemo(box) {
     const on = (n) => { box.dataset.step = String(n); if (V.onDemoStep) V.onDemoStep(box, n); };
@@ -1218,16 +1215,19 @@
     const [gx, gy] = loc(x0, y0), grabX = gx - pc.offsetLeft, grabY = gy - pc.offsetTop, order0 = [...grid.children].map((el) => el.dataset.card).join();
     pc.getAnimations().forEach((a) => a.cancel());
     pc.classList.add('lifted'); grid.classList.add('dragging');
-    let px = x0, py = y0, lastSwap = 0, raf = 0;
+    let px = x0, py = y0, lastSwap = 0, raf = 0, skip = null;
     const place = () => { const [lx, ly] = loc(px, py); pc.style.transform = `translate(${lx - grabX - pc.offsetLeft}px, ${ly - grabY - pc.offsetTop}px) scale(1.03)`; return [lx, ly]; };
     const hit = () => {
       const [lx, ly] = place();
       if (performance.now() - lastSwap < 140) return;
       const all = [...grid.querySelectorAll('.pc')];
       const t = all.find((el) => el !== pc && lx >= el.offsetLeft && lx <= el.offsetLeft + el.offsetWidth && ly >= el.offsetTop && ly <= el.offsetTop + el.offsetHeight);
-      if (!t) return;
+      if (!t) { skip = null; return; }
+      // the card it just swapped with can still be under the finger (a full card swapped with a half one keeps its row):
+      // it waits till the finger leaves that card, or the two would swap back and forth every 140 ms (Expo port, Dec 23)
+      if (t === skip) return;
       const from = all.indexOf(pc), to = all.indexOf(t), before = cardBoxes(grid);
-      grid.insertBefore(pc, to > from ? t.nextSibling : t); lastSwap = performance.now();
+      grid.insertBefore(pc, to > from ? t.nextSibling : t); lastSwap = performance.now(); skip = t;
       all.forEach((el) => {
         if (el === pc) return;
         const a = before.get(el.dataset.card), dx = a.x - el.offsetLeft, dy = a.y - el.offsetTop;

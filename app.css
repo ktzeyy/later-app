@@ -1078,4 +1078,3 @@ body.mobile .lf-num { font-size: 58px; line-height: 64px; }
 .art { background: var(--c) !important; color: #FFFFFF; }
 .art > svg { display: block; position: relative; top: 22%; width: 56%; height: 56%; margin: 0 auto; }   /* top, not a margin: a margin slid out of display:block tiles (Pro's big tile sat 24px low) */
 .device.dark .art { background: #000000 !important; color: var(--c); }
-.device.dark .o-dd.art { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 20px rgba(0, 0, 0, 0.5); }   /* a black tile on the phone's black screen */

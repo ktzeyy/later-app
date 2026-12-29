@@ -198,12 +198,11 @@
 .o-scr3 { position: relative; height: 100%; border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-top: 60px; background: linear-gradient(180deg, #17182B 0%, #0A0B14 60%, #050508 100%); color: #FFFFFF; }
 .o-scr3::after { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, rgba(255, 255, 255, 0.10) 0 26%, transparent 26.2%); pointer-events: none; }
 .o-isl3 { position: absolute; top: 11px; left: 50%; width: 76px; height: 22px; margin-left: -38px; border-radius: 11px; background: #000000; }
-.o-dd { position: relative; width: 62px; height: 62px; border-radius: 15px; background-size: cover; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); }
-.o-dd b { position: absolute; right: -7px; bottom: -7px; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; color: #111111; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
-.o-dd b svg { position: absolute; width: 13px; height: 13px; transition: opacity 0.3s; }
-.o-dd b .o-un { opacity: 0; }
-.o-d3[data-step="4"] .o-dd b .o-lo { opacity: 0; }
-.o-d3[data-step="4"] .o-dd b .o-un { opacity: 1; }
+/* the locked and wait pages' shiny padlock in the 62 px slot the food tile had (Kyson, Dec 23: no burger in the phone);
+   the picture is 360 x 453, so 54 x 68 sits 4 in and 3 over the slot's top, as in the Expo app's how3 */
+.o-pad3 { position: relative; width: 62px; height: 62px; flex: none; }
+.o-pad3 img { position: absolute; left: 4px; top: -3px; width: 54px; height: 68px; display: none; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5)); -webkit-user-drag: none; }
+.device:not(.dark) .o-pad3 img.l, .dark .o-pad3 img.d { display: block; }
 .o-big { margin-top: 16px; font: 800 40px/44px "InterV", sans-serif; letter-spacing: -1.4px; font-variant-numeric: tabular-nums; }
 .o-cap { margin-top: 4px; font: 500 13px/17px "InterV", sans-serif; color: #9A9BA6; }
 .o-steps { display: flex; padding: 14px 6px 12px; }
@@ -221,19 +220,24 @@
 .o-scard { padding: 18px 20px 16px; }
 .o-sval { margin-top: 2px; font: 800 52px/56px "InterV", sans-serif; letter-spacing: -2.4px; }
 .o-sval span { margin-left: 6px; font: 650 22px/1 "InterV", sans-serif; letter-spacing: -0.6px; color: var(--sub); }
-.o-chart { position: relative; height: 180px; margin-top: 18px; margin-right: 34px; }
-.o-chart .o-g { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--ink) 14%, transparent); }
-.o-chart .o-g span { position: absolute; right: -34px; width: 30px; text-align: right; top: -8px; }
-.o-chart .o-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 10px; }
-.o-chart .o-bars i { flex: 1; border-radius: 9px 9px 4px 4px; background: color-mix(in srgb, var(--h2) 42%, transparent); transform-origin: 50% 100%; }
-.o-chart .o-bars i.o-last { background: linear-gradient(180deg, #7C89B3, #343C63); }   /* Wk 6: the bars' family, deeper (Kyson, Dec 16) */
-.dark .o3d .o-chart .o-bars i.o-last { background: linear-gradient(180deg, #E4E8F7, #8C9AC4); }
-.o3d.in-r .o-chart .o-bars i, .o3d.in-fade .o-chart .o-bars i { animation: o-grow-y 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@keyframes o-grow-y { from { transform: scaleY(0); } }
-@media (prefers-reduced-motion: reduce) { .o3d .o-chart .o-bars i { animation: none !important; } }
-.o-sx { display: flex; gap: 10px; margin: 8px 34px 0 0; }
-.o-sx span { flex: 1; text-align: center; white-space: nowrap; }
-.o-sx span.on { color: var(--ink); font-weight: 650; }
+/* the graph (Kyson's pick B, Dec 24): a row per week, week 1 full, week 6 at 43% with the 57% that went dashed beside it.
+   24 from the 57% to the graph, about 22 under it (the card's 22 over the title); the 7 keeps the card an even 290 tall,
+   so nothing lands on a half pixel */
+.o-sb { margin: 13px 0 7px; display: flex; flex-direction: column; gap: 20px; }
+.o-sb-h { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.o-sb-h span { white-space: nowrap; }
+.o-sb-h span.on, .o-sb-h b { color: var(--ink); font-weight: 650; }
+.o-sb-t { display: flex; gap: 6px; height: 44px; }
+.o-sb-bar { display: block; flex: none; height: 100%; border-radius: 14px; background: color-mix(in srgb, var(--h2) 42%, transparent); transform-origin: 0 50%; }
+.o-sb-bar.o-last { background: linear-gradient(90deg, #343C63, #7C89B3); }   /* week 6: the bars' family, deeper (Kyson, Dec 16) */
+.dark .o3d .o-sb-bar.o-last { background: linear-gradient(90deg, #8C9AC4, #E4E8F7); }
+.o-sb-cut { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; border: 1.5px dashed color-mix(in srgb, var(--h2) 70%, transparent); }
+.o-sb-cut span { font: 700 13px/16px "InterV", sans-serif; letter-spacing: -0.2px; color: var(--sub); font-variant-numeric: tabular-nums; }
+.o3d.in-r .o-sb-bar, .o3d.in-fade .o-sb-bar { animation: o-grow-x 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.o3d.in-r .o-sb-cut, .o3d.in-fade .o-sb-cut { animation: o-sci-in 0.4s 0.55s ease both; }
+@keyframes o-grow-x { from { transform: scaleX(0); } }
+@keyframes o-sci-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .o3d .o-sb-bar, .o3d .o-sb-cut { animation: none !important; } }
 .o-src { margin-top: 14px; text-align: center; }
 /* O6 when you order: pill rows (84px), Custom last */
 .o-iopts { margin: 0 24px; display: flex; flex-direction: column; gap: 12px; }
@@ -637,6 +641,7 @@
 /* the food apps pills: each one presses down as it locks (Kyson, Dec 18) */
 @keyframes o-pk { 0% { transform: none; } 40% { transform: translateY(5px) scale(0.93); } 100% { transform: none; } }
 .o3d .o-nchips .o-lk.locked { animation: o-pk 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.o3d .o-nchips .o-lk.locked.o-was { animation: none; }   /* drawn already locked (coming back, a redraw): no press again */
 @media (prefers-reduced-motion: reduce) { .o3d .o-nchips .o-lk.locked { animation: none; } }
 /* the Pro page's art: w2 (Kyson's pick, Dec 22), one picture for light and one for dark. The box is 540 x 360 from 24 above the
    top; the picture is made for it (the icon's spot is box 270, 182); its bottom fades out from 230, gone by 258, above the
