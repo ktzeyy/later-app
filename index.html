@@ -21,12 +21,35 @@
 <link rel="preload" as="image" href="img/snack-cookie.webp" type="image/webp">
 <link rel="preload" as="image" href="img/snack-soda.webp" type="image/webp">
 <link rel="preload" as="image" href="img/snack-gummy.webp" type="image/webp">
-<link rel="stylesheet" href="app.css?v=r77">
-<link rel="stylesheet" href="onb3d.css?v=r77">
-<link rel="stylesheet" href="home3d.css?v=r77">
-<link rel="stylesheet" href="more3d.css?v=r77">
-<link rel="stylesheet" href="glass.css?v=r77">
-<link rel="stylesheet" href="touch.css?v=r77">
+<script>/* never stuck on the logo (Dec 30, from Kyson's iOS update video: "your app opens to a blank screen"). A file that doesn't
+   load, or an app that can't start: try once more by itself, then say so with a button. Nothing here needs any other file */
+(function () {
+  var KEY = 'later-retry', bad = false, box = null;
+  function up() { return !!document.querySelector('#root .scr'); }
+  function tries(n) { try { if (n === undefined) return +sessionStorage.getItem(KEY) || 0; if (n) sessionStorage.setItem(KEY, n); else sessionStorage.removeItem(KEY); } catch (e) { return 1; } return n; }
+  function show() {
+    if (box) return; var dark = document.body.classList.contains('dark-page'), ink = dark ? '#FFFFFF' : '#15140F';
+    box = document.createElement('div'); box.id = 'stuck'; box.setAttribute('role', 'alert');
+    box.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;padding:32px;box-sizing:border-box;font-family:InterV,-apple-system,system-ui,sans-serif;color:' + ink + ';background:' + (dark ? 'linear-gradient(180deg,#1A1C38,#0B0C1A 46%,#000)' : 'linear-gradient(180deg,#F6EEDF,#FBE9E6 60%,#FFD9E4)');
+    box.innerHTML = '<div role="heading" aria-level="1" style="font-size:40px;line-height:44px;font-weight:800;letter-spacing:-1.4px">Later<br>Didn\u2019t Open</div><div style="font-size:18px;line-height:25px;font-weight:500;opacity:.72">Check your internet, then try again.</div><button type="button" style="margin-top:14px;align-self:stretch;height:58px;border:0;border-radius:29px;font:700 18px/22px InterV,-apple-system,system-ui,sans-serif;color:' + (dark ? '#000' : '#FFF') + ';background:' + ink + '">Try Again</button>';
+    box.querySelector('button').addEventListener('click', function () { location.reload(); }); document.body.appendChild(box);   // safety: once (a person's own tap on Try Again)
+  }
+  function check() {
+    if (up() && !bad) { tries(0); if (box) { box.remove(); box = null; } return; }
+    if (!tries() && navigator.onLine !== false) { tries(1); location.reload(); return; }   // safety: once (tries() remembers it, and says 1 when it can't)
+    show();
+  }
+  window.addEventListener('error', function (e) { var t = e.target; if (t && (t.tagName === 'SCRIPT' || (t.tagName === 'LINK' && t.rel === 'stylesheet'))) { var u = t.src || t.href || ''; if (u.indexOf(location.origin) === 0 || location.protocol === 'file:') bad = true; } }, true);
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(check, 1200); });
+  setTimeout(function () { if (!up()) { show(); var w = setInterval(function () { if (up() && !bad) { clearInterval(w); check(); } }, 500); } }, 20000);   // files still on their way after 20 s
+})();
+</script>
+<link rel="stylesheet" href="app.css?v=r78">
+<link rel="stylesheet" href="onb3d.css?v=r78">
+<link rel="stylesheet" href="home3d.css?v=r78">
+<link rel="stylesheet" href="more3d.css?v=r78">
+<link rel="stylesheet" href="glass.css?v=r78">
+<link rel="stylesheet" href="touch.css?v=r78">
 </head>
 <body>
 <!-- Later (working name). Open on a phone for the full screen app, or on a laptop for a framed iPhone.
@@ -56,15 +79,15 @@
 })();
 </script>
 <button class="proto-jump" id="protoJump" type="button" title="Back to the start of onboarding (prototype only)">Onboarding</button>
-<script src="icons.js?v=r77"></script>
-<script src="logic.js?v=r77"></script>
-<script src="licenses.js?v=r77"></script>
-<script src="screens.js?v=r77"></script>
-<script src="onb3d.js?v=r77"></script>
-<script src="home3d.js?v=r77"></script>
-<script src="more3d.js?v=r77"></script>
-<script src="glass.js?v=r77"></script>
-<script src="touch.js?v=r77"></script>
-<script src="app.js?v=r77"></script>
+<script src="icons.js?v=r78"></script>
+<script src="logic.js?v=r78"></script>
+<script src="licenses.js?v=r78"></script>
+<script src="screens.js?v=r78"></script>
+<script src="onb3d.js?v=r78"></script>
+<script src="home3d.js?v=r78"></script>
+<script src="more3d.js?v=r78"></script>
+<script src="glass.js?v=r78"></script>
+<script src="touch.js?v=r78"></script>
+<script src="app.js?v=r78"></script>
 </body>
 </html>

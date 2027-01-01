@@ -448,7 +448,30 @@
     layer.appendChild(el);
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 2200);
   }
+  // no internet (Kyson, Dec 30): a capsule drops in under the status bar, says so once, and goes after 5 s; when the
+  // internet is back it says that too. Everything in Later works without it, so nothing else changes. Once per outage
+  let netT = 0, netSaid = false;
+  const netClear = () => layer.querySelectorAll('.netpop').forEach((b) => b.remove());
+  function netPop(on) {
+    netClear();
+    const el = document.createElement('div'); el.className = 'netpop' + (on ? ' on' : ''); el.setAttribute('role', 'status');
+    el.innerHTML = `<span class="np-i">${V.ic(on ? 'wifi' : 'wifi-off', 20)}</span><div><div class="np-t">${on ? 'Back Online' : 'No Internet'}</div>${!on && S.stage === 'app' ? '<div class="np-b">Your snack times still work.</div>' : ''}</div>`;
+    const hide = () => { if (el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 300); };
+    el.addEventListener('click', hide); layer.appendChild(el); setTimeout(hide, on ? 2400 : 5000);
+  }
+  function netCheck(ms) {   // a moment first: moving from Wi-Fi to mobile data drops out for a second
+    clearTimeout(netT);
+    netT = setTimeout(() => {
+      const on = navigator.onLine !== false; if (on !== netSaid || document.visibilityState !== 'visible') return;   // nothing new to say (coming back to the app asks again)
+      if (layer.querySelector('.o-splash, .banner, .lockpop')) { netCheck(600); return; }   // after the logo, and never on top of another pop-up
+      netSaid = !on; netPop(on);
+    }, ms || 1200);
+  }
+  ['offline', 'online'].forEach((e) => window.addEventListener(e, () => netCheck()));
+  document.addEventListener('visibilitychange', () => netCheck());
+  setTimeout(() => netCheck(), 0);
   function banner(title, body, onTap) {
+    netClear();
     layer.querySelectorAll('.banner').forEach((b) => b.remove());
     const el = document.createElement('div'); el.className = 'banner';
     el.innerHTML = V.notif(title, body);
@@ -460,6 +483,7 @@
   const areLocked = () => `${L.fmtApps(S.apps)} ${S.apps.length === 1 ? 'is' : 'are'}`;
   // Lock now pop-up (Kyson, Dec 11): a big card drops in under the status bar, the lock closes, it holds, then goes up
   function lockPop(end) {
+    netClear();
     layer.querySelectorAll('.lockpop').forEach((b) => b.remove());
     const el = document.createElement('div'); el.className = 'lockpop'; el.setAttribute('role', 'status');
     const more = S.apps.length > 6 ? `<span class="lp-more">+${S.apps.length - 5}</span>` : '';
@@ -771,7 +795,7 @@
     'proto-onb': () => {
       const theme = S.theme; try { localStorage.removeItem(KEY); } catch (e) { /* */ }
       S = fresh(); if (theme) S.theme = theme; save(); applyTheme();
-      ui.lastPct = 0; ui.how2 = null; ui.how3 = false; layer.querySelectorAll('.toast, .banner, .lockpop').forEach((x) => x.remove());
+      ui.lastPct = 0; ui.how2 = null; ui.how3 = false; layer.querySelectorAll('.toast, .banner, .lockpop, .netpop').forEach((x) => x.remove());
       closeSheet(); reset('welcome');
     },
     // Log out asks first, the iOS way (Dec 12): an alert with Cancel and a destructive Log out. It was "Start over" until Dec 17 (Kyson: "just change it to log out");

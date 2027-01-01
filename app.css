@@ -23,7 +23,7 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; }
+html, body { margin: 0; height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { background: #E4E3E9; overflow: hidden; -webkit-font-smoothing: antialiased; }
 body.dark-page { background: #050507; }
 h1, h2, p { margin: 0; font-weight: inherit; }
@@ -754,6 +754,21 @@ body.mobile .status.global { display: none; }
   .lockpop { animation: lp-on 0.2s both; } .lockpop.lp-hide { animation: lp-off 0.2s both; }
   .lp-tile, .lp-lock { animation: none; } .lp-open { animation: none; opacity: 0; }
 }
+
+/* No Internet / Back Online (app.js netPop, Dec 30): a capsule under the status bar, 10 wider than the cards each side (as
+   iOS notifications), so on Home its round corner covers the T of "Today" too and the date stays. The icon's circle shares the capsule's centre (28 - 10 = 18). Light: a solid colour + white glyph; dark: black + the coloured glyph. Transform and opacity only */
+.netpop { --c: var(--orange); position: absolute; z-index: 31; left: calc(var(--pad) - 10px); right: calc(var(--pad) - 10px); top: calc(var(--top) + 4px); height: 56px; box-sizing: border-box; padding: 0 24px 0 10px; border-radius: 28px; display: flex; align-items: center; gap: 12px; white-space: nowrap; color: var(--text);
+  background: linear-gradient(158deg, #FFFFFF 0%, #F8F4F5 55%, #F0EBF0 100%); box-shadow: inset 0 1px 0 #FFFFFF, 0 12px 30px rgba(60, 50, 80, 0.20), 0 2px 4px rgba(60, 30, 20, 0.06); animation: np-in 0.46s cubic-bezier(0.2, 0.9, 0.25, 1.12) both; }
+.netpop.on { --c: var(--green); }
+.dark .netpop { background: linear-gradient(158deg, #2B2E49 0%, #22253C 55%, #1B1D31 100%); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 14px 34px rgba(0, 0, 0, 0.6); }
+.np-i { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--c); color: #FFFFFF; }
+.dark .np-i { background: #000000; color: var(--c); }
+.np-t { font: 650 16px/20px "InterV", sans-serif; letter-spacing: -0.3px; }
+.np-b { font: 500 13px/17px "InterV", sans-serif; letter-spacing: -0.1px; color: var(--sub); }
+.netpop.out { animation: np-out 0.26s cubic-bezier(0.4, 0, 1, 1) both; }
+@keyframes np-in { from { transform: translateY(calc(-100% - var(--top) - 24px)); } }
+@keyframes np-out { to { transform: translateY(calc(-100% - var(--top) - 24px)); } }
+@media (prefers-reduced-motion: reduce) { .netpop { animation: lp-on 0.2s both; } .netpop.out { animation: lp-off 0.2s both; } }
 
 /* ================================================================== iOS 26 Settings match
    From Kyson's own iPhone screenshot (Settings, dark, Dec 11): flat cells on a plain page, big round corners,
